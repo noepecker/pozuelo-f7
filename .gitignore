@@ -1,0 +1,7 @@
+node_modules/
+debug-dump.json
+debug.png
+previews/
+.DS_Store
+dist/
+icons/
