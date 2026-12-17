@@ -92,7 +92,7 @@ button.trow:active { background: #F0F5EE; }
 .pts { font-weight: 700; text-align: right; }
 .num { text-align: right; color: #4C584E; }
 .thead .pts, .thead .num { color: var(--faint); font-weight: 600; }
-.trow.fav { background: var(--fav-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.trow.fav { background: var(--fav-bg); }
 .trow.fav .team-name, .trow.fav .pos { font-weight: 700; color: var(--accent-dark); }
 
 /* ---------- tarjeta próximo partido ---------- */
@@ -132,7 +132,7 @@ button.trow:active { background: #F0F5EE; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px 14px;
 }
-.match.fav { border-color: #BFD8C2; box-shadow: inset 3px 0 0 var(--accent); }
+.match.fav { border-color: #BFD8C2; }
 .match-main { display: grid; grid-template-columns: 1fr 46px; gap: 10px; align-items: center; }
 .match-teams { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .match-teams button {
@@ -275,10 +275,36 @@ dialog#team-picker::backdrop { background: rgba(23, 32, 26, .45); }
 }
 
 /* Cambio de día/hora/campo detectado esta semana */
-.match.changed { border-color: #E3C078; box-shadow: inset 3px 0 0 #D9A62E; }
+.match.changed { border-color: #E3C078; }
 .change-badge {
   display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 999px;
   background: #FFF1CF; color: #7A5200; border: 1px solid #EAD9A8;
   font-size: 12px; font-weight: 700; line-height: 1.35;
 }
 .next-card .change-badge { background: #F5C542; border-color: #F5C542; color: #3A2A00; }
+
+/* Ajustes */
+.set-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.set-row + .set-row { border-top: 1px solid var(--border); }
+.set-text { flex: 1; min-width: 0; text-align: left; }
+.set-text b { display: block; font-size: 15px; font-weight: 650; }
+.set-text span { display: block; margin-top: 1px; font-size: 13px; color: var(--muted); }
+.set-team { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.set-team svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+.switch { width: 51px; height: 31px; border-radius: 999px; background: #D8DED4; flex: none; position: relative; transition: background .2s; }
+.switch i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch.on { background: var(--accent); }
+.switch.on i { transform: translateX(20px); }
+
+/* Estrella de equipo favorito */
+.team-head { display: flex; align-items: center; gap: 10px; }
+.fav-star { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #B9C4B4; flex: none; }
+.fav-star svg { width: 24px; height: 24px; }
+.fav-star.on { color: var(--accent); }
+.fav-star:active { background: var(--accent-tint); }
+
+/* Compartir un partido */
+.share-match { margin-left: auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--accent-dark); flex: none; }
+.share-match svg { width: 18px; height: 18px; }
+.share-match:active { background: var(--accent-tint); }

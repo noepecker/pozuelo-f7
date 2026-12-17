@@ -178,7 +178,12 @@ function matchHTML(group, m, opts = {}) {
       </div>
       <div class="match-score">${score}</div>
     </div>
-    <div class="match-meta">${metaLeft}${metaMid}${metaRight}</div>
+    <div class="match-meta">${metaLeft}${metaMid}${metaRight}
+      <button type="button" class="share-match" data-share-match="${esc(group.id)}|${esc(m.home)}|${esc(m.away)}|${esc(m.date)}|${esc(m.time)}|${esc(m.field)}"
+              aria-label="Compartir partido">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+      </button>
+    </div>
     ${changeBadgeHTML(m)}
   </article>`;
 }
@@ -296,22 +301,11 @@ function renderEquipo() {
   $app.innerHTML = `
     <div class="team-head">
       <h1>${esc(prettyName(team))}</h1>
-      <div class="team-sub">
-        <span class="pill">${esc(group.label)} División</span>
-        ${fav
-          ? '<span class="pill fav-pill">Tu equipo</span>'
-          : `<button type="button" class="follow-btn" data-follow>Seguir a este equipo</button>`}
-        <button type="button" class="change-btn" data-open-picker>Cambiar equipo</button>
-        ${fav ? '<button type="button" class="change-btn" data-share>Compartir enlace</button>' : ''}
-      </div>
+      <button type="button" class="fav-star ${fav ? 'on' : ''}" data-follow
+              aria-label="${fav ? 'Tu equipo' : 'Seguir a este equipo'}" aria-pressed="${fav}">
+        <svg viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+      </button>
     </div>
-    ${standing ? `
-    <div class="stats">
-      <div class="stat"><b class="mono">${standing.pos}º</b><span>posición</span></div>
-      <div class="stat"><b class="mono">${standing.pts}</b><span>puntos</span></div>
-      <div class="stat"><b class="mono">${standing.gf}</b><span>a favor</span></div>
-      <div class="stat"><b class="mono">${standing.ga}</b><span>en contra</span></div>
-    </div>` : ''}
     ${form.length ? `
     <div class="form-row">
       <span class="form-label">Racha</span>
@@ -325,6 +319,45 @@ function renderEquipo() {
       ? `<div class="team-matches">${teamMatches.map(m =>
           matchHTML(group, m, { showJornada: true, cls: 'team-match' })).join('')}</div>`
       : '<div class="empty">Todavía no hay partidos de este equipo.</div>'}`;
+}
+
+const NOTIF_KEY = 'pozuelo-f7-notificaciones';
+function loadNotifPrefs() {
+  try {
+    return { cambios: true, antes: true, resultado: false,
+             ...JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}') };
+  } catch (e) { return { cambios: true, antes: true, resultado: false }; }
+}
+function switchRow(key, title, sub, on) {
+  return `<div class="set-row">
+    <div class="set-text"><b>${title}</b><span>${sub}</span></div>
+    <button type="button" class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}"
+            aria-label="${title}" data-notif="${key}"><i></i></button>
+  </div>`;
+}
+function renderAjustes() {
+  const favGroup = groupById(state.favorite.groupId);
+  const prefs = loadNotifPrefs();
+  $app.innerHTML = `
+    <div class="titlerow"><h1>Ajustes</h1></div>
+    <h2 class="section-title">Tu equipo</h2>
+    <button type="button" class="set-card set-team" data-open-picker>
+      <span class="set-text"><b>${esc(prettyName(state.favorite.team))}</b>
+      <span>${esc(favGroup.label)} División</span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <h2 class="section-title">Notificaciones</h2>
+    <div class="set-card">
+      ${switchRow('cambios', 'Cambios de hora, día o campo', 'Si tu próximo partido se mueve', prefs.cambios)}
+      ${switchRow('antes', 'Una hora antes del partido', 'Con la hora y el campo', prefs.antes)}
+      ${switchRow('resultado', 'Resultado de tu equipo', 'Cuando se publique el marcador', prefs.resultado)}
+    </div>
+    <h2 class="section-title">Datos</h2>
+    <div class="set-card">
+      <div class="set-row"><div class="set-text"><b>Actualizado</b><span>${esc(prettyDate(state.data.updatedAt))}</span></div></div>
+      <div class="set-row"><div class="set-text"><b>Temporada</b><span>${esc(state.data.season || '')}</span></div></div>
+      <div class="set-row"><div class="set-text"><b>Fuente</b><span>${esc(state.data.source || '')}</span></div></div>
+    </div>`;
 }
 
 function renderError() {
@@ -344,7 +377,8 @@ function render() {
     if (a.dataset.route === state.route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  if (state.route === 'partidos') renderPartidos();
+  if (state.route === 'ajustes') renderAjustes();
+  else if (state.route === 'partidos') renderPartidos();
   else if (state.route === 'equipo') renderEquipo();
   else renderClasificacion();
   window.scrollTo(0, 0);
@@ -352,7 +386,7 @@ function render() {
 
 function routeFromHash() {
   const hash = location.hash.replace('#', '');
-  state.route = ['partidos', 'equipo'].includes(hash) ? hash : 'clasificacion';
+  state.route = ['partidos', 'equipo', 'ajustes'].includes(hash) ? hash : 'clasificacion';
   if (state.route === 'equipo' && !state.keepViewTeam) {
     state.viewTeam = { ...state.favorite };
   }
@@ -406,19 +440,22 @@ document.addEventListener('click', event => {
     openPicker();
     return;
   }
-  const shareBtn = event.target.closest('[data-share]');
-  if (shareBtn) {
-    const url = `${location.origin}${location.pathname}?equipo=${encodeURIComponent(state.favorite.groupId + ':' + state.favorite.team)}#equipo`;
-    const title = `Pozuelo F7 · ${prettyName(state.favorite.team)}`;
-    if (navigator.share) {
-      navigator.share({ title, url }).catch(() => { /* cancelado */ });
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(() => {
-        const original = shareBtn.textContent;
-        shareBtn.textContent = 'Enlace copiado';
-        setTimeout(() => { shareBtn.textContent = original; }, 2000);
-      }).catch(() => { /* sin portapapeles */ });
-    }
+  const shareMatch = event.target.closest('[data-share-match]');
+  if (shareMatch) {
+    const [, home, away, date, time, field] = shareMatch.dataset.shareMatch.split('|');
+    const text = `${prettyName(home)} – ${prettyName(away)} · ${prettyDate(date)}${time ? ' ' + time : ''} · ${prettyField(field)}`;
+    const url = `${location.origin}${location.pathname}#partidos`;
+    if (navigator.share) navigator.share({ title: 'Pozuelo F7', text, url }).catch(() => { /* cancelado */ });
+    else if (navigator.clipboard) navigator.clipboard.writeText(`${text}
+${url}`).catch(() => { /* sin portapapeles */ });
+    return;
+  }
+  const notifBtn = event.target.closest('[data-notif]');
+  if (notifBtn) {
+    const prefs = loadNotifPrefs();
+    prefs[notifBtn.dataset.notif] = !prefs[notifBtn.dataset.notif];
+    try { localStorage.setItem(NOTIF_KEY, JSON.stringify(prefs)); } catch (e) { /* sin persistencia */ }
+    render();
     return;
   }
   if (event.target.closest('[data-retry]')) {
