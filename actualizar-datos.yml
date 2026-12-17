@@ -1,0 +1,57 @@
+name: Actualizar datos
+
+# Lunes: resultados y clasificación del fin de semana.
+# Jueves: cambios de hora/campo antes de la siguiente jornada.
+# Horas en UTC (09:00 y 15:00 en Madrid en invierno, una hora más en verano).
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+    - cron: '0 14 * * 4'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'extract.mjs'
+      - '.github/workflows/actualizar-datos.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  extraer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Extraer datos de la web municipal
+        run: node extract.mjs
+      - name: Publicar data.json si ha cambiado
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- data.json; then
+            echo 'Sin cambios en los datos'
+          else
+            git add data.json
+            git commit -m 'Datos actualizados desde la web municipal'
+            git push
+          fi
+      - name: Guardar diagnóstico si la extracción falla
+        if: failure()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B debug-extractor
+          git add -f debug-dump.json debug.png 2>/dev/null || git add -f debug-dump.json
+          git commit -m 'Diagnóstico de extracción fallida' || echo 'Nada que commitear'
+          git push -f origin debug-extractor

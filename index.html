@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pozuelo F7</title>
+  <meta name="description" content="Partidos y clasificaciones del fútbol 7 senior de Pozuelo de Alarcón">
+  <meta name="theme-color" content="#F6F8F4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pozuelo F7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="#clasificacion" aria-label="Pozuelo F7, ir a clasificación">
+        <span class="mark" aria-hidden="true">F7</span>
+        <span>Pozuelo F7</span>
+      </a>
+      <div class="updated" id="updated" aria-live="polite">
+        <span>Actualizado</span>
+        <strong>…</strong>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1">
+      <div class="skeleton" aria-label="Cargando">
+        <div class="sk sk-seg"></div>
+        <div class="sk sk-title"></div>
+        <div class="sk sk-table"></div>
+        <div class="sk sk-card"></div>
+      </div>
+    </main>
+
+    <footer class="source" id="source"></footer>
+  </div>
+
+  <nav class="nav" aria-label="Principal">
+    <a href="#partidos" data-route="partidos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span>Partidos</span>
+    </a>
+    <a href="#clasificacion" data-route="clasificacion">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+      <span>Clasificación</span>
+    </a>
+    <a href="#equipo" data-route="equipo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+      <span>Equipo</span>
+    </a>
+  </nav>
+
+  <dialog id="team-picker" aria-labelledby="picker-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="picker-title">Tu equipo</h2>
+        <button class="icon-btn" id="picker-close" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="picker-search" type="search" placeholder="Buscar equipo" autocomplete="off">
+      </label>
+      <div class="picker-list" id="picker-list"></div>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
