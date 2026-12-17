@@ -112,20 +112,20 @@ async function chooseFilters(page, groupName) {
 
 async function searchAndReadTable(page, minRows) {
   await page.getByRole('button', { name: /buscar/i }).first().click({ timeout: 30000 });
-  // Esperar a que la tabla tenga filas suficientes y el botón se reactive
+  // Esperar a que las tablas sumen filas suficientes. Encuentros devuelve una
+  // tabla por jornada (cabecera + partidos), no una sola tabla larga.
   await page.waitForFunction((min) => {
-    const tables = [...document.querySelectorAll('table')];
-    return tables.some(t => t.rows.length >= min);
+    const total = [...document.querySelectorAll('table')]
+      .reduce((acc, t) => acc + t.rows.length, 0);
+    return total >= min;
   }, minRows, { timeout: 90000 });
   await page.waitForTimeout(1200);
   const rows = await page.evaluate(() => {
     const c = (s) => (s || '').replace(/\s+/g, ' ').trim();
-    const tables = [...document.querySelectorAll('table')];
-    const t = tables.sort((a, b) => b.rows.length - a.rows.length)[0];
-    if (!t) return [];
-    return [...t.rows].map(r => [...r.cells].map(cell => c(cell.innerText)));
+    return [...document.querySelectorAll('table')]
+      .flatMap(t => [...t.rows].map(r => [...r.cells].map(cell => c(cell.innerText))));
   });
-  log(`tabla leída: ${rows.length} filas`);
+  log(`tablas leídas: ${rows.length} filas en total`);
   return rows;
 }
 
