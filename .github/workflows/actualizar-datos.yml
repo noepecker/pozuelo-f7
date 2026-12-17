@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   extraer:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +51,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ ! -f debug-dump.json ]; then echo 'Sin diagnóstico que guardar'; exit 0; fi
           git checkout -B debug-extractor
-          git add -f debug-dump.json debug.png 2>/dev/null || git add -f debug-dump.json
+          git add -f debug-dump.json
+          [ -f debug.png ] && git add -f debug.png
           git commit -m 'Diagnóstico de extracción fallida' || echo 'Nada que commitear'
           git push -f origin debug-extractor
