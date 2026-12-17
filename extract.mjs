@@ -46,7 +46,7 @@ async function dumpStructure(page, label) {
         .map(b => c(b.innerText || b.value)).filter(Boolean),
       selects: [...document.querySelectorAll('select')].map(s => ({
         id: s.id, name: s.name, options: s.options.length, value: s.value,
-        sample: [...s.options].slice(0, 5).map(o => o.value),
+        sample: [...s.options].slice(0, 5).map(o => `${o.value} = ${o.text.trim()}`),
       })),
       tables: [...document.querySelectorAll('table')].map(t => ({ id: t.id, cls: String(t.className), rows: t.rows.length })),
     };
@@ -55,25 +55,34 @@ async function dumpStructure(page, label) {
   return info;
 }
 
-// Selecciona en el <select> que contiene una opción con ese valor exacto.
-async function selectByValue(page, value, what) {
-  const idx = await page.evaluate((v) => {
+// Selecciona en el <select> que contiene una opción con ese texto exacto.
+// (Los value de la web municipal son ids numéricos, no el texto visible.)
+async function selectByValue(page, label, what) {
+  const found = await page.evaluate((text) => {
     const sels = [...document.querySelectorAll('select')];
-    return sels.findIndex(s => [...s.options].some(o => o.value === v));
-  }, value);
-  if (idx < 0) fail(`No hay ningún desplegable con la opción «${value}» (${what})`);
-  await page.locator('select').nth(idx).selectOption(value);
-  await page.waitForTimeout(900);
-  log(`seleccionado ${what}: ${value}`);
-}
-
-async function selectedValueWithOption(page, needle) {
-  return page.evaluate((n) => {
-    for (const s of document.querySelectorAll('select')) {
-      if ([...s.options].some(o => o.value.includes(n))) return s.value;
+    for (let i = 0; i < sels.length; i++) {
+      const opt = [...sels[i].options].findIndex(o => o.text.replace(/\s+/g, ' ').trim() === text);
+      if (opt >= 0) return { select: i, option: opt };
     }
     return null;
-  }, needle);
+  }, label);
+  if (!found) fail(`No hay ningún desplegable con la opción «${label}» (${what})`);
+  await page.locator('select').nth(found.select).selectOption({ index: found.option });
+  await page.waitForTimeout(900);
+  log(`seleccionado ${what}: ${label}`);
+}
+
+// Texto de la opción seleccionada en el desplegable de jornada
+// (opciones tipo «7 (13/12/2026)»; el value es un id).
+async function selectedJornadaLabel(page) {
+  return page.evaluate(() => {
+    for (const s of document.querySelectorAll('select')) {
+      if ([...s.options].some(o => /^\d+\s*\(\d{2}\/\d{2}\/\d{4}\)$/.test(o.text.trim()))) {
+        return s.selectedOptions[0]?.text.trim() || null;
+      }
+    }
+    return null;
+  });
 }
 
 async function openModule(page, cardText) {
@@ -259,7 +268,7 @@ async function main() {
     await openModule(page, 'Consulta de clasificaciones');
     for (const cfg of GROUPS) {
       await chooseFilters(page, cfg.name);
-      const jornadaValue = await selectedValueWithOption(page, '(20');
+      const jornadaValue = await selectedJornadaLabel(page);
       const jm = (jornadaValue || '').match(/^(\d+)\s*\(/);
       if (jm) byId[cfg.id].currentJornada = parseInt(jm[1], 10);
       const rows = await searchAndReadTable(page, cfg.teams);
