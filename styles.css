@@ -308,3 +308,6 @@ dialog#team-picker::backdrop { background: rgba(23, 32, 26, .45); }
 .share-match { margin-left: auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--accent-dark); flex: none; }
 .share-match svg { width: 18px; height: 18px; }
 .share-match:active { background: var(--accent-tint); }
+
+.match-meta { font-size: 12.5px; gap: 8px; }
+.share-match { width: 30px; height: 30px; }
