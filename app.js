@@ -161,7 +161,7 @@ function matchHTML(group, m, opts = {}) {
     ? `<div class="goals mono"><span>${m.homeGoals}</span><span>${m.awayGoals}</span></div>`
     : `<div class="time mono">${esc(m.time || '')}</div>`;
   const metaLeft = opts.showJornada
-    ? `<span class="jornada-tag">Jornada ${m.jornada}</span>`
+    ? `<span class="jornada-tag">J${m.jornada}</span>`
     : `<span>${esc(prettyDate(m.date))}${played && m.time ? ' · ' + esc(m.time) : ''}</span>`;
   const metaRight = m.status
     ? `<span class="status">${esc(m.status)}</span>`
@@ -170,7 +170,8 @@ function matchHTML(group, m, opts = {}) {
     ? `<span>${esc(prettyDate(m.date))}${m.time ? ' · ' + esc(m.time) : ''} · ${esc(prettyField(m.field))}</span>`
     : '';
   return `
-  <article class="match ${favMatch ? 'fav' : ''} ${m.change ? 'changed' : ''} ${opts.cls || ''}">
+  <article class="match ${favMatch ? 'fav' : ''} ${m.change ? 'changed' : ''} ${opts.cls || ''}"${opts.anchor ? ' data-team-anchor' : ''}>
+    ${opts.badge ? `<div class="match-badge ${opts.badge === 'Próximo' ? 'next' : ''}">${opts.badge}</div>` : ''}
     <div class="match-main">
       <div class="match-teams">
         ${teamBtn(m.home, m.homeGoals, m.awayGoals)}
@@ -289,8 +290,14 @@ function renderEquipo() {
   const group = groupById(groupId);
   const standing = standingOf(groupId, team);
   const fav = isFav(groupId, team);
-  const teamMatches = sortedMatches(group).filter(m => m.home === team || m.away === team);
+  // Línea temporal por fecha: arriba el pasado, abajo el futuro. La vista
+  // se ancla en el último jugado para verlo junto al próximo sin buscarlo.
+  const teamMatches = byDate(group.matches || []).filter(m => m.home === team || m.away === team);
   const played = teamMatches.filter(m => m.homeGoals != null);
+  const nextIndex = teamMatches.findIndex(m => m.homeGoals == null);
+  const anchorIndex = nextIndex > 0 ? nextIndex - 1
+    : nextIndex === 0 ? 0
+    : teamMatches.length - 1;
   const form = played.slice(-5).map(m => {
     const gf = m.home === team ? m.homeGoals : m.awayGoals;
     const ga = m.home === team ? m.awayGoals : m.homeGoals;
@@ -313,20 +320,25 @@ function renderEquipo() {
         `<i class="${f}" title="${formLabel[f]}" aria-label="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}
       </div>
     </div>` : ''}
-    ${nextCardHTML(groupId, team)}
     <h2 class="section-title">Partidos</h2>
     ${teamMatches.length
-      ? `<div class="team-matches">${teamMatches.map(m =>
-          matchHTML(group, m, { showJornada: true, cls: 'team-match' })).join('')}</div>`
+      ? `<div class="team-matches">${teamMatches.map((m, i) =>
+          matchHTML(group, m, {
+            showJornada: true,
+            cls: 'team-match',
+            anchor: i === anchorIndex,
+            badge: i === nextIndex ? 'Próximo'
+              : i === anchorIndex && nextIndex > 0 ? 'Último' : '',
+          })).join('')}</div>`
       : '<div class="empty">Todavía no hay partidos de este equipo.</div>'}`;
 }
 
 const NOTIF_KEY = 'pozuelo-f7-notificaciones';
 function loadNotifPrefs() {
   try {
-    return { cambios: true, antes: true, resultado: false,
-             ...JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}') };
-  } catch (e) { return { cambios: true, antes: true, resultado: false }; }
+    const { antes, ...saved } = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+    return { cambios: true, resultado: false, ...saved };
+  } catch (e) { return { cambios: true, resultado: false }; }
 }
 function switchRow(key, title, sub, on) {
   return `<div class="set-row">
@@ -349,7 +361,6 @@ function renderAjustes() {
     <h2 class="section-title">Notificaciones</h2>
     <div class="set-card">
       ${switchRow('cambios', 'Cambios de hora, día o campo', 'Si tu próximo partido se mueve', prefs.cambios)}
-      ${switchRow('antes', 'Una hora antes del partido', 'Con la hora y el campo', prefs.antes)}
       ${switchRow('resultado', 'Resultado de tu equipo', 'Cuando se publique el marcador', prefs.resultado)}
     </div>
     <h2 class="section-title">Datos</h2>
@@ -371,8 +382,9 @@ function renderError() {
 
 /* ---------------- router y eventos ---------------- */
 
-function render() {
+function render(preserveScroll = false) {
   if (!state.data) return;
+  const scrollY = window.scrollY;
   document.querySelectorAll('.nav a').forEach(a => {
     if (a.dataset.route === state.route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -381,7 +393,16 @@ function render() {
   else if (state.route === 'partidos') renderPartidos();
   else if (state.route === 'equipo') renderEquipo();
   else renderClasificacion();
-  window.scrollTo(0, 0);
+  if (preserveScroll) {
+    window.scrollTo(0, scrollY);
+  } else if (state.route === 'equipo') {
+    const anchor = $app.querySelector('[data-team-anchor]');
+    if (anchor) requestAnimationFrame(() =>
+      anchor.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    else window.scrollTo(0, 0);
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 
 function routeFromHash() {
@@ -433,7 +454,7 @@ document.addEventListener('click', event => {
   if (event.target.closest('[data-follow]')) {
     state.favorite = { ...state.viewTeam };
     saveFavorite();
-    render();
+    render(true);
     return;
   }
   if (event.target.closest('[data-open-picker]')) {
@@ -455,7 +476,7 @@ ${url}`).catch(() => { /* sin portapapeles */ });
     const prefs = loadNotifPrefs();
     prefs[notifBtn.dataset.notif] = !prefs[notifBtn.dataset.notif];
     try { localStorage.setItem(NOTIF_KEY, JSON.stringify(prefs)); } catch (e) { /* sin persistencia */ }
-    render();
+    render(true);
     return;
   }
   if (event.target.closest('[data-retry]')) {
