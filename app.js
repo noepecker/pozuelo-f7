@@ -112,6 +112,15 @@ function nextMatchOf(groupId, team) {
   return byDate(group.matches || []).find(m =>
     (m.home === team || m.away === team) && m.homeGoals == null) || null;
 }
+/* Puntos descontados: sanción + 3 por cada incomparecencia (comprobado con la tabla oficial). */
+function deductionOf(s) {
+  const sanc = s.sanc || 0, inc = s.i || 0;
+  const total = sanc + inc * 3;
+  const parts = [];
+  if (sanc) parts.push(`${sanc} por sanción`);
+  if (inc) parts.push(`${inc} ${inc === 1 ? 'incomparecencia' : 'incomparecencias'} (−${inc * 3})`);
+  return { total, sanc, inc, text: parts.join(' + ') };
+}
 function standingOf(groupId, team) {
   return (groupById(groupId).standings || []).find(s => s.team === team) || null;
 }
@@ -384,7 +393,8 @@ function teamStatsHTML(group, team) {
   const calc = aggregateTeam(list, () => 'total')[0];
   const st = standingOf(group.id, team);
   // Totales oficiales si existen (incluyen sanciones); si no, los calculados.
-  const t = st ? { p: st.j, v: st.g, e: st.e, d: st.p, gf: st.gf, ga: st.ga, pts: st.pts } : calc;
+  const ded = st ? deductionOf(st) : { total: 0 };
+  const t = st ? { p: st.j, v: st.g, e: st.e, d: st.p + (st.i || 0), gf: st.gf, ga: st.ga, pts: st.pts } : calc;
   const n = (group.standings || []).length;
   const per = v => fmt1(v / (t.p || 1));
 
@@ -415,6 +425,7 @@ function teamStatsHTML(group, team) {
     <div class="ts-hero-info">
       ${st ? `<span class="ts-pos">${st.pos}º <small>de ${n} · ${esc(group.label)}</small></span>` : ''}
       <span class="ts-ppg"><b class="mono">${fmt1(t.pts / (t.p || 1))}</b> pts por partido</span>
+      ${ded.total ? `<span class="ts-ded">−${ded.total} pts · ${esc(ded.text)}</span>` : ''}
       <div class="ts-legend-big">
         <span class="v"><i></i><b class="mono">${t.v}</b> V</span>
         <span class="e"><i></i><b class="mono">${t.e}</b> E</span>
@@ -556,7 +567,8 @@ function renderClasificacion() {
               data-goto-team="${esc(group.id)}|${esc(s.team)}"
               aria-label="${s.pos}º ${esc(prettyName(s.team))}, ${s.pts} puntos. Ver equipo">
         <span class="pos mono">${s.pos}</span>
-        <span class="team-name">${esc(prettyName(s.team))}</span>
+        <span class="team-name"><span class="tn">${esc(prettyName(s.team))}</span>${deductionOf(s).total
+          ? `<em class="ded" title="${esc(deductionOf(s).text)}">−${deductionOf(s).total}</em>` : ''}</span>
         <span class="pts mono">${s.pts}</span>
         <span class="num mono">${s.j}</span>
         <span class="num mono">${s.g}</span>
@@ -569,6 +581,18 @@ function renderClasificacion() {
     </div>`
     : '<div class="empty">Todavía no hay clasificación de esta división.</div>';
 
+  const deducted = rows.filter(s => deductionOf(s).total);
+  const dedNote = deducted.length ? `
+    <section class="ded-note" aria-label="Puntos descontados">
+      <h2>Puntos descontados</h2>
+      ${deducted.map(s => `
+      <button type="button" class="ded-row" data-goto-team="${esc(group.id)}|${esc(s.team)}">
+        <span class="team-name"><span class="tn">${esc(prettyName(s.team))}</span></span>
+        <small>${esc(deductionOf(s).text)}</small>
+        <b class="mono">−${deductionOf(s).total}</b>
+      </button>`).join('')}
+    </section>` : '';
+
   const stats = `<div class="ts">${leagueStatsHTML(group)}</div>`;
 
   $app.innerHTML = `
@@ -578,7 +602,7 @@ function renderClasificacion() {
       <span class="jchip">J${group.currentJornada}</span>
     </div>
     ${viewSwitchHTML('clasif', state.clasifView)}
-    ${state.clasifView === 'stats' ? stats : table + nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
+    ${state.clasifView === 'stats' ? stats : table + dedNote + nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
 }
 
 function defaultJornada(group) {
