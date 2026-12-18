@@ -230,8 +230,10 @@ function aggregateTeam(list, keyFn) {
   const map = new Map();
   for (const x of list) {
     const key = keyFn(x);
-    if (!map.has(key)) map.set(key, newRecord(key));
-    addResult(map.get(key), x.gf, x.ga);
+    if (!map.has(key)) map.set(key, { ...newRecord(key), items: [] });
+    const r = map.get(key);
+    addResult(r, x.gf, x.ga);
+    r.items.push(x);
   }
   return [...map.values()];
 }
@@ -252,51 +254,128 @@ function segBarHTML(parts) {
   return `<span class="seg-bar" aria-hidden="true">${parts.map(([cls, n]) =>
     n ? `<i class="${cls}" style="flex:${n}"></i>` : '').join('')}</span>`;
 }
-function tileHTML(label, value, sub = '', cls = '') {
-  return `<div class="ts-tile ${cls}"><span class="ts-k">${esc(label)}</span>
-    <b class="mono">${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+function resOf(x) { return x.gf > x.ga ? 'v' : x.gf < x.ga ? 'd' : 'e'; }
+function rivalOf(x) { return x.home ? x.m.away : x.m.home; }
+function tipOf(x) {
+  return `J${x.m.jornada} · ${prettyName(x.m.home)} ${x.m.homeGoals}-${x.m.awayGoals} ${prettyName(x.m.away)} · ${prettyDate(x.m.date)}${x.m.time ? ' ' + x.m.time : ''} · ${prettyField(x.m.field)}`;
 }
-/* Tabla compacta: etiqueta con barra debajo y columnas numéricas */
-function breakdownHTML(title, cols, rows, legend = '') {
-  if (!rows.length) return '';
-  const tpl = `minmax(0,1fr) ${cols.map(c => c.w || '20px').join(' ')}`;
+/* Ficha de resultado: color por V/E/D y marcador desde el punto de vista del equipo */
+const SKIP_WORDS = new Set(['LOS', 'LAS', 'EL', 'LA', 'THE', 'SD', 'CD', 'FC', 'CF', 'UD', 'SS', 'AD', 'ADA', 'PZAC', 'REAL', 'CLUB', 'DEPORTIVO', 'ATLETICO']);
+function shortName(team) {
+  const words = String(team).split(/\s+/).filter(Boolean);
+  const w = words.find(x => !SKIP_WORDS.has(x) && x.length > 2) || words[0] || '';
+  return prettyName(w).slice(0, 8);
+}
+function chipHTML(x) {
+  return `<button type="button" class="chip ${resOf(x)}" data-tip="${esc(tipOf(x))}"
+    aria-label="${esc(tipOf(x))}"><b class="mono">${x.gf}-${x.ga}</b><small>${esc(shortName(rivalOf(x)))}</small></button>`;
+}
+const TIP_HTML = '<p class="ts-tip" aria-live="polite">Toca un partido para ver el detalle</p>';
+
+/* Puntos acumulados partido a partido */
+function pointsChartHTML(list) {
+  const W = 340, H = 150, L = 26, R = 14, T = 14, B = 22;
+  let acc = 0;
+  const pts = list.map(x => { acc += x.gf > x.ga ? 3 : x.gf === x.ga ? 1 : 0; return acc; });
+  const max = Math.max(3, list.length * 3);
+  const xs = i => L + (list.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (list.length - 1));
+  const ys = v => T + (H - T - B) * (1 - v / max);
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join('');
+  const area = `${line}L${xs(pts.length - 1).toFixed(1)},${ys(0)}L${xs(0).toFixed(1)},${ys(0)}Z`;
+  const ideal = `M${xs(0)},${ys(3)}L${xs(list.length - 1)},${ys(max)}`;
+  const grid = [0, Math.round(max / 2), max].map(v =>
+    `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" class="g"/><text x="${L - 6}" y="${ys(v) + 3.5}" class="ax" text-anchor="end">${v}</text>`).join('');
   return `
-  <section class="ts-card">
-    <div class="ts-card-head"><h2>${esc(title)}</h2>${legend}</div>
-    <div class="ts-table" role="table" aria-label="${esc(title)}">
-      <div class="ts-row ts-thead" role="row" style="grid-template-columns:${tpl}">
-        <span></span>${cols.map(c => `<span class="${c.strong ? 'strong' : ''}" title="${esc(c.title || c.h)}">${esc(c.h)}</span>`).join('')}
-      </div>
-      ${rows.map(r => `
-      <div class="ts-row" role="row" style="grid-template-columns:${tpl}">
-        <span class="ts-label"><b>${esc(r.label)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}${r.bar || ''}</span>
-        ${r.cells.map((v, i) => `<span class="mono ${cols[i].strong ? 'strong' : ''} ${cols[i].cls || ''}">${esc(v)}</span>`).join('')}
-      </div>`).join('')}
-    </div>
-  </section>`;
+  <svg class="ts-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puntos acumulados: ${pts[pts.length - 1]} de ${max} posibles">
+    ${grid}
+    ${list.length > 1 ? `<path d="${ideal}" class="ideal"/>` : ''}
+    <path d="${area}" class="area"/>
+    <path d="${line}" class="line"/>
+    ${list.map((x, i) => `
+      <g class="pt" data-tip="${esc(tipOf(x))} · ${pts[i]} pts">
+        <circle cx="${xs(i)}" cy="${ys(pts[i])}" r="14" class="hit"/>
+        <circle cx="${xs(i)}" cy="${ys(pts[i])}" r="5" class="dot ${resOf(x)}"/>
+        <text x="${xs(i)}" y="${H - 6}" class="ax" text-anchor="middle">J${x.m.jornada}</text>
+      </g>`).join('')}
+    <text x="${xs(pts.length - 1) - 8}" y="${ys(pts[pts.length - 1]) - 9}" class="val" text-anchor="end">${pts[pts.length - 1]} pts</text>
+  </svg>`;
 }
-const VED_LEGEND = '<span class="legend"><i class="v"></i>V<i class="e"></i>E<i class="d"></i>D</span>';
-const TEAM_COLS = [
-  { h: 'PJ', title: 'Partidos jugados' },
-  { h: 'V', title: 'Victorias', cls: 'c-v' },
-  { h: 'E', title: 'Empates' },
-  { h: 'D', title: 'Derrotas', cls: 'c-d' },
-  { h: 'GF', title: 'Goles a favor', w: '24px' },
-  { h: 'GC', title: 'Goles en contra', w: '24px' },
-  { h: 'Pts', title: 'Puntos', strong: true, w: '26px' },
-];
-function teamRowsFrom(records) {
-  return records.map(r => ({
-    label: r.key,
-    sub: `${fmt1(r.pts / r.p)} pts/partido`,
-    bar: segBarHTML([['v', r.v], ['e', r.e], ['d', r.d]]),
-    cells: [r.p, r.v, r.e, r.d, r.gf, r.ga, r.pts],
-  }));
+
+/* Goles a favor (arriba) y en contra (abajo) por partido */
+function goalsChartHTML(list) {
+  const W = 340, H = 170, L = 6, R = 6, mid = 86, room = 58;
+  const max = Math.max(1, ...list.map(x => Math.max(x.gf, x.ga)));
+  const slot = (W - L - R) / list.length;
+  const bw = Math.min(22, slot * 0.6);
+  return `
+  <svg class="ts-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goles a favor y en contra por partido">
+    <line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" class="base"/>
+    ${list.map((x, i) => {
+      const cx = L + slot * (i + 0.5);
+      const hf = x.gf / max * room, ha = x.ga / max * room;
+      return `
+      <g class="pt" data-tip="${esc(tipOf(x))}">
+        <rect x="${cx - slot / 2}" y="0" width="${slot}" height="${H}" class="hit"/>
+        ${x.gf ? `<rect x="${cx - bw / 2}" y="${mid - 1 - hf}" width="${bw}" height="${hf}" rx="4" class="gf"/>` : ''}
+        ${x.ga ? `<rect x="${cx - bw / 2}" y="${mid + 1}" width="${bw}" height="${ha}" rx="4" class="ga"/>` : ''}
+        <text x="${cx}" y="${mid - 5 - hf}" class="val" text-anchor="middle">${x.gf}</text>
+        <text x="${cx}" y="${mid + 13 + ha}" class="val muted" text-anchor="middle">${x.ga}</text>
+        <text x="${cx}" y="${H - 3}" class="ax" text-anchor="middle">J${x.m.jornada}</text>
+      </g>`;
+    }).join('')}
+  </svg>`;
+}
+
+/* Regla de posiciones: N marcas y la del equipo resaltada */
+function stripHTML(label, pos, n, value) {
+  const tone = pos <= 3 ? 'is-top' : pos > n - 3 ? 'is-low' : '';
+  return `
+  <div class="ts-strip-row ${tone}">
+    <div class="ts-strip-head"><span>${esc(label)}</span><b class="mono">${pos}º</b><small>${esc(value)}</small></div>
+    <div class="ts-strip" aria-hidden="true">${Array.from({ length: n }, (_, i) =>
+      `<i class="${i + 1 === pos ? 'on' : ''}"></i>`).join('')}</div>
+  </div>`;
+}
+
+/* Grupo (sede, horario…): barra de pts/partido y fichas de cada partido */
+function groupBlockHTML(r) {
+  return `
+  <div class="ts-grp">
+    <div class="ts-grp-head">
+      <b>${esc(r.key)}</b>
+      <span class="ts-grp-rec mono"><span class="c-v">${r.v}V</span> <span class="c-e">${r.e}E</span> <span class="c-d">${r.d}D</span></span>
+    </div>
+    <div class="ts-grp-bar">
+      <span class="meter" aria-hidden="true"><i style="width:${Math.round(r.pts / r.p / 3 * 100)}%"></i></span>
+      <span class="mono"><b>${fmt1(r.pts / r.p)}</b> pts/p</span>
+    </div>
+    <div class="chips">${r.items.map(chipHTML).join('')}</div>
+    <div class="ts-grp-foot mono">${r.p} PJ · ${r.gf} GF · ${r.ga} GC · ${r.pts} pts</div>
+  </div>`;
+}
+function cardHTML(title, body, extra = '') {
+  return `<section class="ts-card"><div class="ts-card-head"><h2>${esc(title)}</h2>${extra}</div>${body}</section>`;
 }
 function rankOf(list, team, valueFn, asc = false) {
   const sorted = [...list].sort((a, b) => asc ? valueFn(a) - valueFn(b) : valueFn(b) - valueFn(a));
   const v = valueFn(list.find(s => s.team === team));
   return sorted.findIndex(s => valueFn(s) === v) + 1;
+}
+function donutHTML(parts, center, sub) {
+  const total = parts.reduce((a, [, n]) => a + n, 0) || 1;
+  const r = 38, c = 2 * Math.PI * r;
+  let off = 0;
+  const arcs = parts.filter(([, n]) => n).map(([cls, n]) => {
+    const len = n / total * c;
+    const gap = parts.filter(([, k]) => k).length > 1 ? 3 : 0;
+    const s = `<circle r="${r}" cx="50" cy="50" class="arc ${cls}" stroke-dasharray="${Math.max(0.1, len - gap)} ${c}" stroke-dashoffset="${-off}"/>`;
+    off += len;
+    return s;
+  }).join('');
+  return `<svg class="donut" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)">
+    <circle r="${r}" cx="50" cy="50" class="arc track"/>${arcs}</g>
+    <text x="50" y="${center.length > 2 ? 50 : 52}" text-anchor="middle" class="d-big ${center.length > 2 ? 'sm' : ''}">${esc(center)}</text>
+    <text x="50" y="66" text-anchor="middle" class="d-sub">${esc(sub)}</text></svg>`;
 }
 
 function teamStatsHTML(group, team) {
@@ -307,7 +386,7 @@ function teamStatsHTML(group, team) {
   // Totales oficiales si existen (incluyen sanciones); si no, los calculados.
   const t = st ? { p: st.j, v: st.g, e: st.e, d: st.p, gf: st.gf, ga: st.ga, pts: st.pts } : calc;
   const n = (group.standings || []).length;
-  const ppg = t.p ? t.pts / t.p : 0;
+  const per = v => fmt1(v / (t.p || 1));
 
   const clean = list.filter(x => x.ga === 0).length;
   const scored = list.filter(x => x.gf > 0).length;
@@ -315,157 +394,137 @@ function teamStatsHTML(group, team) {
   const best = byMargin[0].gf > byMargin[0].ga ? byMargin[0] : null;
   const worstC = byMargin[byMargin.length - 1];
   const worst = worstC.gf < worstC.ga ? worstC : null;
-  const wildest = [...list].sort((a, b) => (b.gf + b.ga) - (a.gf + a.ga))[0];
-  let streak = 0, streakType = null;
-  for (let i = list.length - 1; i >= 0; i--) {
-    const r = list[i].gf > list[i].ga ? 'v' : list[i].gf < list[i].ga ? 'd' : 'e';
-    if (!streakType) streakType = r;
-    if (r !== streakType) break;
-    streak += 1;
-  }
-  let unbeaten = 0;
-  for (let i = list.length - 1; i >= 0 && list[i].gf >= list[i].ga; i--) unbeaten += 1;
-  const streakLabel = { v: 'victoria', e: 'empate', d: 'derrota' }[streakType];
-  const streakText = `${streakLabel}${streak === 1 ? '' : 's'}`;
+  let streak = 0; const streakType = resOf(list[list.length - 1]);
+  for (let i = list.length - 1; i >= 0 && resOf(list[i]) === streakType; i--) streak += 1;
+  const streakWord = { v: 'victoria', e: 'empate', d: 'derrota' }[streakType] + (streak === 1 ? '' : 's');
 
-  const ranks = st && n ? [
-    ['Puntos', st.pos, `${st.pts} pts`],
-    ['Ataque', rankOf(group.standings, team, s => s.gf), `${st.gf} GF`],
-    ['Defensa', rankOf(group.standings, team, s => s.ga, true), `${st.ga} GC`],
-    ['Diferencia', rankOf(group.standings, team, s => s.dg), signed(st.dg)],
-  ] : [];
+  const gMax = Math.max(t.gf, t.ga, 1);
+  const cond = aggregateTeam(list, x => x.home ? 'Local' : 'Visitante').sort((a, b) => a.key.localeCompare(b.key));
+  const sedes = aggregateTeam(list, x => sedeOf(x.m.field)).sort((a, b) => b.p - a.p || b.pts / b.p - a.pts / a.p);
+  const horas = aggregateTeam(list, x => x.m.time || 'Sin hora').sort((a, b) => String(a.key).localeCompare(String(b.key)));
 
-  const matchLine = x => x
-    ? `<span class="ts-rec-m">${esc(prettyName(x.m.home))} <b class="mono">${x.m.homeGoals}-${x.m.awayGoals}</b> ${esc(prettyName(x.m.away))}</span>
-       <small>J${x.m.jornada} · ${esc(prettyDate(x.m.date))}</small>`
-    : '<span class="ts-rec-m">—</span>';
-
-  const condRows = teamRowsFrom(aggregateTeam(list, x => x.home ? 'Local' : 'Visitante')
-    .sort((a, b) => a.key.localeCompare(b.key)));
-  const sedeRows = teamRowsFrom(aggregateTeam(list, x => sedeOf(x.m.field))
-    .sort((a, b) => b.p - a.p || b.pts / b.p - a.pts / a.p));
-  const horaRows = teamRowsFrom(aggregateTeam(list, x => x.m.time || 'Sin hora')
-    .sort((a, b) => String(a.key).localeCompare(String(b.key))));
-  const campoRows = teamRowsFrom(aggregateTeam(list, x => prettyField(x.m.field) || 'Sin campo')
-    .sort((a, b) => b.p - a.p));
+  const matchLine = (title, x) => `
+    <div class="ts-rec ${x ? resOf(x) : ''}"><span class="ts-k">${esc(title)}</span>${x
+      ? `<span class="ts-rec-m">${esc(prettyName(x.m.home))} <b class="mono">${x.m.homeGoals}-${x.m.awayGoals}</b> ${esc(prettyName(x.m.away))}</span>
+         <small>J${x.m.jornada} · ${esc(prettyDate(x.m.date))}</small>`
+      : '<span class="ts-rec-m">—</span>'}</div>`;
 
   return `
   <section class="ts-hero" aria-label="Resumen">
-    <div class="ts-hero-top">
-      <div class="ts-big"><b class="mono">${t.pts}</b><span>puntos</span></div>
-      <div class="ts-hero-side">
-        ${st ? `<span class="ts-pos">${st.pos}º <small>de ${n}</small></span>` : ''}
-        <span class="ts-ppg mono">${fmt1(ppg)} <small>pts/partido</small></span>
+    ${donutHTML([['v', t.v], ['e', t.e], ['d', t.d]], String(t.pts), 'puntos')}
+    <div class="ts-hero-info">
+      ${st ? `<span class="ts-pos">${st.pos}º <small>de ${n} · ${esc(group.label)}</small></span>` : ''}
+      <span class="ts-ppg"><b class="mono">${fmt1(t.pts / (t.p || 1))}</b> pts por partido</span>
+      <div class="ts-legend-big">
+        <span class="v"><i></i><b class="mono">${t.v}</b> V</span>
+        <span class="e"><i></i><b class="mono">${t.e}</b> E</span>
+        <span class="d"><i></i><b class="mono">${t.d}</b> D</span>
       </div>
-    </div>
-    <div class="ts-ved">
-      ${segBarHTML([['v', t.v], ['e', t.e], ['d', t.d]])}
-      <div class="ts-ved-nums">
-        <span class="c-v"><b class="mono">${t.v}</b> victorias · ${pct(t.v, t.p)}</span>
-        <span><b class="mono">${t.e}</b> empates</span>
-        <span class="c-d"><b class="mono">${t.d}</b> derrotas</span>
-      </div>
+      <span class="ts-streak ${streakType}">Racha: ${streak} ${streakWord}</span>
     </div>
   </section>
 
-  <div class="ts-tiles">
-    ${tileHTML('Jugados', t.p)}
-    ${tileHTML('Goles a favor', t.gf, `${fmt1(t.gf / (t.p || 1))} por partido`, 'good')}
-    ${tileHTML('Goles en contra', t.ga, `${fmt1(t.ga / (t.p || 1))} por partido`, 'bad')}
-    ${tileHTML('Diferencia', signed(t.gf - t.ga), '', t.gf - t.ga > 0 ? 'good' : t.gf - t.ga < 0 ? 'bad' : '')}
-    ${tileHTML('Porterías a cero', clean, `${pct(clean, list.length)} de partidos`)}
-    ${tileHTML('Marcando', `${scored}/${list.length}`, 'partidos con gol')}
-    ${tileHTML('Racha actual', streak, `${streakText} seguid${streakType === 'e' ? 'o' : 'a'}${streak === 1 ? '' : 's'}${unbeaten > streak ? ` · ${unbeaten} sin perder` : ''}`, streakType === 'v' ? 'good' : streakType === 'd' ? 'bad' : '')}
-    ${tileHTML('Media de goles', fmt1((t.gf + t.ga) / (t.p || 1)), 'por partido (total)')}
+  ${cardHTML('Goles', `
+    <div class="ts-goals">
+      <div class="ts-gl"><span>A favor</span><span class="meter gf"><i style="width:${t.gf / gMax * 100}%"></i></span><b class="mono">${t.gf}</b><small class="mono">${per(t.gf)}/p</small></div>
+      <div class="ts-gl"><span>En contra</span><span class="meter ga"><i style="width:${t.ga / gMax * 100}%"></i></span><b class="mono">${t.ga}</b><small class="mono">${per(t.ga)}/p</small></div>
+    </div>
+    <div class="ts-mini">
+      <div><b class="mono ${t.gf - t.ga > 0 ? 'c-v' : t.gf - t.ga < 0 ? 'c-d' : ''}">${signed(t.gf - t.ga)}</b><span>diferencia</span></div>
+      <div><b class="mono">${clean}</b><span>porterías a cero</span></div>
+      <div><b class="mono">${scored}/${list.length}</b><span>marcando</span></div>
+    </div>`)}
+
+  ${cardHTML('Puntos acumulados', pointsChartHTML(list) + TIP_HTML,
+    `<span class="legend"><i class="v"></i>V<i class="e"></i>E<i class="d"></i>D<i class="ideal-key"></i>Pleno</span>`)}
+
+  ${cardHTML('Partido a partido', goalsChartHTML(list) + TIP_HTML,
+    '<span class="legend"><i class="v"></i>A favor<i class="d"></i>En contra</span>')}
+
+  ${st && n ? cardHTML('En la división', `
+    ${stripHTML('Clasificación', st.pos, n, `${st.pts} pts`)}
+    ${stripHTML('Ataque', rankOf(group.standings, team, s => s.gf), n, `${st.gf} goles`)}
+    ${stripHTML('Defensa', rankOf(group.standings, team, s => s.ga, true), n, `${st.ga} encajados`)}
+    ${stripHTML('Diferencia', rankOf(group.standings, team, s => s.dg), n, signed(st.dg))}`,
+    `<span class="ts-note">${n} equipos</span>`) : ''}
+
+  <div class="ts-duo">${cond.map(r => `
+    <div class="ts-card ts-cond">
+      <span class="ts-k">${esc(r.key)}</span>
+      <b class="mono">${fmt1(r.pts / r.p)}</b><small>pts por partido</small>
+      ${segBarHTML([['v', r.v], ['e', r.e], ['d', r.d]])}
+      <span class="ts-grp-rec mono"><span class="c-v">${r.v}V</span> <span class="c-e">${r.e}E</span> <span class="c-d">${r.d}D</span></span>
+      <span class="ts-cond-g mono">${r.gf} GF · ${r.ga} GC</span>
+    </div>`).join('')}
   </div>
 
-  ${ranks.length ? `
-  <section class="ts-card">
-    <div class="ts-card-head"><h2>En la división</h2><span class="ts-note">${esc(group.label)} · ${n} equipos</span></div>
-    <div class="ts-ranks">${ranks.map(([k, pos, v]) => `
-      <div class="ts-rank ${pos <= 3 ? 'top' : pos > n - 3 ? 'low' : ''}">
-        <span class="ts-k">${esc(k)}</span><b class="mono">${pos}º</b><small>${esc(v)}</small>
-      </div>`).join('')}
-    </div>
-  </section>` : ''}
+  ${cardHTML('Por sede', sedes.map(groupBlockHTML).join('') + TIP_HTML)}
+  ${cardHTML('Por horario', horas.map(groupBlockHTML).join('') + TIP_HTML)}
 
-  ${breakdownHTML('Local / visitante', TEAM_COLS, condRows, VED_LEGEND)}
-  ${breakdownHTML('Por sede', TEAM_COLS, sedeRows, VED_LEGEND)}
-  ${campoRows.length > sedeRows.length ? breakdownHTML('Por campo', TEAM_COLS, campoRows) : ''}
-  ${breakdownHTML('Por horario', TEAM_COLS, horaRows, VED_LEGEND)}
-
-  <section class="ts-card">
-    <div class="ts-card-head"><h2>Récords</h2></div>
-    <div class="ts-rec"><span class="ts-k">Mayor victoria</span>${matchLine(best)}</div>
-    <div class="ts-rec"><span class="ts-k">Peor derrota</span>${matchLine(worst)}</div>
-    <div class="ts-rec"><span class="ts-k">Más goles</span>${matchLine(wildest)}</div>
-  </section>`;
+  ${cardHTML('Récords', matchLine('Mayor victoria', best) + matchLine('Peor derrota', worst))}`;
 }
 
-const LEAGUE_COLS = [
-  { h: 'PJ', title: 'Partidos jugados' },
-  { h: 'Gol', title: 'Goles totales', w: '32px' },
-  { h: 'Med', title: 'Goles por partido', strong: true, w: '34px' },
-];
-const LOC_LEGEND = '<span class="legend"><i class="v"></i>Local<i class="e"></i>X<i class="d"></i>Visit.</span>';
-function leagueRowsFrom(records) {
-  return records.map(r => ({
-    label: r.key,
-    sub: `Gana local ${pct(r.home, r.p)}`,
-    bar: segBarHTML([['v', r.home], ['e', r.draw], ['d', r.away]]),
-    cells: [r.p, r.goals, fmt1(r.goals / r.p)],
-  }));
-}
 function leagueStatsHTML(group) {
   const ms = playedMatches(group);
   if (!ms.length) return '<div class="empty">Todavía no hay partidos jugados.</div>';
   const all = aggregateLeague(group, () => 'all')[0];
-  const rows = group.standings || [];
-  const top = (fn, asc) => [...rows].sort((a, b) => asc ? fn(a) - fn(b) : fn(b) - fn(a)).slice(0, 3);
-  const perGame = (s, k) => s.j ? s[k] / s.j : 0;
-  const topList = (title, list, valFn) => `
-    <div class="ts-top"><span class="ts-k">${esc(title)}</span>
-      ${list.map((s, i) => `<button type="button" class="ts-top-row" data-goto-team="${esc(group.id)}|${esc(s.team)}">
-        <span class="mono">${i + 1}</span><span class="team-name">${esc(prettyName(s.team))}</span><b class="mono">${esc(valFn(s))}</b></button>`).join('')}
-    </div>`;
+  const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
+  const gMax = Math.max(1, ...rows.map(s => Math.max(s.gf, s.ga)));
   const big = [...ms].sort((a, b) => (b.homeGoals + b.awayGoals) - (a.homeGoals + a.awayGoals))[0];
+  const horas = aggregateLeague(group, m => m.time || 'Sin hora').sort((a, b) => String(a.key).localeCompare(String(b.key)));
+  const sedes = aggregateLeague(group, m => sedeOf(m.field)).sort((a, b) => b.p - a.p);
+  const hMax = Math.max(...horas.map(r => r.goals / r.p));
+  const sMax = Math.max(...sedes.map(r => r.goals / r.p));
 
   return `
   <section class="ts-hero" aria-label="Resumen de la división">
-    <div class="ts-hero-top">
-      <div class="ts-big"><b class="mono">${fmt1(all.goals / all.p)}</b><span>goles por partido</span></div>
-      <div class="ts-hero-side">
-        <span class="ts-pos">${all.p} <small>partidos</small></span>
-        <span class="ts-ppg mono">${all.goals} <small>goles</small></span>
-      </div>
-    </div>
-    <div class="ts-ved">
-      ${segBarHTML([['v', all.home], ['e', all.draw], ['d', all.away]])}
-      <div class="ts-ved-nums">
-        <span class="c-v"><b class="mono">${pct(all.home, all.p)}</b> gana local</span>
-        <span><b class="mono">${pct(all.draw, all.p)}</b> empate</span>
-        <span class="c-d"><b class="mono">${pct(all.away, all.p)}</b> gana visitante</span>
+    ${donutHTML([['v', all.home], ['e', all.draw], ['d', all.away]], fmt1(all.goals / all.p), 'goles por partido')}
+    <div class="ts-hero-info">
+      <span class="ts-pos">${all.p} <small>partidos · ${all.goals} goles</small></span>
+      <div class="ts-legend-big ts-legend-col">
+        <span class="v"><i></i><b class="mono">${pct(all.home, all.p)}</b> gana local</span>
+        <span class="e"><i></i><b class="mono">${pct(all.draw, all.p)}</b> empate</span>
+        <span class="d"><i></i><b class="mono">${pct(all.away, all.p)}</b> gana visitante</span>
       </div>
     </div>
   </section>
 
-  ${rows.length ? `
-  <section class="ts-card ts-tops">
-    ${topList('Mejor ataque', top(s => perGame(s, 'gf')), s => `${s.gf} · ${fmt1(perGame(s, 'gf'))}`)}
-    ${topList('Mejor defensa', top(s => perGame(s, 'ga'), true), s => `${s.ga} · ${fmt1(perGame(s, 'ga'))}`)}
-  </section>` : ''}
+  ${rows.length ? cardHTML('Goles por equipo', `
+    <div class="ts-bf">
+      <div class="ts-bf-row ts-bf-head"><span></span><span class="r">En contra</span><span>A favor</span></div>
+      ${rows.map(s => `
+      <button type="button" class="ts-bf-row ${isFav(group.id, s.team) ? 'fav' : ''}" data-goto-team="${esc(group.id)}|${esc(s.team)}"
+              aria-label="${esc(prettyName(s.team))}: ${s.gf} a favor, ${s.ga} en contra">
+        <span class="team-name"><small class="mono">${s.pos}</small>${esc(prettyName(s.team))}</span>
+        <span class="bf-l"><small class="mono">${s.ga}</small><i style="width:${s.ga / gMax * 100}%"></i></span>
+        <span class="bf-r"><i style="width:${s.gf / gMax * 100}%"></i><small class="mono">${s.gf}</small></span>
+      </button>`).join('')}
+    </div>`) : ''}
 
-  ${breakdownHTML('Por sede', LEAGUE_COLS, leagueRowsFrom(aggregateLeague(group, m => sedeOf(m.field))
-    .sort((a, b) => b.p - a.p)), LOC_LEGEND)}
-  ${breakdownHTML('Por horario', LEAGUE_COLS, leagueRowsFrom(aggregateLeague(group, m => m.time || 'Sin hora')
-    .sort((a, b) => String(a.key).localeCompare(String(b.key)))), LOC_LEGEND)}
+  ${cardHTML('Goles por partido según horario', `
+    <div class="ts-cols">${horas.map(r => `
+      <div class="ts-col" title="${r.p} partidos · ${r.goals} goles">
+        <b class="mono">${fmt1(r.goals / r.p)}</b>
+        <span class="bar-v"><i style="height:${r.goals / r.p / hMax * 100}%"></i></span>
+        <span class="mono">${esc(r.key)}</span><small>${r.p} PJ</small>
+      </div>`).join('')}
+    </div>`)}
 
-  <section class="ts-card">
-    <div class="ts-card-head"><h2>Récord</h2></div>
+  ${cardHTML('Por sede', sedes.map(r => `
+    <div class="ts-grp">
+      <div class="ts-grp-head"><b>${esc(r.key)}</b><span class="mono ts-note">${r.p} partidos</span></div>
+      <div class="ts-grp-bar">
+        <span class="meter n" aria-hidden="true"><i style="width:${r.goals / r.p / sMax * 100}%"></i></span>
+        <span class="mono"><b>${fmt1(r.goals / r.p)}</b> gol/p</span>
+      </div>
+      ${segBarHTML([['v', r.home], ['e', r.draw], ['d', r.away]])}
+      <div class="ts-grp-foot">Local ${pct(r.home, r.p)} · Empate ${pct(r.draw, r.p)} · Visitante ${pct(r.away, r.p)}</div>
+    </div>`).join(''), '<span class="legend"><i class="v"></i>Local<i class="e"></i>X<i class="d"></i>Visit.</span>')}
+
+  ${cardHTML('Récord', `
     <div class="ts-rec"><span class="ts-k">Partido con más goles</span>
       <span class="ts-rec-m">${esc(prettyName(big.home))} <b class="mono">${big.homeGoals}-${big.awayGoals}</b> ${esc(prettyName(big.away))}</span>
-      <small>J${big.jornada} · ${esc(prettyDate(big.date))}</small></div>
-  </section>`;
+      <small>J${big.jornada} · ${esc(prettyDate(big.date))}</small></div>`)}`;
 }
 
 function viewSwitchHTML(kind, active) {
@@ -947,6 +1006,15 @@ document.addEventListener('click', event => {
   if (teamViewBtn) {
     state.teamView = teamViewBtn.dataset.teamView;
     render();
+    return;
+  }
+  const tipEl = event.target.closest('[data-tip]');
+  if (tipEl) {
+    const card = tipEl.closest('.ts-card');
+    const out = card && card.querySelector('.ts-tip');
+    card?.querySelectorAll('.is-tip').forEach(el => el.classList.remove('is-tip'));
+    tipEl.classList.add('is-tip');
+    if (out) { out.textContent = tipEl.dataset.tip; out.classList.add('on'); }
     return;
   }
   const gotoTeam = event.target.closest('[data-goto-team]');
