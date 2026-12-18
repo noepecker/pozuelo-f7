@@ -19,8 +19,14 @@ const state = {
   favorite: initialFav.fav,
   needsPick: initialFav.needsPick,    // primera visita sin equipo guardado ni enlace
   viewTeam: null,                    // equipo mostrado en la pantalla Equipo
+  clasifView: 'tabla',               // 'tabla' | 'stats'
+  teamView: 'partidos',              // 'partidos' | 'stats'
+  statsTeam: null,                   // equipo explorado en Estadísticas
+  statsMetric: 'sede',
+  pickerMode: 'favorite',            // 'favorite' | 'stats'
 };
 state.viewTeam = { ...state.favorite };
+state.statsTeam = { ...state.favorite };
 
 const $app = document.getElementById('app');
 const $updated = document.getElementById('updated');
@@ -189,34 +195,198 @@ function matchHTML(group, m, opts = {}) {
   </article>`;
 }
 
+
+/* ---------------- estadísticas ---------------- */
+
+const STAT_METRICS = [
+  { id: 'sede', label: 'Por sede', group: 'Equipo' },
+  { id: 'hora', label: 'Por hora exacta', short: 'Hora exacta', group: 'Equipo' },
+  { id: 'condicion', label: 'Local / visitante', short: 'Local / visit.', group: 'Equipo' },
+  { id: 'resumen', label: 'Resumen', group: 'Equipo' },
+  { id: 'liga-sede', label: 'Liga por sede', short: 'Liga · sede', group: 'Liga' },
+  { id: 'liga-hora', label: 'Liga por hora exacta', short: 'Liga · hora', group: 'Liga' },
+];
+
+function sedeOf(field) {
+  const f = String(field || '');
+  if (f.startsWith('VC')) return 'Valle de las Cañas';
+  if (f.startsWith('PRADILLO')) return 'Pradillo';
+  if (f.startsWith('CARLOS RUIZ')) return 'Carlos Ruiz';
+  return f ? prettyField(f) : 'Sin campo';
+}
+function fmt1(n) {
+  return n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+function playedMatches(group) {
+  return byDate(group.matches || []).filter(m => m.homeGoals != null && m.awayGoals != null);
+}
+function aggregateTeam(group, team, keyFn) {
+  const map = new Map();
+  for (const m of playedMatches(group)) {
+    if (m.home !== team && m.away !== team) continue;
+    const key = keyFn(m);
+    const gf = m.home === team ? m.homeGoals : m.awayGoals;
+    const ga = m.home === team ? m.awayGoals : m.homeGoals;
+    const r = map.get(key) || { key, p: 0, v: 0, e: 0, d: 0, gf: 0, ga: 0, pts: 0 };
+    r.p += 1; r.gf += gf; r.ga += ga;
+    if (gf > ga) { r.v += 1; r.pts += 3; } else if (gf === ga) { r.e += 1; r.pts += 1; } else r.d += 1;
+    map.set(key, r);
+  }
+  return [...map.values()];
+}
+function aggregateLeague(group, keyFn) {
+  const map = new Map();
+  for (const m of playedMatches(group)) {
+    const key = keyFn(m);
+    const r = map.get(key) || { key, p: 0, goals: 0 };
+    r.p += 1; r.goals += m.homeGoals + m.awayGoals;
+    map.set(key, r);
+  }
+  return [...map.values()];
+}
+function recordText(r) {
+  return `${r.p}P · ${r.v}V${r.e ? ` ${r.e}E` : ''}${r.d ? ` ${r.d}D` : ''} · ${r.gf}-${r.ga}`;
+}
+function barRowsHTML(rows, max) {
+  if (!rows.length) return '<div class="empty">Todavía no hay partidos jugados.</div>';
+  return rows.map(r => `
+    <div class="bar-row">
+      <span class="bar-label">${esc(r.label)}<small>${esc(r.detail)}</small></span>
+      <span class="bar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(r.value / max * 100))}%"></i></span>
+      <output>${esc(r.display)}</output>
+    </div>`).join('');
+}
+function statsCardHTML(group, team) {
+  const metric = STAT_METRICS.find(m => m.id === state.statsMetric) || STAT_METRICS[0];
+  let title = metric.label;
+  let unit = 'puntos por partido';
+  let body = '';
+
+  if (metric.id === 'resumen') {
+    const ms = playedMatches(group).filter(m => m.home === team || m.away === team);
+    const gfOf = m => m.home === team ? m.homeGoals : m.awayGoals;
+    const gaOf = m => m.home === team ? m.awayGoals : m.homeGoals;
+    const gf = ms.reduce((a, m) => a + gfOf(m), 0);
+    const ga = ms.reduce((a, m) => a + gaOf(m), 0);
+    const clean = ms.filter(m => gaOf(m) === 0).length;
+    const scored = ms.filter(m => gfOf(m) > 0).length;
+    const margins = ms.map(m => gfOf(m) - gaOf(m));
+    const best = ms[margins.indexOf(Math.max(...margins))];
+    const worst = ms[margins.indexOf(Math.min(...margins))];
+    const score = m => m ? `${prettyName(m.home)} ${m.homeGoals}-${m.awayGoals} ${prettyName(m.away)}` : '—';
+    unit = `${ms.length} partidos jugados`;
+    const rows = [
+      ['Goles a favor por partido', ms.length ? fmt1(gf / ms.length) : '—'],
+      ['Goles en contra por partido', ms.length ? fmt1(ga / ms.length) : '—'],
+      ['Porterías a cero', String(clean)],
+      ['Partidos marcando', `${scored} de ${ms.length}`],
+      ['Mayor victoria', score(best)],
+      ['Mayor derrota', score(worst)],
+    ];
+    body = rows.map(([k, v]) =>
+      `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  } else if (metric.id.startsWith('liga-')) {
+    unit = 'goles por partido en ' + group.label;
+    const keyFn = metric.id === 'liga-sede' ? m => sedeOf(m.field) : m => m.time || 'Sin hora';
+    const rows = aggregateLeague(group, keyFn)
+      .sort((a, b) => metric.id === 'liga-hora'
+        ? String(a.key).localeCompare(String(b.key))
+        : b.goals / b.p - a.goals / a.p)
+      .map(r => ({
+        label: r.key,
+        detail: `${r.p} partidos`,
+        value: r.goals / r.p,
+        display: fmt1(r.goals / r.p),
+      }));
+    body = barRowsHTML(rows, Math.max(...rows.map(r => r.value), 1));
+  } else {
+    const keyFn = metric.id === 'sede' ? m => sedeOf(m.field)
+      : metric.id === 'hora' ? m => m.time || 'Sin hora'
+      : m => m.home === team ? 'Local' : 'Visitante';
+    const rows = aggregateTeam(group, team, keyFn)
+      .sort((a, b) => metric.id === 'hora'
+        ? String(a.key).localeCompare(String(b.key))
+        : b.pts / b.p - a.pts / a.p || b.p - a.p)
+      .map(r => ({
+        label: r.key,
+        detail: recordText(r),
+        value: r.pts / r.p,
+        display: fmt1(r.pts / r.p),
+      }));
+    body = barRowsHTML(rows, 3);
+  }
+
+  return `
+  <section class="stats-card" aria-label="${esc(title)}">
+    <div class="stats-head"><h2>${esc(title)}</h2><span>${esc(unit)}</span></div>
+    ${body}
+  </section>`;
+}
+function metricSelectorHTML() {
+  const metric = STAT_METRICS.find(m => m.id === state.statsMetric) || STAT_METRICS[0];
+  return `
+    <button type="button" class="selector-btn" data-stats-metric aria-label="Cambiar estadística">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      <span>${esc(metric.short || metric.label)}</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>`;
+}
+function viewSwitchHTML(kind, active) {
+  const opts = kind === 'clasif'
+    ? [['tabla', 'Tabla', '<path d="M4 5h16M4 12h16M4 19h16M9 5v14"/>'],
+       ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']]
+    : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+       ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
+  return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
+    <button type="button" data-${kind}-view="${id}" aria-pressed="${active === id}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+      <span>${label}</span>
+    </button>`).join('')}</div>`;
+}
+
 /* ---------------- pantallas ---------------- */
 
 function renderClasificacion() {
   const group = groupById(state.groupId);
   const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
-  const prog = p => p === 0
-    ? '<span class="prog same" aria-label="mantiene la posición">=</span>'
-    : p > 0
-      ? `<span class="prog up" aria-label="sube ${p}">↑${p}</span>`
-      : `<span class="prog down" aria-label="baja ${-p}">↓${-p}</span>`;
 
   const table = rows.length ? `
-    <div class="table" role="table" aria-label="Clasificación de ${esc(group.label)}">
+    <div class="table table-wide" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
-        <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span><span class="num">DG</span>
+        <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
+        <span class="num">G</span><span class="num">E</span><span class="num">P</span><span class="num">DG</span>
       </div>
       ${rows.map(s => `
       <button type="button" class="trow ${isFav(group.id, s.team) ? 'fav' : ''}"
               data-goto-team="${esc(group.id)}|${esc(s.team)}"
-              aria-label="${s.pos}º ${esc(prettyName(s.team))}, ${s.pts} puntos">
+              aria-label="${s.pos}º ${esc(prettyName(s.team))}, ${s.pts} puntos. Ver equipo">
         <span class="pos mono">${s.pos}</span>
-        <span class="team-name">${esc(prettyName(s.team))}${prog(s.prog || 0)}</span>
+        <span class="team-name">${esc(prettyName(s.team))}</span>
         <span class="pts mono">${s.pts}</span>
         <span class="num mono">${s.j}</span>
+        <span class="num mono">${s.g}</span>
+        <span class="num mono">${s.e}</span>
+        <span class="num mono">${s.p}</span>
         <span class="num mono">${s.dg > 0 ? '+' : ''}${s.dg}</span>
       </button>`).join('')}
     </div>`
     : '<div class="empty">Todavía no hay clasificación de esta división.</div>';
+
+  if (state.statsTeam.groupId !== group.id) {
+    state.statsTeam = isFav(group.id, state.favorite.team)
+      ? { ...state.favorite }
+      : { groupId: group.id, team: rows[0]?.team || state.favorite.team };
+  }
+  const stats = `
+    <div class="selector-row">
+      <button type="button" class="selector-btn selector-team" data-stats-team aria-label="Cambiar equipo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+        <span>${esc(prettyName(state.statsTeam.team))}</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      ${metricSelectorHTML()}
+    </div>
+    ${statsCardHTML(group, state.statsTeam.team)}`;
 
   $app.innerHTML = `
     ${segHTML(group.id)}
@@ -224,8 +394,8 @@ function renderClasificacion() {
       <h1>Clasificación</h1>
       <span class="jchip">Jornada ${group.currentJornada}</span>
     </div>
-    ${table}
-    ${nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
+    ${viewSwitchHTML('clasif', state.clasifView)}
+    ${state.clasifView === 'stats' ? stats : table + nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
 }
 
 function defaultJornada(group) {
@@ -313,24 +483,25 @@ function renderEquipo() {
         <svg viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
       </button>
     </div>
-    ${form.length ? `
-    <div class="form-row">
-      <span class="form-label">Racha</span>
-      <div class="form">${form.map(f =>
-        `<i class="${f}" title="${formLabel[f]}" aria-label="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}
-      </div>
-    </div>` : ''}
-    <h2 class="section-title">Partidos</h2>
-    ${teamMatches.length
-      ? `<div class="team-matches">${teamMatches.map((m, i) =>
-          matchHTML(group, m, {
-            showJornada: true,
-            cls: 'team-match',
-            anchor: i === anchorIndex,
-            badge: i === nextIndex ? 'Próximo'
-              : i === anchorIndex && nextIndex > 0 ? 'Último' : '',
-          })).join('')}</div>`
-      : '<div class="empty">Todavía no hay partidos de este equipo.</div>'}`;
+    <div class="team-meta">
+      <span>${esc(group.label)}${standing ? ` · ${standing.pos}º · ${standing.pts} pts` : ''}</span>
+      ${form.length ? `<span class="form" aria-label="Racha">${form.map(f =>
+        `<i class="${f}" title="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}</span>` : ''}
+    </div>
+    ${viewSwitchHTML('team', state.teamView)}
+    ${state.teamView === 'stats'
+      ? `<div class="selector-row selector-single">${metricSelectorHTML()}</div>
+         ${statsCardHTML(group, team)}`
+      : teamMatches.length
+        ? `<div class="team-matches">${teamMatches.map((m, i) =>
+            matchHTML(group, m, {
+              showJornada: true,
+              cls: 'team-match',
+              anchor: i === anchorIndex,
+              badge: i === nextIndex ? 'Próximo'
+                : i === anchorIndex && nextIndex > 0 ? 'Último' : '',
+            })).join('')}</div>`
+        : '<div class="empty">Todavía no hay partidos de este equipo.</div>'}`;
 }
 
 const NOTIF_KEY = 'pozuelo-f7-notificaciones';
@@ -395,7 +566,7 @@ function render(preserveScroll = false) {
   else renderClasificacion();
   if (preserveScroll) {
     window.scrollTo(0, scrollY);
-  } else if (state.route === 'equipo') {
+  } else if (state.route === 'equipo' && state.teamView === 'partidos') {
     const anchor = $app.querySelector('[data-team-anchor]');
     if (anchor) requestAnimationFrame(() =>
       anchor.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -442,10 +613,31 @@ document.addEventListener('click', event => {
     }
     return;
   }
+  const clasifViewBtn = event.target.closest('[data-clasif-view]');
+  if (clasifViewBtn) {
+    state.clasifView = clasifViewBtn.dataset.clasifView;
+    render(true);
+    return;
+  }
+  const teamViewBtn = event.target.closest('[data-team-view]');
+  if (teamViewBtn) {
+    state.teamView = teamViewBtn.dataset.teamView;
+    render();
+    return;
+  }
+  if (event.target.closest('[data-stats-team]')) {
+    openPicker('stats');
+    return;
+  }
+  if (event.target.closest('[data-stats-metric]')) {
+    openMetricPicker();
+    return;
+  }
   const gotoTeam = event.target.closest('[data-goto-team]');
   if (gotoTeam) {
     const [groupId, team] = gotoTeam.dataset.gotoTeam.split('|');
     state.viewTeam = { groupId, team };
+    state.teamView = 'partidos';
     state.keepViewTeam = true;
     if (location.hash === '#equipo') render();
     else location.hash = 'equipo';
@@ -458,7 +650,7 @@ document.addEventListener('click', event => {
     return;
   }
   if (event.target.closest('[data-open-picker]')) {
-    openPicker();
+    openPicker('favorite');
     return;
   }
   const shareMatch = event.target.closest('[data-share-match]');
@@ -505,7 +697,9 @@ function renderPickerList(query = '') {
     <div class="picker-group">
       <h3>${esc(group.label)} División</h3>
       ${teams.map(team => {
-        const current = isFav(group.id, team);
+        const current = state.pickerMode === 'stats'
+          ? state.statsTeam.groupId === group.id && state.statsTeam.team === team
+          : isFav(group.id, team);
         return `<button type="button" class="picker-item ${current ? 'current' : ''}"
                         data-pick="${esc(group.id)}|${esc(team)}" aria-pressed="${current}">
                   <span>${esc(prettyName(team))}</span>
@@ -517,9 +711,10 @@ function renderPickerList(query = '') {
   $pickerList.innerHTML = blocks || '<div class="picker-empty">Ningún equipo con ese nombre.</div>';
 }
 
-function openPicker() {
+function openPicker(mode = 'favorite') {
+  state.pickerMode = mode;
   document.getElementById('picker-title').textContent =
-    state.needsPick ? 'Elige tu equipo' : 'Tu equipo';
+    mode === 'stats' ? 'Equipo' : state.needsPick ? 'Elige tu equipo' : 'Tu equipo';
   $pickerSearch.value = '';
   renderPickerList();
   if (typeof $picker.showModal === 'function') $picker.showModal();
@@ -539,16 +734,54 @@ $picker.addEventListener('click', event => {
   const pick = event.target.closest('[data-pick]');
   if (pick) {
     const [groupId, team] = pick.dataset.pick.split('|');
-    state.favorite = { groupId, team };
-    state.viewTeam = { groupId, team };
-    state.groupId = groupId;
-    state.needsPick = false;
-    saveFavorite();
+    if (state.pickerMode === 'stats') {
+      state.statsTeam = { groupId, team };
+      state.groupId = groupId;
+    } else {
+      state.favorite = { groupId, team };
+      state.viewTeam = { groupId, team };
+      state.statsTeam = { groupId, team };
+      state.groupId = groupId;
+      state.needsPick = false;
+      saveFavorite();
+    }
     $picker.close();
-    render();
+    render(true);
   }
 });
 $pickerSearch.addEventListener('input', () => renderPickerList($pickerSearch.value));
+
+/* ---------------- selector de estadística ---------------- */
+
+const $optionPicker = document.getElementById('option-picker');
+const $optionList = document.getElementById('option-list');
+
+function openMetricPicker() {
+  document.getElementById('option-title').textContent = 'Estadística';
+  const groups = [...new Set(STAT_METRICS.map(m => m.group))];
+  $optionList.innerHTML = groups.map(group => `
+    <div class="picker-group">
+      <h3>${esc(group)}</h3>
+      ${STAT_METRICS.filter(m => m.group === group).map(m => `
+        <button type="button" class="picker-item ${state.statsMetric === m.id ? 'current' : ''}"
+                data-metric="${m.id}" aria-pressed="${state.statsMetric === m.id}">
+          <span>${esc(m.label)}</span>
+          ${state.statsMetric === m.id ? '<span class="check" aria-hidden="true">✓</span>' : ''}
+        </button>`).join('')}
+    </div>`).join('');
+  if (typeof $optionPicker.showModal === 'function') $optionPicker.showModal();
+  else $optionPicker.setAttribute('open', '');
+}
+document.getElementById('option-close').addEventListener('click', () => $optionPicker.close());
+$optionPicker.addEventListener('click', event => {
+  if (event.target === $optionPicker) $optionPicker.close();
+  const btn = event.target.closest('[data-metric]');
+  if (btn) {
+    state.statsMetric = btn.dataset.metric;
+    $optionPicker.close();
+    render(true);
+  }
+});
 
 /* ---------------- carga de datos ---------------- */
 

@@ -320,3 +320,79 @@ dialog#team-picker::backdrop { background: rgba(23, 32, 26, .45); }
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
 }
 .match-badge.next { background: var(--ink); color: #CDE8C6; }
+
+/* Switch de vista sutil con iconos */
+.view-switch {
+  margin-top: 14px; display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--seg-bg); border-radius: 11px;
+}
+.view-switch button {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; color: #5C685E;
+  transition: background-color .15s ease, color .15s ease;
+}
+.view-switch button svg { width: 15px; height: 15px; }
+.view-switch button[aria-pressed="true"] {
+  background: var(--surface); color: var(--accent-dark);
+  box-shadow: 0 1px 4px rgba(23, 32, 26, .10);
+}
+
+/* Tabla extendida */
+.table-wide .trow { grid-template-columns: 24px 1fr 32px 22px 22px 22px 22px 36px; padding: 4px 10px; font-size: 13.5px; }
+
+/* Selectores compactos de estadísticas */
+.selector-row { margin-top: 12px; display: flex; gap: 8px; }
+.selector-btn {
+  flex: 1; min-width: 0; height: 42px; padding: 0 11px;
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  font-size: 13.5px; font-weight: 650; text-align: left;
+}
+.selector-btn svg { width: 16px; height: 16px; color: var(--accent-dark); flex: none; }
+.selector-btn .chev { width: 14px; height: 14px; color: var(--faint); margin-left: auto; }
+.selector-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.selector-team { flex: 1.15; }
+.selector-single .selector-btn { flex: none; min-width: 190px; }
+
+.stats-card {
+  margin-top: 10px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 6px 16px 10px;
+}
+.stats-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 12px 0 4px;
+}
+.stats-head h2 { font-size: 15px; font-weight: 700; }
+.stats-head span { font-size: 11.5px; color: var(--muted); text-align: right; }
+.bar-row {
+  display: grid; grid-template-columns: 118px 1fr 44px; gap: 10px; align-items: center;
+  padding: 9px 0; border-top: 1px solid #EEF2EC; font-size: 13px;
+}
+.bar-label { font-weight: 600; line-height: 1.3; }
+.bar-label small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.bar { height: 7px; background: var(--seg-bg); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.bar-row output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-row {
+  display: flex; justify-content: space-between; gap: 14px;
+  padding: 10px 0; border-top: 1px solid #EEF2EC; font-size: 13.5px;
+}
+.stat-row span { color: var(--muted); }
+.stat-row b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Meta de equipo en una línea */
+.team-meta {
+  margin-top: 8px; display: flex; align-items: center; gap: 12px;
+  font-size: 13px; font-weight: 600; color: var(--muted);
+}
+.team-meta .form i { width: 21px; height: 21px; font-size: 11px; border-radius: 6px; }
+
+/* Hoja de opciones, mismo patrón que el selector de equipo */
+dialog#option-picker {
+  border: none; padding: 0; background: transparent;
+  width: min(480px, 100%); max-width: 100%;
+  margin: auto auto 0;
+}
+dialog#option-picker::backdrop { background: rgba(23, 32, 26, .45); }
+.option-sheet { max-height: 70dvh; }
