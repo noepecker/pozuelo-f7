@@ -199,10 +199,10 @@ function matchHTML(group, m, opts = {}) {
 /* ---------------- estadísticas ---------------- */
 
 const STAT_METRICS = [
-  { id: 'sede', label: 'Por sede', group: 'Equipo' },
-  { id: 'hora', label: 'Por hora exacta', short: 'Hora exacta', group: 'Equipo' },
+  { id: 'sede', label: 'Por sede', short: 'Sede', group: 'Equipo' },
+  { id: 'hora', label: 'Por hora exacta', short: 'Hora', group: 'Equipo' },
   { id: 'condicion', label: 'Local / visitante', short: 'Local / visit.', group: 'Equipo' },
-  { id: 'resumen', label: 'Resumen', group: 'Equipo' },
+  { id: 'resumen', label: 'Resumen', short: 'Resumen', group: 'Equipo' },
   { id: 'liga-sede', label: 'Liga por sede', short: 'Liga · sede', group: 'Liga' },
   { id: 'liga-hora', label: 'Liga por hora exacta', short: 'Liga · hora', group: 'Liga' },
 ];
@@ -259,7 +259,7 @@ function barRowsHTML(rows, max) {
 function statsCardHTML(group, team) {
   const metric = STAT_METRICS.find(m => m.id === state.statsMetric) || STAT_METRICS[0];
   let title = metric.label;
-  let unit = 'puntos por partido';
+  let unit = 'pts/partido';
   let body = '';
 
   if (metric.id === 'resumen') {
@@ -274,7 +274,7 @@ function statsCardHTML(group, team) {
     const best = ms[margins.indexOf(Math.max(...margins))];
     const worst = ms[margins.indexOf(Math.min(...margins))];
     const score = m => m ? `${prettyName(m.home)} ${m.homeGoals}-${m.awayGoals} ${prettyName(m.away)}` : '—';
-    unit = `${ms.length} partidos jugados`;
+    unit = `${ms.length} partidos`;
     const rows = [
       ['Goles a favor por partido', ms.length ? fmt1(gf / ms.length) : '—'],
       ['Goles en contra por partido', ms.length ? fmt1(ga / ms.length) : '—'],
@@ -286,7 +286,7 @@ function statsCardHTML(group, team) {
     body = rows.map(([k, v]) =>
       `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   } else if (metric.id.startsWith('liga-')) {
-    unit = 'goles por partido en ' + group.label;
+    unit = 'goles/partido · ' + group.label;
     const keyFn = metric.id === 'liga-sede' ? m => sedeOf(m.field) : m => m.time || 'Sin hora';
     const rows = aggregateLeague(group, keyFn)
       .sort((a, b) => metric.id === 'liga-hora'
@@ -318,7 +318,7 @@ function statsCardHTML(group, team) {
 
   return `
   <section class="stats-card" aria-label="${esc(title)}">
-    <div class="stats-head"><h2>${esc(title)}</h2><span>${esc(unit)}</span></div>
+    <div class="stats-head"><span>${esc(unit)}</span></div>
     ${body}
   </section>`;
 }
@@ -326,7 +326,6 @@ function metricSelectorHTML() {
   const metric = STAT_METRICS.find(m => m.id === state.statsMetric) || STAT_METRICS[0];
   return `
     <button type="button" class="selector-btn" data-stats-metric aria-label="Cambiar estadística">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
       <span>${esc(metric.short || metric.label)}</span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>`;
@@ -338,9 +337,8 @@ function viewSwitchHTML(kind, active) {
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
   return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
-    <button type="button" data-${kind}-view="${id}" aria-pressed="${active === id}">
+    <button type="button" data-${kind}-view="${id}" aria-pressed="${active === id}" aria-label="${label}" title="${label}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
-      <span>${label}</span>
     </button>`).join('')}</div>`;
 }
 
@@ -380,7 +378,6 @@ function renderClasificacion() {
   const stats = `
     <div class="selector-row">
       <button type="button" class="selector-btn selector-team" data-stats-team aria-label="Cambiar equipo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
         <span>${esc(prettyName(state.statsTeam.team))}</span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -392,7 +389,7 @@ function renderClasificacion() {
     ${segHTML(group.id)}
     <div class="titlerow">
       <h1>Clasificación</h1>
-      <span class="jchip">Jornada ${group.currentJornada}</span>
+      <span class="jchip">J${group.currentJornada}</span>
     </div>
     ${viewSwitchHTML('clasif', state.clasifView)}
     ${state.clasifView === 'stats' ? stats : table + nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
@@ -505,22 +502,59 @@ function renderEquipo() {
 }
 
 const NOTIF_KEY = 'pozuelo-f7-notificaciones';
+const REMINDER_OPTIONS = [
+  { id: 0, label: 'Sin aviso' },
+  { id: 15, label: '15 min antes' },
+  { id: 30, label: '30 min antes' },
+  { id: 60, label: '1 h antes' },
+  { id: 120, label: '2 h antes' },
+  { id: 1440, label: '1 día antes' },
+];
 function loadNotifPrefs() {
   try {
-    const { antes, ...saved } = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
-    return { cambios: true, resultado: false, ...saved };
-  } catch (e) { return { cambios: true, resultado: false }; }
+    const saved = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+    return {
+      cambios: saved.cambios !== false,
+      recordatorio: REMINDER_OPTIONS.some(o => o.id === saved.recordatorio) ? saved.recordatorio : 60,
+    };
+  } catch (e) { return { cambios: true, recordatorio: 60 }; }
 }
-function switchRow(key, title, sub, on) {
-  return `<div class="set-row">
-    <div class="set-text"><b>${title}</b><span>${sub}</span></div>
-    <button type="button" class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}"
-            aria-label="${title}" data-notif="${key}"><i></i></button>
-  </div>`;
+function saveNotifPrefs(prefs) {
+  try { localStorage.setItem(NOTIF_KEY, JSON.stringify(prefs)); } catch (e) { /* sin persistencia */ }
+}
+function askNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => { /* denegado */ });
+  }
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstall = event;
+  if (state.route === 'ajustes' && state.data) render(true);
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  if (state.route === 'ajustes' && state.data) render(true);
+});
+function installHTML() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return '<div class="set-row"><div class="set-text"><b>Instalada</b></div><span class="check">✓</span></div>';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const how = ios
+    ? 'Compartir → Añadir a pantalla de inicio'
+    : 'Menú ⋮ → Instalar aplicación';
+  return `
+    <div class="set-row"><div class="set-text"><b>Instalar la app</b><span>${how}</span></div>
+      ${deferredInstall ? '<button type="button" class="mini-btn" data-install>Instalar</button>' : ''}
+    </div>
+    <div class="set-row"><div class="set-text"><b>Recibir avisos</b>
+      <span>${ios ? 'Instálala primero y acepta los avisos' : 'Acepta los avisos al activarlos'}</span></div></div>`;
 }
 function renderAjustes() {
   const favGroup = groupById(state.favorite.groupId);
   const prefs = loadNotifPrefs();
+  const reminder = REMINDER_OPTIONS.find(o => o.id === prefs.recordatorio);
   $app.innerHTML = `
     <div class="titlerow"><h1>Ajustes</h1></div>
     <h2 class="section-title">Tu equipo</h2>
@@ -531,14 +565,23 @@ function renderAjustes() {
     </button>
     <h2 class="section-title">Notificaciones</h2>
     <div class="set-card">
-      ${switchRow('cambios', 'Cambios de hora, día o campo', 'Si tu próximo partido se mueve', prefs.cambios)}
-      ${switchRow('resultado', 'Resultado de tu equipo', 'Cuando se publique el marcador', prefs.resultado)}
+      <div class="set-row">
+        <div class="set-text"><b>Cambios de hora, día o campo</b></div>
+        <button type="button" class="switch ${prefs.cambios ? 'on' : ''}" role="switch" aria-checked="${prefs.cambios}"
+                aria-label="Cambios de hora, día o campo" data-notif="cambios"><i></i></button>
+      </div>
+      <button type="button" class="set-row set-row-btn" data-reminder>
+        <span class="set-text"><b>Recordatorio del partido</b></span>
+        <span class="set-value">${esc(reminder.label)}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
     </div>
+    <h2 class="section-title">App</h2>
+    <div class="set-card">${installHTML()}</div>
     <h2 class="section-title">Datos</h2>
     <div class="set-card">
       <div class="set-row"><div class="set-text"><b>Actualizado</b><span>${esc(prettyDate(state.data.updatedAt))}</span></div></div>
       <div class="set-row"><div class="set-text"><b>Temporada</b><span>${esc(state.data.season || '')}</span></div></div>
-      <div class="set-row"><div class="set-text"><b>Fuente</b><span>${esc(state.data.source || '')}</span></div></div>
     </div>`;
 }
 
@@ -666,9 +709,19 @@ ${url}`).catch(() => { /* sin portapapeles */ });
   const notifBtn = event.target.closest('[data-notif]');
   if (notifBtn) {
     const prefs = loadNotifPrefs();
-    prefs[notifBtn.dataset.notif] = !prefs[notifBtn.dataset.notif];
-    try { localStorage.setItem(NOTIF_KEY, JSON.stringify(prefs)); } catch (e) { /* sin persistencia */ }
+    prefs.cambios = !prefs.cambios;
+    saveNotifPrefs(prefs);
+    if (prefs.cambios) askNotifPermission();
     render(true);
+    return;
+  }
+  if (event.target.closest('[data-reminder]')) {
+    openReminderPicker();
+    return;
+  }
+  if (event.target.closest('[data-install]') && deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(() => { deferredInstall = null; render(true); });
     return;
   }
   if (event.target.closest('[data-retry]')) {
@@ -756,28 +809,47 @@ $pickerSearch.addEventListener('input', () => renderPickerList($pickerSearch.val
 const $optionPicker = document.getElementById('option-picker');
 const $optionList = document.getElementById('option-list');
 
-function openMetricPicker() {
-  document.getElementById('option-title').textContent = 'Estadística';
-  const groups = [...new Set(STAT_METRICS.map(m => m.group))];
-  $optionList.innerHTML = groups.map(group => `
+let optionPick = null;
+function openOptions(title, blocks, currentId, onPick) {
+  document.getElementById('option-title').textContent = title;
+  optionPick = onPick;
+  $optionList.innerHTML = blocks.map(block => `
     <div class="picker-group">
-      <h3>${esc(group)}</h3>
-      ${STAT_METRICS.filter(m => m.group === group).map(m => `
-        <button type="button" class="picker-item ${state.statsMetric === m.id ? 'current' : ''}"
-                data-metric="${m.id}" aria-pressed="${state.statsMetric === m.id}">
-          <span>${esc(m.label)}</span>
-          ${state.statsMetric === m.id ? '<span class="check" aria-hidden="true">✓</span>' : ''}
+      ${block.title ? `<h3>${esc(block.title)}</h3>` : ''}
+      ${block.options.map(o => `
+        <button type="button" class="picker-item ${String(currentId) === String(o.id) ? 'current' : ''}"
+                data-option="${esc(o.id)}" aria-pressed="${String(currentId) === String(o.id)}">
+          <span>${esc(o.label)}</span>
+          ${String(currentId) === String(o.id) ? '<span class="check" aria-hidden="true">✓</span>' : ''}
         </button>`).join('')}
     </div>`).join('');
   if (typeof $optionPicker.showModal === 'function') $optionPicker.showModal();
   else $optionPicker.setAttribute('open', '');
 }
+function openMetricPicker() {
+  const groups = [...new Set(STAT_METRICS.map(m => m.group))];
+  openOptions('Estadística',
+    groups.map(group => ({ title: group, options: STAT_METRICS.filter(m => m.group === group) })),
+    state.statsMetric,
+    id => { state.statsMetric = id; });
+}
+function openReminderPicker() {
+  openOptions('Recordatorio del partido',
+    [{ title: '', options: REMINDER_OPTIONS }],
+    loadNotifPrefs().recordatorio,
+    id => {
+      const prefs = loadNotifPrefs();
+      prefs.recordatorio = Number(id);
+      saveNotifPrefs(prefs);
+      if (prefs.recordatorio > 0) askNotifPermission();
+    });
+}
 document.getElementById('option-close').addEventListener('click', () => $optionPicker.close());
 $optionPicker.addEventListener('click', event => {
   if (event.target === $optionPicker) $optionPicker.close();
-  const btn = event.target.closest('[data-metric]');
+  const btn = event.target.closest('[data-option]');
   if (btn) {
-    state.statsMetric = btn.dataset.metric;
+    if (optionPick) optionPick(btn.dataset.option);
     $optionPicker.close();
     render(true);
   }
@@ -796,7 +868,7 @@ async function loadData() {
     }
     $updated.innerHTML = `<span>Actualizado</span><strong>${esc(prettyDate(state.data.updatedAt))}</strong>`;
     $source.textContent = state.data.source
-      ? `Datos: ${state.data.source} · Temporada ${state.data.season || ''}`
+      ? `Ayto. Pozuelo · ${state.data.season || ''}`
       : '';
     routeFromHash();
     if (state.needsPick) openPicker();

@@ -396,3 +396,16 @@ dialog#option-picker {
 }
 dialog#option-picker::backdrop { background: rgba(23, 32, 26, .45); }
 .option-sheet { max-height: 70dvh; }
+
+/* Minimización: switch solo iconos */
+.view-switch button { padding: 7px 13px; }
+.view-switch button svg { width: 17px; height: 17px; }
+.selector-team { flex: 1.35; }
+.stats-head { justify-content: flex-end; padding-top: 10px; }
+.set-row-btn { width: 100%; text-align: left; }
+.set-row-btn svg { width: 17px; height: 17px; color: var(--faint); flex: none; }
+.set-value { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--muted); }
+.mini-btn {
+  flex: none; padding: 7px 13px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 700;
+}
