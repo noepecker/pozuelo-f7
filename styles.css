@@ -232,13 +232,24 @@ button.trow:active { background: #F0F5EE; }
 dialog#team-picker {
   border: none; padding: 0; background: transparent;
   width: min(480px, 100%); max-width: 100%;
-  margin: auto auto 0;
+  /* La hoja vive en el viewport visual: con el teclado abierto, su borde
+     inferior queda justo encima del teclado, no detrás de él. */
+  position: fixed; left: 50%; right: auto;
+  top: var(--picker-top, 0px);
+  height: var(--picker-height, 100dvh);
+  max-height: none;
+  margin: 0; transform: translateX(-50%);
 }
+dialog#team-picker[open] { display: flex; align-items: flex-end; }
 dialog#team-picker::backdrop { background: rgba(23, 32, 26, .45); }
 .sheet {
   background: var(--bg); border-radius: 22px 22px 0 0; padding: 18px 20px calc(20px + env(safe-area-inset-bottom));
-  max-height: 82dvh; display: flex; flex-direction: column;
+  width: 100%; box-sizing: border-box;
+  /* Altura estable: al filtrar, el buscador no se desplaza hacia abajo. */
+  height: min(82dvh, var(--picker-height, 100dvh));
+  display: flex; flex-direction: column;
 }
+.sheet-head, .search { flex: none; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; }
 .sheet-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .icon-btn {
@@ -255,7 +266,7 @@ dialog#team-picker::backdrop { background: rgba(23, 32, 26, .45); }
   flex: 1; border: none; outline: none; background: none; font: inherit; font-size: 15px;
   padding: 12px 0; color: var(--ink); min-width: 0;
 }
-.picker-list { margin-top: 12px; overflow-y: auto; }
+.picker-list { margin-top: 12px; overflow-y: auto; min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .picker-group { margin-top: 14px; }
 .picker-group h3 {
   font-size: 12px; font-weight: 700; color: var(--muted);
@@ -395,7 +406,7 @@ dialog#option-picker {
   margin: auto auto 0;
 }
 dialog#option-picker::backdrop { background: rgba(23, 32, 26, .45); }
-.option-sheet { max-height: 70dvh; }
+.option-sheet { height: auto; max-height: 70dvh; }
 
 /* Minimización: switch solo iconos */
 .view-switch button { padding: 7px 13px; }

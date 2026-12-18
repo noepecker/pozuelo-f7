@@ -789,6 +789,19 @@ const $picker = document.getElementById('team-picker');
 const $pickerList = document.getElementById('picker-list');
 const $pickerSearch = document.getElementById('picker-search');
 
+/* Con el teclado abierto, el viewport visual se encoge y se desplaza:
+   la hoja se ancla a él para que buscador y opciones queden encima. */
+function syncPickerViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  $picker.style.setProperty('--picker-height', `${vv.height}px`);
+  $picker.style.setProperty('--picker-top', `${vv.offsetTop}px`);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncPickerViewport);
+  window.visualViewport.addEventListener('scroll', syncPickerViewport);
+}
+
 function normalizeText(s) {
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
@@ -824,6 +837,7 @@ function openPicker(mode = 'favorite') {
     mode === 'stats' ? 'Equipo' : state.needsPick ? 'Elige tu equipo' : 'Tu equipo';
   $pickerSearch.value = '';
   renderPickerList();
+  syncPickerViewport();
   if (typeof $picker.showModal === 'function') $picker.showModal();
   else $picker.setAttribute('open', '');
 }
@@ -856,7 +870,10 @@ $picker.addEventListener('click', event => {
     render(true);
   }
 });
-$pickerSearch.addEventListener('input', () => renderPickerList($pickerSearch.value));
+$pickerSearch.addEventListener('input', () => {
+  renderPickerList($pickerSearch.value);
+  $pickerList.scrollTop = 0;
+});
 
 /* ---------------- selector de estadística ---------------- */
 
