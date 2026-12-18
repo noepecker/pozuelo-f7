@@ -245,14 +245,17 @@ function aggregateLeague(group, keyFn) {
   return [...map.values()];
 }
 function recordText(r) {
-  return `${r.p}P · ${r.v}V${r.e ? ` ${r.e}E` : ''}${r.d ? ` ${r.d}D` : ''} · ${r.gf}-${r.ga}`;
+  return `${r.p} ${r.p === 1 ? 'partido' : 'partidos'} · ${r.gf}-${r.ga}`;
 }
 function barRowsHTML(rows, max) {
   if (!rows.length) return '<div class="empty">Todavía no hay partidos jugados.</div>';
   return rows.map(r => `
     <div class="bar-row">
       <span class="bar-label">${esc(r.label)}<small>${esc(r.detail)}</small></span>
-      <span class="bar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(r.value / max * 100))}%"></i></span>
+      ${r.segments
+        ? `<span class="seg-bar" aria-hidden="true">${r.segments.map(([cls, n]) =>
+            n ? `<i class="${cls}" style="flex:${n}"></i>` : '').join('')}</span>`
+        : `<span class="bar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(r.value / max * 100))}%"></i></span>`}
       <output>${esc(r.display)}</output>
     </div>`).join('');
 }
@@ -310,6 +313,7 @@ function statsCardHTML(group, team) {
       .map(r => ({
         label: r.key,
         detail: recordText(r),
+        segments: [['v', r.v], ['e', r.e], ['d', r.d]],
         value: r.pts / r.p,
         display: fmt1(r.pts / r.p),
       }));
@@ -318,7 +322,11 @@ function statsCardHTML(group, team) {
 
   return `
   <section class="stats-card" aria-label="${esc(title)}">
-    <div class="stats-head"><span>${esc(unit)}</span></div>
+    <div class="stats-head">
+      ${metric.id !== 'resumen' && !metric.id.startsWith('liga-')
+        ? '<span class="legend"><i class="v"></i>V<i class="e"></i>E<i class="d"></i>D</span>' : '<span></span>'}
+      <span>${esc(unit)}</span>
+    </div>
     ${body}
   </section>`;
 }
