@@ -406,10 +406,21 @@ function renderClasificacion() {
 function defaultJornada(group) {
   const matches = sortedMatches(group);
   if (!matches.length) return group.currentJornada;
-  // La jornada del partido sin jugar más próximo por fecha, para que un
-  // reprogramado de este fin de semana no quede tapado por la jornada siguiente.
-  const upcoming = byDate(matches).find(m => m.homeGoals == null);
-  return upcoming ? upcoming.jornada : matches[matches.length - 1].jornada;
+  // Jornada próxima = la primera cuya fecha principal (la de la mayoría de
+  // sus partidos) aún no ha pasado. Un reprogramado suelto de una jornada
+  // vieja que se juega este finde no convierte esa jornada en la próxima:
+  // en 1ª hay partidos de la J2 y la J6 movidos al 19-20 dic y la próxima
+  // de verdad es la J8; en 3ªB pasa igual con uno de la J4.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' })
+    .format(new Date());
+  const jornadas = [...new Set(matches.map(m => m.jornada))].sort((a, b) => a - b);
+  for (const j of jornadas) {
+    const counts = {};
+    for (const m of matches) if (m.jornada === j) counts[m.date] = (counts[m.date] || 0) + 1;
+    const principal = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+    if (principal >= today) return j;
+  }
+  return jornadas[jornadas.length - 1];
 }
 
 function renderPartidos() {
