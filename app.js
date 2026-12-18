@@ -430,7 +430,12 @@ function renderPartidos() {
   }
   const jornada = state.jornadaByGroup[group.id];
   const idx = jornadas.indexOf(jornada);
-  const dayMatches = matches.filter(m => m.jornada === jornada);
+  const dayMatches = matches.filter(m => m.jornada === jornada)
+    .sort((a, b) => {
+      const favA = isFav(group.id, a.home) || isFav(group.id, a.away) ? 0 : 1;
+      const favB = isFav(group.id, b.home) || isFav(group.id, b.away) ? 0 : 1;
+      return favA - favB;
+    });
   const dates = [...new Set(dayMatches.map(m => m.date))];
 
   $app.innerHTML = `
@@ -452,7 +457,7 @@ function renderPartidos() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
-    <div class="matches">
+    <div class="matches" data-swipe-jornada>
       ${dayMatches.map(m => matchHTML(group, m)).join('')}
     </div>`;
 
@@ -481,6 +486,7 @@ function renderEquipo() {
   const formLabel = { v: 'Victoria', e: 'Empate', d: 'Derrota' };
 
   $app.innerHTML = `
+    <div class="team-sticky">
     <div class="team-head">
       <h1>${esc(prettyName(team))}</h1>
       <button type="button" class="fav-star ${fav ? 'on' : ''}" data-follow
@@ -488,12 +494,15 @@ function renderEquipo() {
         <svg viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
       </button>
     </div>
-    <div class="team-meta">
-      <span>${esc(group.label)}${standing ? ` · ${standing.pos}º · ${standing.pts} pts` : ''}</span>
-      ${form.length ? `<span class="form" aria-label="Racha">${form.map(f =>
-        `<i class="${f}" title="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}</span>` : ''}
+    <div class="team-meta-row">
+      <div class="team-meta">
+        <span>${esc(group.label)}${standing ? ` · ${standing.pos}º · ${standing.pts} pts` : ''}</span>
+        ${form.length ? `<span class="form" aria-label="Racha">${form.map(f =>
+          `<i class="${f}" title="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}</span>` : ''}
+      </div>
+      ${viewSwitchHTML('team', state.teamView)}
     </div>
-    ${viewSwitchHTML('team', state.teamView)}
+    </div>
     ${state.teamView === 'stats'
       ? `<div class="selector-row selector-single">${metricSelectorHTML()}</div>
          ${statsCardHTML(group, team)}`
@@ -649,6 +658,31 @@ function routeFromHash() {
 }
 
 window.addEventListener('hashchange', routeFromHash);
+
+/* Arrastrar lateralmente en Partidos cambia de jornada. */
+let swipeStart = null;
+document.addEventListener('touchstart', event => {
+  const zone = event.target.closest('[data-swipe-jornada]');
+  swipeStart = zone && event.touches.length === 1
+    ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+    : null;
+}, { passive: true });
+document.addEventListener('touchend', event => {
+  if (!swipeStart || state.route !== 'partidos') { swipeStart = null; return; }
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - swipeStart.x;
+  const dy = touch.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const group = groupById(state.groupId);
+  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+  const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
+  const next = jornadas[idx + (dx < 0 ? 1 : -1)];
+  if (next != null) {
+    state.jornadaByGroup[group.id] = next;
+    render();
+  }
+}, { passive: true });
 
 document.addEventListener('click', event => {
   const groupBtn = event.target.closest('[data-group]');

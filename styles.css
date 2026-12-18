@@ -432,3 +432,22 @@ dialog#reminder-picker::backdrop { background: rgba(23, 32, 26, .45); }
 .reminder-body output { display: block; font-size: 26px; font-weight: 750; letter-spacing: -.01em; margin-bottom: 18px; }
 .reminder-body input[type="range"] { width: 100%; accent-color: var(--accent); height: 32px; }
 .reminder-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* Cabecera fija de Equipo */
+.team-sticky {
+  position: sticky; top: 0; z-index: 20;
+  margin: 0 -20px; padding: 14px 20px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.team-sticky .team-head { margin-top: 0; }
+.team-meta-row {
+  margin-top: 8px; display: flex; align-items: center; gap: 10px;
+}
+.team-meta-row .team-meta { margin-top: 0; min-width: 0; }
+.team-meta-row .view-switch { margin-top: 0; margin-left: auto; flex: none; }
+.team-match { scroll-margin-top: 148px; }
+
+/* Equipos tocables en Partidos: zona de toque clara */
+.match-teams button { padding: 5px 6px; margin-left: -6px; border-radius: 8px; }
+.match-teams button:active { background: var(--accent-tint); }
