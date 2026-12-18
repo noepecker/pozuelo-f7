@@ -420,3 +420,15 @@ dialog#option-picker::backdrop { background: rgba(23, 32, 26, .45); }
 .legend i { width: 8px; height: 8px; border-radius: 99px; margin-left: 6px; }
 .legend i:first-child { margin-left: 0; }
 .stats-head { justify-content: space-between; }
+
+/* Hoja del recordatorio */
+dialog#reminder-picker {
+  border: none; padding: 0; background: transparent;
+  width: min(480px, 100%); max-width: 100%;
+  margin: auto auto 0;
+}
+dialog#reminder-picker::backdrop { background: rgba(23, 32, 26, .45); }
+.reminder-body { padding: 10px 20px 28px; text-align: center; }
+.reminder-body output { display: block; font-size: 26px; font-weight: 750; letter-spacing: -.01em; margin-bottom: 18px; }
+.reminder-body input[type="range"] { width: 100%; accent-color: var(--accent); height: 32px; }
+.reminder-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }

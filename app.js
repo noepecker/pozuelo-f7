@@ -510,22 +510,27 @@ function renderEquipo() {
 }
 
 const NOTIF_KEY = 'pozuelo-f7-notificaciones';
-const REMINDER_OPTIONS = [
-  { id: 0, label: 'Sin aviso' },
-  { id: 15, label: '15 min antes' },
-  { id: 30, label: '30 min antes' },
-  { id: 60, label: '1 h antes' },
-  { id: 120, label: '2 h antes' },
-  { id: 1440, label: '1 día antes' },
-];
+const REMINDER_STEPS = [5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720, 1440, 2880];
+function reminderLabel(min) {
+  if (min < 60) return `${min} min antes`;
+  if (min < 1440) {
+    const h = Math.floor(min / 60), m = min % 60;
+    return m ? `${h} h ${m} min antes` : `${h} h antes`;
+  }
+  const d = min / 1440;
+  return d === 1 ? '1 día antes' : `${d} días antes`;
+}
 function loadNotifPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+    const min = REMINDER_STEPS.includes(saved.recordatorioMin) ? saved.recordatorioMin
+      : REMINDER_STEPS.includes(saved.recordatorio) ? saved.recordatorio : 60;
     return {
       cambios: saved.cambios !== false,
-      recordatorio: REMINDER_OPTIONS.some(o => o.id === saved.recordatorio) ? saved.recordatorio : 60,
+      recordatorioOn: saved.recordatorioOn != null ? !!saved.recordatorioOn : saved.recordatorio !== 0,
+      recordatorioMin: min,
     };
-  } catch (e) { return { cambios: true, recordatorio: 60 }; }
+  } catch (e) { return { cambios: true, recordatorioOn: true, recordatorioMin: 60 }; }
 }
 function saveNotifPrefs(prefs) {
   try { localStorage.setItem(NOTIF_KEY, JSON.stringify(prefs)); } catch (e) { /* sin persistencia */ }
@@ -562,7 +567,7 @@ function installHTML() {
 function renderAjustes() {
   const favGroup = groupById(state.favorite.groupId);
   const prefs = loadNotifPrefs();
-  const reminder = REMINDER_OPTIONS.find(o => o.id === prefs.recordatorio);
+
   $app.innerHTML = `
     <div class="titlerow"><h1>Ajustes</h1></div>
     <h2 class="section-title">Tu equipo</h2>
@@ -578,11 +583,17 @@ function renderAjustes() {
         <button type="button" class="switch ${prefs.cambios ? 'on' : ''}" role="switch" aria-checked="${prefs.cambios}"
                 aria-label="Cambios de hora, día o campo" data-notif="cambios"><i></i></button>
       </div>
+      <div class="set-row">
+        <div class="set-text"><b>Recordatorio del partido</b></div>
+        <button type="button" class="switch ${prefs.recordatorioOn ? 'on' : ''}" role="switch" aria-checked="${prefs.recordatorioOn}"
+                aria-label="Recordatorio del partido" data-notif="recordatorio"><i></i></button>
+      </div>
+      ${prefs.recordatorioOn ? `
       <button type="button" class="set-row set-row-btn" data-reminder>
-        <span class="set-text"><b>Recordatorio del partido</b></span>
-        <span class="set-value">${esc(reminder.label)}</span>
+        <span class="set-text"><span>Cuánto antes</span></span>
+        <span class="set-value">${esc(reminderLabel(prefs.recordatorioMin))}</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
+      </button>` : ''}
     </div>
     <h2 class="section-title">App</h2>
     <div class="set-card">${installHTML()}</div>
@@ -717,9 +728,10 @@ ${url}`).catch(() => { /* sin portapapeles */ });
   const notifBtn = event.target.closest('[data-notif]');
   if (notifBtn) {
     const prefs = loadNotifPrefs();
-    prefs.cambios = !prefs.cambios;
+    if (notifBtn.dataset.notif === 'recordatorio') prefs.recordatorioOn = !prefs.recordatorioOn;
+    else prefs.cambios = !prefs.cambios;
     saveNotifPrefs(prefs);
-    if (prefs.cambios) askNotifPermission();
+    if (prefs.cambios || prefs.recordatorioOn) askNotifPermission();
     render(true);
     return;
   }
@@ -841,17 +853,28 @@ function openMetricPicker() {
     state.statsMetric,
     id => { state.statsMetric = id; });
 }
+const $reminderPicker = document.getElementById('reminder-picker');
+const $reminderRange = document.getElementById('reminder-range');
+const $reminderValue = document.getElementById('reminder-value');
 function openReminderPicker() {
-  openOptions('Recordatorio del partido',
-    [{ title: '', options: REMINDER_OPTIONS }],
-    loadNotifPrefs().recordatorio,
-    id => {
-      const prefs = loadNotifPrefs();
-      prefs.recordatorio = Number(id);
-      saveNotifPrefs(prefs);
-      if (prefs.recordatorio > 0) askNotifPermission();
-    });
+  const prefs = loadNotifPrefs();
+  $reminderRange.value = Math.max(0, REMINDER_STEPS.indexOf(prefs.recordatorioMin));
+  $reminderValue.textContent = reminderLabel(REMINDER_STEPS[$reminderRange.value]);
+  if (typeof $reminderPicker.showModal === 'function') $reminderPicker.showModal();
+  else $reminderPicker.setAttribute('open', '');
 }
+$reminderRange.addEventListener('input', () => {
+  const min = REMINDER_STEPS[Number($reminderRange.value)];
+  $reminderValue.textContent = reminderLabel(min);
+  const prefs = loadNotifPrefs();
+  prefs.recordatorioMin = min;
+  saveNotifPrefs(prefs);
+});
+document.getElementById('reminder-close').addEventListener('click', () => $reminderPicker.close());
+$reminderPicker.addEventListener('click', event => {
+  if (event.target === $reminderPicker) $reminderPicker.close();
+});
+$reminderPicker.addEventListener('close', () => render(true));
 document.getElementById('option-close').addEventListener('click', () => $optionPicker.close());
 $optionPicker.addEventListener('click', event => {
   if (event.target === $optionPicker) $optionPicker.close();
