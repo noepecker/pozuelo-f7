@@ -126,8 +126,22 @@ button.trow:active { background: #F0F5EE; }
   background: var(--seg-bg); color: #5C685E;
 }
 .jchips button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+/* Jornada próxima: fondo tintado, borde completo y punto, sin barra lateral */
+.jchips button.is-next {
+  background: var(--accent-tint); color: var(--accent-dark);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.jchips button.is-next[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.next-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.jchips button.is-next[aria-pressed="true"] .next-dot { background: #fff; }
+.jchip.is-next { background: var(--accent); color: #fff; }
 
 .matches { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+/* Pager de jornadas: tres paneles, el dedo manda */
+.pager { margin-top: 12px; overflow: hidden; touch-action: pan-y; }
+.pager-track { display: flex; align-items: flex-start; gap: 14px; will-change: transform; transform: translate3d(calc(-100% - 14px), 0, 0); }
+.pager-panel { flex: 0 0 100%; min-width: 0; margin-top: 0; }
 .match {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px 14px;

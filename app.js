@@ -430,19 +430,26 @@ function renderPartidos() {
   }
   const jornada = state.jornadaByGroup[group.id];
   const idx = jornadas.indexOf(jornada);
-  const dayMatches = matches.filter(m => m.jornada === jornada)
-    .sort((a, b) => {
-      const favA = isFav(group.id, a.home) || isFav(group.id, a.away) ? 0 : 1;
-      const favB = isFav(group.id, b.home) || isFav(group.id, b.away) ? 0 : 1;
-      return favA - favB;
-    });
+  const proxima = defaultJornada(group);
+  const panelHTML = j => {
+    if (j == null) return '';
+    return matches.filter(m => m.jornada === j)
+      .sort((a, b) => {
+        const favA = isFav(group.id, a.home) || isFav(group.id, a.away) ? 0 : 1;
+        const favB = isFav(group.id, b.home) || isFav(group.id, b.away) ? 0 : 1;
+        return favA - favB;
+      })
+      .map(m => matchHTML(group, m)).join('');
+  };
+  const dayMatches = matches.filter(m => m.jornada === jornada);
   const dates = [...new Set(dayMatches.map(m => m.date))];
+  const esProxima = jornada === proxima;
 
   $app.innerHTML = `
     ${segHTML(group.id)}
     <div class="titlerow">
       <h1>Partidos</h1>
-      <span class="jchip">Jornada ${jornada}${dates.length === 1 ? ' · ' + esc(prettyDate(dates[0])) : ''}</span>
+      <span class="jchip ${esProxima ? 'is-next' : ''}">Jornada ${jornada}${dates.length === 1 ? ' · ' + esc(prettyDate(dates[0])) : ''}${esProxima ? ' · Próxima' : ''}</span>
     </div>
     <div class="jornada-bar">
       <button type="button" class="arrow" data-jornada-step="-1" ${idx <= 0 ? 'disabled' : ''}
@@ -450,19 +457,25 @@ function renderPartidos() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
       <div class="jchips" role="group" aria-label="Jornada">
-        ${jornadas.map(j => `<button type="button" data-jornada="${j}" aria-pressed="${j === jornada}">J${j}</button>`).join('')}
+        ${jornadas.map(j => `<button type="button" data-jornada="${j}" class="${j === proxima ? 'is-next' : ''}"
+          aria-pressed="${j === jornada}" aria-label="Jornada ${j}${j === proxima ? ', próxima' : ''}">J${j}${j === proxima ? '<span class="next-dot" aria-hidden="true"></span>' : ''}</button>`).join('')}
       </div>
       <button type="button" class="arrow" data-jornada-step="1" ${idx >= jornadas.length - 1 ? 'disabled' : ''}
               aria-label="Jornada siguiente">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
-    <div class="matches" data-swipe-jornada>
-      ${dayMatches.map(m => matchHTML(group, m)).join('')}
+    <div class="pager" data-swipe-jornada>
+      <div class="pager-track">
+        <section class="pager-panel matches" aria-hidden="true" inert>${panelHTML(jornadas[idx - 1])}</section>
+        <section class="pager-panel matches">${panelHTML(jornada)}</section>
+        <section class="pager-panel matches" aria-hidden="true" inert>${panelHTML(jornadas[idx + 1])}</section>
+      </div>
     </div>`;
 
   const activeChip = $app.querySelector('.jchips [aria-pressed="true"]');
   if (activeChip) activeChip.scrollIntoView({ block: 'nearest', inline: 'center' });
+  sizePager();
 }
 
 function renderEquipo() {
@@ -659,32 +672,132 @@ function routeFromHash() {
 
 window.addEventListener('hashchange', routeFromHash);
 
-/* Arrastrar lateralmente en Partidos cambia de jornada. */
-let swipeStart = null;
-document.addEventListener('touchstart', event => {
-  const zone = event.target.closest('[data-swipe-jornada]');
-  swipeStart = zone && event.touches.length === 1
-    ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
-    : null;
-}, { passive: true });
-document.addEventListener('touchend', event => {
-  if (!swipeStart || state.route !== 'partidos') { swipeStart = null; return; }
-  const touch = event.changedTouches[0];
-  const dx = touch.clientX - swipeStart.x;
-  const dy = touch.clientY - swipeStart.y;
-  swipeStart = null;
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+/* Pager de jornadas en Partidos: el contenido sigue al dedo 1:1,
+   se ve entrar la jornada vecina y al soltar hace snap suave. */
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pagerDrag = null;
+let suppressClickUntil = 0;
+
+function pagerEls() {
+  const pager = $app.querySelector('[data-swipe-jornada]');
+  if (!pager) return null;
+  return { pager, track: pager.querySelector('.pager-track'), panels: [...pager.querySelectorAll('.pager-panel')] };
+}
+function sizePager() {
+  const els = pagerEls();
+  if (!els) return;
+  els.pager.style.height = els.panels[1].offsetHeight + 'px';
+}
+function pagerStep(els) { return els.panels[1].offsetWidth + 14; }
+function setPagerOffset(els, dx) {
+  const w = pagerStep(els);
+  els.track.style.transform = `translate3d(${-w + dx}px, 0, 0)`;
+  const p = Math.min(1, Math.abs(dx) / w);
+  els.panels[1].style.opacity = String(1 - p * 0.35);
+  const vecino = dx < 0 ? els.panels[2] : els.panels[0];
+  vecino.style.opacity = String(0.65 + p * 0.35);
+  const h0 = els.panels[1].offsetHeight;
+  const h1 = vecino.offsetHeight || h0;
+  els.pager.style.height = (h0 + (h1 - h0) * p) + 'px';
+}
+function settlePager(dir) {
+  // dir: 1 siguiente, -1 anterior, 0 quedarse
+  const els = pagerEls();
+  if (!els) return;
   const group = groupById(state.groupId);
   const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
   const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
-  const next = jornadas[idx + (dx < 0 ? 1 : -1)];
-  if (next != null) {
-    state.jornadaByGroup[group.id] = next;
-    render();
+  const next = jornadas[idx + dir];
+  if (dir !== 0 && next == null) dir = 0;
+  if (reducedMotion()) {
+    if (dir !== 0) { state.jornadaByGroup[group.id] = next; render(true); }
+    else setPagerOffset(els, 0);
+    return;
   }
-}, { passive: true });
+  const w = pagerStep(els);
+  els.track.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1)';
+  els.pager.style.transition = 'height .34s cubic-bezier(.22,1,.36,1)';
+  els.panels.forEach(p => { p.style.transition = 'opacity .34s ease'; });
+  setPagerOffset(els, dir === 0 ? 0 : -dir * w);
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    els.track.removeEventListener('transitionend', finish);
+    if (dir !== 0) { state.jornadaByGroup[group.id] = next; render(true); }
+  };
+  els.track.addEventListener('transitionend', finish);
+  setTimeout(finish, 420);
+}
+function goJornada(dir) {
+  const group = groupById(state.groupId);
+  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+  const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
+  if (jornadas[idx + dir] == null) return;
+  settlePager(dir);
+}
+
+document.addEventListener('pointerdown', event => {
+  if (state.route !== 'partidos' || event.pointerType === 'mouse' && event.button !== 0) return;
+  const pager = event.target.closest('[data-swipe-jornada]');
+  if (!pager) return;
+  const els = pagerEls();
+  // Agarrar a mitad de animación: se congela donde va y sigue al dedo.
+  const matrix = new DOMMatrixReadOnly(getComputedStyle(els.track).transform);
+  const w = pagerStep(els);
+  els.track.style.transition = 'none';
+  els.pager.style.transition = 'none';
+  els.panels.forEach(p => { p.style.transition = 'none'; });
+  pagerDrag = {
+    id: event.pointerId, x0: event.clientX, y0: event.clientY,
+    base: matrix.m41 + w, dx: matrix.m41 + w, locked: null,
+    samples: [{ x: event.clientX, t: performance.now() }],
+  };
+  setPagerOffset(els, pagerDrag.dx);
+});
+document.addEventListener('pointermove', event => {
+  if (!pagerDrag || event.pointerId !== pagerDrag.id) return;
+  const dx = event.clientX - pagerDrag.x0;
+  const dy = event.clientY - pagerDrag.y0;
+  if (!pagerDrag.locked) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    pagerDrag.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (pagerDrag.locked === 'y') { pagerDrag = null; return; }
+  }
+  const els = pagerEls();
+  if (!els) { pagerDrag = null; return; }
+  const group = groupById(state.groupId);
+  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+  const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
+  let total = pagerDrag.base + dx;
+  // Resistencia en los extremos: no hay jornada más allá.
+  if ((total > 0 && idx <= 0) || (total < 0 && idx >= jornadas.length - 1)) total *= 0.35;
+  pagerDrag.dx = total;
+  pagerDrag.samples.push({ x: event.clientX, t: performance.now() });
+  pagerDrag.samples = pagerDrag.samples.filter(s => performance.now() - s.t < 120);
+  setPagerOffset(els, total);
+});
+function endPagerDrag(event, cancelled = false) {
+  if (!pagerDrag || event.pointerId !== pagerDrag.id) return;
+  const drag = pagerDrag;
+  pagerDrag = null;
+  if (drag.locked !== 'x') { if (drag.base) settlePager(0); return; }
+  suppressClickUntil = performance.now() + 350;
+  const els = pagerEls();
+  const w = els ? els.pager.clientWidth : 360;
+  const s = drag.samples;
+  const velocity = s.length > 1 ? (s[s.length - 1].x - s[0].x) / Math.max(1, s[s.length - 1].t - s[0].t) : 0;
+  let dir = 0;
+  if (!cancelled) {
+    if (drag.dx < -w * 0.18 || velocity < -0.45) dir = 1;
+    else if (drag.dx > w * 0.18 || velocity > 0.45) dir = -1;
+  }
+  settlePager(dir);
+}
+document.addEventListener('pointerup', event => endPagerDrag(event));
+document.addEventListener('pointercancel', event => endPagerDrag(event, true));
 
 document.addEventListener('click', event => {
+  if (performance.now() < suppressClickUntil && event.target.closest('[data-swipe-jornada]')) return;
   const groupBtn = event.target.closest('[data-group]');
   if (groupBtn) {
     state.groupId = groupBtn.dataset.group;
@@ -693,20 +806,17 @@ document.addEventListener('click', event => {
   }
   const jornadaBtn = event.target.closest('[data-jornada]');
   if (jornadaBtn) {
-    state.jornadaByGroup[state.groupId] = Number(jornadaBtn.dataset.jornada);
-    render();
+    const target = Number(jornadaBtn.dataset.jornada);
+    const group = groupById(state.groupId);
+    const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+    const dir = jornadas.indexOf(target) - jornadas.indexOf(state.jornadaByGroup[group.id]);
+    if (dir === 1 || dir === -1) goJornada(dir);
+    else if (dir !== 0) { state.jornadaByGroup[group.id] = target; render(true); }
     return;
   }
   const stepBtn = event.target.closest('[data-jornada-step]');
   if (stepBtn && !stepBtn.disabled) {
-    const group = groupById(state.groupId);
-    const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-    const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
-    const next = jornadas[idx + Number(stepBtn.dataset.jornadaStep)];
-    if (next != null) {
-      state.jornadaByGroup[group.id] = next;
-      render();
-    }
+    goJornada(Number(stepBtn.dataset.jornadaStep));
     return;
   }
   const clasifViewBtn = event.target.closest('[data-clasif-view]');
