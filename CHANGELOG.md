@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.5.1 — 20 de diciembre de 2026
+
+- Ajustes sin scroll raro: más compacto y datos en una línea.
+- El texto de jornada y día junto al selector de división se actualiza al cambiar de jornada.
+
 ## 1.5.0 — 20 de diciembre de 2026
 
 - Cabecera nueva: logo, título de cada página, fecha de actualización completa y Ajustes arriba a la derecha.
