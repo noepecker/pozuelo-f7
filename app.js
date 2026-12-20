@@ -781,18 +781,20 @@ function groupEvolutionHTML(group) {
     selected = rows.slice(0, 6).map(s => s.team);
     if (favTeam && !selected.includes(favTeam)) selected.push(favTeam);
   }
-  const W = 350, L = 8, R = 128, T = 10, B = 22;
-  const H = Math.max(190, T + selected.length * 15 + B);
+  const W = 350, L = 8, R = 44, T = 12, B = 24;
+  const H = Math.max(248, T + selected.length * 24 + B);
   const allPos = selected.flatMap(t => history[t]);
   const minPos = Math.min(...allPos), maxPos = Math.max(...allPos);
   const x = i => L + i * (W - L - R) / (jornadas.length - 1);
   const y = pos => T + (pos - minPos) * (H - T - B) / Math.max(1, maxPos - minPos);
-  const colors = ['#7A877C', '#9AA79B', '#B4BFB2', '#8FA393', '#A9B8A6', '#C2CCC0', '#6E7F70'];
+  const colors = ['#2563EB', '#D97706', '#9333EA', '#DC2626', '#0891B2', '#DB2777', '#65A30D', '#7C5C2E'];
+  const colorOf = team => team === favTeam ? '#1E7A46'
+    : colors[selected.filter(t => t !== favTeam).indexOf(team) % colors.length];
   const labelY = {};
   [...selected].sort((a, b) => history[a].at(-1) - history[b].at(-1)).forEach(team => {
     const want = y(history[team].at(-1)) + 4;
     const prev = Math.max(0, ...Object.values(labelY));
-    labelY[team] = Math.max(want, prev ? prev + 14 : want);
+    labelY[team] = Math.max(want, prev ? prev + 17 : want);
   });
   // Si las etiquetas se salen por abajo, suben todas juntas.
   const overflow = Math.max(...Object.values(labelY)) - (H - B + 4);
@@ -801,9 +803,11 @@ function groupEvolutionHTML(group) {
     const fav = team === favTeam;
     const pts = history[team].map((pos, k) => `${x(k)},${y(pos)}`).join(' ');
     const last = history[team].at(-1);
-    return `<polyline points="${pts}" fill="none" stroke="${fav ? '#1E7A46' : colors[i % colors.length]}"
-      stroke-width="${fav ? 2.6 : 1.6}" stroke-linejoin="round" stroke-linecap="round" opacity="${fav ? 1 : .75}"/>
-      <text x="${W - R + 8}" y="${labelY[team]}" class="evo-label ${fav ? 'fav' : ''}">${last}º ${esc(prettyName(team))}</text>`;
+    return `<polyline points="${pts}" fill="none" stroke="${colorOf(team)}"
+      stroke-width="${fav ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${fav ? 1 : .85}"/>
+      <circle cx="${x(jornadas.length - 1)}" cy="${y(last)}" r="${fav ? 3.6 : 3}" fill="${colorOf(team)}"/>
+      <text x="${W - R + 9}" y="${labelY[team]}" class="evo-label ${fav ? 'fav' : ''}"
+        fill="${colorOf(team)}">${last}º</text>`;
   }).join('');
   const step = Math.max(1, Math.ceil(jornadas.length / 7));
   const axis = jornadas.map((j, i) =>
@@ -815,7 +819,8 @@ function groupEvolutionHTML(group) {
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posición por jornada de los equipos elegidos">${lines}${axis}</svg>
     <div class="evo-chips" role="group" aria-label="Equipos en la evolución">
       ${rows.map(r => `<button type="button" data-evo-team="${esc(r.team)}"
-        aria-pressed="${selected.includes(r.team)}" class="${r.team === favTeam ? 'fav' : ''}">${r.pos}º ${esc(prettyName(r.team))}</button>`).join('')}
+        aria-pressed="${selected.includes(r.team)}" class="${r.team === favTeam ? 'fav' : ''}">${selected.includes(r.team)
+          ? `<i class="evo-dot" style="background:${colorOf(r.team)}"></i>` : ''}${r.pos}º ${esc(prettyName(r.team))}</button>`).join('')}
     </div>
   </section>`;
 }
