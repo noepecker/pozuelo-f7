@@ -1214,3 +1214,12 @@ dialog#articulo-info {
 dialog#articulo-info[open] { display: flex; align-items: flex-end; }
 dialog#articulo-info::backdrop { background: rgba(23, 32, 26, .45); backdrop-filter: blur(3px); }
 dialog#articulo-info .sheet { width: 100%; }
+
+/* Clasificación: el switch de 4 vistas va en su propia fila */
+.titlerow-clasif { flex-wrap: wrap; row-gap: 10px; }
+.titlerow-clasif .view-switch {
+  flex-basis: 100%; display: flex; margin-left: 0;
+}
+.titlerow-clasif .view-switch button {
+  flex: 1; justify-content: center; padding: 8px 0;
+}

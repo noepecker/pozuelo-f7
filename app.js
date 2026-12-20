@@ -952,7 +952,7 @@ function renderClasificacion() {
 
   $app.innerHTML = `
     ${segHTML(group.id)}
-    <div class="titlerow">
+    <div class="titlerow titlerow-clasif">
       <h1>Clasificación</h1>
       ${state.clasifView === 'sanciones' ? '' : `<button type="button" class="jchip jchip-btn" data-clasif-jornada
         aria-label="Jornada ${jornadaSel}. Cambiar de jornada">J${jornadaSel}
