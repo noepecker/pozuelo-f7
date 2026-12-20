@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.5.3 — 20 de diciembre de 2026
+
+- En Ajustes, Datos enseña la hora exacta de la última actualización.
+
 ## 1.5.2 — 20 de diciembre de 2026
 
 - En Equipo, la cabecera queda igual que en el resto de páginas.

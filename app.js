@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.5.2';
+const VERSION = '1.5.3';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -100,6 +100,13 @@ function prettyField(raw) {
 
 const dateFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 const dateLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const timeFmt = new Intl.DateTimeFormat('es-ES',
+  { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+function prettyDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : `${prettyDate(iso)} · ${timeFmt.format(d)}`;
+}
 function prettyDateLong(iso) {
   if (!iso) return '';
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
@@ -1273,7 +1280,7 @@ function renderAjustes() {
     <div class="set-card">${installHTML()}</div>
     <h2 class="section-title">Datos</h2>
     <div class="set-card">
-      <div class="set-row set-inline"><b>Actualizado</b><span>${esc(prettyDate(state.data.updatedAt))}</span></div>
+      <div class="set-row set-inline"><b>Actualizado</b><span>${esc(prettyDateTime(state.data.updatedAt))}</span></div>
       <div class="set-row set-inline"><b>Temporada</b><span>${esc(state.data.season || '')}</span></div>
       <div class="set-row set-inline"><b>Versión</b><span>${VERSION}</span></div>
       <a class="set-row set-link" href="https://github.com/noepecker/pozuelo-f7" target="_blank" rel="noopener">
