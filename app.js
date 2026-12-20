@@ -541,7 +541,7 @@ function leagueStatsHTML(group) {
 function viewSwitchHTML(kind, active) {
   const opts = kind === 'clasif'
     ? [['simple', 'Tabla simple', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
-       ['avanzada', 'Tabla avanzada', '<path d="M4 5h16M4 12h16M4 19h16M9 5v14M15 5v14"/>']]
+       ['avanzada', 'Tabla avanzada', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>']]
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
   return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
