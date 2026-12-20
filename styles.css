@@ -1034,3 +1034,17 @@ body.route-equipo .team-sticky {
 }
 body.route-equipo .team-match { scroll-margin-top: 196px; }
 body.route-equipo main { min-height: calc(100dvh - 40px); }
+
+/* Sin scrolls de más y zonas seguras */
+html, body { overscroll-behavior-y: none; }
+.app { padding-top: calc(22px + env(safe-area-inset-top)); }
+body.route-equipo main { min-height: 0; }
+body.route-equipo .app { padding-top: calc(8px + env(safe-area-inset-top)); }
+body.route-equipo .top {
+  top: 0; padding-top: calc(8px + env(safe-area-inset-top));
+}
+body.route-equipo .team-sticky {
+  top: calc(48px + env(safe-area-inset-top)); padding-top: 4px;
+}
+body.route-equipo .app { padding-top: env(safe-area-inset-top); }
+body.route-equipo .top { padding-top: calc(4px + env(safe-area-inset-top)); }
