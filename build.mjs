@@ -52,38 +52,35 @@ function encodePng(size, pixel) {
   ]);
 }
 
-// Letras F y 7 en rejilla 5x7
-const GLYPHS = {
-  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
-  7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
-};
+// Logo: el campo visto desde arriba, líneas blancas sobre verde oscuro
 function iconPng(size, { maskable = false } = {}) {
-  const green = [30, 122, 70, 255];
+  const green = [20, 83, 46, 255];
   const white = [255, 255, 255, 255];
   const clear = [0, 0, 0, 0];
   const radius = maskable ? 0 : size * 0.22;
-  // Texto «F7»: dos glifos 5x7 con 1 columna de separación = 11x7
-  const textW = maskable ? size * 0.52 : size * 0.62;
-  const cell = textW / 11;
-  const textH = cell * 7;
-  const x0 = (size - textW) / 2;
-  const y0 = (size - textH) / 2;
-  const inGlyph = (x, y) => {
-    const col = Math.floor((x - x0) / cell);
-    const row = Math.floor((y - y0) / cell);
-    if (row < 0 || row > 6 || col < 0 || col > 10 || col === 5) return false;
-    const glyph = col < 5 ? GLYPHS.F : GLYPHS[7];
-    return glyph[row][col < 5 ? col : col - 6] === '1';
+  const m = size * (maskable ? 0.20 : 0.14);       // margen del campo
+  const x1 = m, x2 = size - m;
+  const y1 = size * 0.5 - (x2 - x1) * 0.39;        // campo apaisado
+  const y2 = size * 0.5 + (x2 - x1) * 0.39;
+  const lw = Math.max(2, size * 0.022);            // grosor de línea
+  const cx = size / 2, cy = size / 2;
+  const r = (x2 - x1) * 0.17;                      // círculo central
+  const inPitch = (x, y) => {
+    const borde = x >= x1 && x <= x2 && y >= y1 && y <= y2 &&
+      (x - x1 < lw || x2 - x < lw || y - y1 < lw || y2 - y < lw);
+    const centro = Math.abs(x - cx) < lw / 2 && y >= y1 && y <= y2;
+    const circulo = Math.abs(Math.hypot(x - cx, y - cy) - r) < lw / 2;
+    return borde || centro || circulo;
   };
   const inRounded = (x, y) => {
     if (maskable) return true;
-    const cx = Math.min(Math.max(x, radius), size - radius);
-    const cy = Math.min(Math.max(y, radius), size - radius);
-    return (x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2;
+    const px = Math.min(Math.max(x, radius), size - radius);
+    const py = Math.min(Math.max(y, radius), size - radius);
+    return (x - px) ** 2 + (y - py) ** 2 <= radius ** 2;
   };
   return encodePng(size, (x, y) => {
     if (!inRounded(x + 0.5, y + 0.5)) return clear;
-    return inGlyph(x, y) ? white : green;
+    return inPitch(x + 0.5, y + 0.5) ? white : green;
   });
 }
 

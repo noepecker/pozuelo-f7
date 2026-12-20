@@ -1,6 +1,6 @@
 {
   "name": "pozuelo-f7",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "PWA de encuentros y clasificaciones de fútbol 7 senior de Pozuelo de Alarcón",
   "scripts": {
     "extract": "node extract.mjs",

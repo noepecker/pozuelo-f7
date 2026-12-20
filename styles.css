@@ -1402,3 +1402,7 @@ body.route-equipo .top {
 }
 body.route-equipo .team-sticky { top: calc(78px + env(safe-area-inset-top)); }
 body.route-equipo .team-match { scroll-margin-top: 250px; }
+
+/* Logo: el campo */
+.top .mark { background: #14532E; color: #fff; }
+.top .mark svg { width: 32px; height: 32px; }

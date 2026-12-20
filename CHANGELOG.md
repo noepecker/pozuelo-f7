@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.7.0 — 20 de diciembre de 2026
+
+- Logo nuevo: el campo visto desde arriba, en la cabecera y en el icono de la app.
+
 ## 1.6.0 — 20 de diciembre de 2026
 
 - Tests automáticos en GitHub Actions para quien colabore: datos, clasificación, sanciones, versión y build.
