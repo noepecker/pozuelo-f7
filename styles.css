@@ -1281,3 +1281,7 @@ dialog#division-picker .sheet {
   box-shadow: 0 -12px 40px rgba(23, 32, 26, .18);
 }
 .division-list { overflow-y: auto; min-height: 0; }
+
+/* Avanzada hasta casi el navbar, sin pie */
+.table-wide.avanzada { max-height: calc(100dvh - 262px); }
+.source { display: none; }
