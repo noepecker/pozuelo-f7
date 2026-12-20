@@ -1022,3 +1022,15 @@ dialog.closing::backdrop { animation: backdrop-out .21s ease-in forwards; }
               width .38s cubic-bezier(.32, .72, .24, 1), opacity .2s;
 }
 .nav a.pop svg { animation: none; }
+
+/* Equipo: cabecera completa fija, sin saltos al cambiar de vista */
+body.route-equipo .top {
+  position: sticky; top: 0; z-index: 21;
+  margin: 0 -20px; padding: 12px 20px 8px;
+  background: var(--bg);
+}
+body.route-equipo .team-sticky {
+  top: 50px; padding-top: 8px;
+}
+body.route-equipo .team-match { scroll-margin-top: 196px; }
+body.route-equipo main { min-height: calc(100dvh - 40px); }

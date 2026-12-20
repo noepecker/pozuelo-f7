@@ -1107,6 +1107,7 @@ function renderError() {
 
 function render(preserveScroll = false) {
   if (!state.data) return;
+  document.body.className = 'route-' + state.route;
   const scrollY = window.scrollY;
   document.querySelectorAll('.nav a').forEach(a => {
     const active = a.dataset.route === state.route;
@@ -1346,7 +1347,10 @@ document.addEventListener('click', event => {
   const teamViewBtn = event.target.closest('[data-team-view]');
   if (teamViewBtn) {
     state.teamView = teamViewBtn.dataset.teamView;
-    render();
+    render(true);
+    // La cabecera queda en el mismo sitio: si la vista nueva es corta y el
+    // scroll se recorta, se baja lo justo para que siga pegada arriba.
+    if (window.scrollY < 70) window.scrollTo(0, 70);
     return;
   }
   const tipEl = event.target.closest('[data-tip]');
