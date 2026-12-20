@@ -769,3 +769,10 @@ main:focus, main:focus-visible { outline: none; }
 .table-wide .c-e2 { color: #8A968C; }
 .table-wide .c-p { color: #B0564B; }
 .table-wide .trow { grid-template-columns: 20px minmax(0, 1fr) 25px 16px 16px 16px 16px 20px 20px 29px 37px; column-gap: 1px; }
+
+/* Partido de tu equipo en Partidos: fondo y borde, no solo el nombre */
+.match.fav-strong {
+  background: #E7F2E8; border: 1.5px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(30, 122, 70, .14);
+}
+.match.fav-strong .match-meta { color: #3E5A46; }

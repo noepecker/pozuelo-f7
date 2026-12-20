@@ -181,7 +181,7 @@ function matchHTML(group, m, opts = {}) {
     ? `<span>${esc(prettyDate(m.date))}${m.time ? ' · ' + esc(m.time) : ''} · ${esc(prettyField(m.field))}</span>`
     : '';
   return `
-  <article class="match ${favMatch ? 'fav' : ''} ${m.change ? 'changed' : ''} ${opts.cls || ''}"${opts.anchor ? ' data-team-anchor' : ''}>
+  <article class="match ${favMatch ? 'fav' : ''} ${favMatch && opts.highlightFav ? 'fav-strong' : ''} ${m.change ? 'changed' : ''} ${opts.cls || ''}"${opts.anchor ? ' data-team-anchor' : ''}>
     ${opts.badge ? `<div class="match-badge ${opts.badge === 'Próximo' ? 'next' : ''}">${opts.badge}</div>` : ''}
     <div class="match-main">
       <div class="match-teams">
@@ -725,7 +725,7 @@ function renderClasificacion() {
     ${table}
     ${aplazadosHTML(group)}
     ${groupEvolutionHTML(group)}
-    ${nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
+`;
 }
 
 function defaultJornada(group) {
@@ -775,7 +775,7 @@ function renderPartidos() {
         const favB = isFav(group.id, b.home) || isFav(group.id, b.away) ? 0 : 1;
         return favA - favB;
       })
-      .map(m => matchHTML(group, m)).join('');
+      .map(m => matchHTML(group, m, { highlightFav: true })).join('');
   };
   const dayMatches = matches.filter(m => m.jornada === jornada);
   const dates = [...new Set(dayMatches.map(m => m.date))];
