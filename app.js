@@ -635,9 +635,10 @@ function groupEvolutionHTML(group) {
   const played = (group.matches || []).filter(m => m.homeGoals != null);
   const jornadas = [...new Set(played.map(m => m.jornada))].sort((a, b) => a - b);
   if (jornadas.length < 2) return '';
-  // Posición tras cada jornada, reconstruida desde resultados.
+  // Posición tras cada jornada, reconstruida desde resultados y con los
+  // puntos descontados ya aplicados: si no, Krazy Cala salía 11º y va 17º.
   const table = {};
-  rows.forEach(s => { table[s.team] = { pts: 0, dg: 0, gf: 0 }; });
+  rows.forEach(s => { table[s.team] = { pts: -deductionOf(s).total, dg: 0, gf: 0 }; });
   const history = {};
   rows.forEach(s => { history[s.team] = []; });
   for (const j of jornadas) {
@@ -660,7 +661,8 @@ function groupEvolutionHTML(group) {
     selected = rows.slice(0, 6).map(s => s.team);
     if (favTeam && !selected.includes(favTeam)) selected.push(favTeam);
   }
-  const W = 350, H = 190, L = 8, R = 118, T = 10, B = 22;
+  const W = 350, L = 8, R = 128, T = 10, B = 22;
+  const H = Math.max(190, T + selected.length * 15 + B);
   const allPos = selected.flatMap(t => history[t]);
   const minPos = Math.min(...allPos), maxPos = Math.max(...allPos);
   const x = i => L + i * (W - L - R) / (jornadas.length - 1);
