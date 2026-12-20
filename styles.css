@@ -1224,3 +1224,7 @@ dialog#articulo-info .sheet { width: 100%; }
   flex: 1; justify-content: center; padding: 8px 0;
 }
 .titlerow { flex-wrap: wrap; row-gap: 8px; }
+
+/* Título de clasificación agrupado a la izquierda */
+.titlerow-clasif { justify-content: flex-start; gap: 10px; }
+.titlerow-clasif .jchip-btn { margin-left: 2px; }

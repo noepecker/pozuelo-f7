@@ -842,7 +842,7 @@ function sancionVigente(group, s) {
 function articuloChipsHTML(s) {
   return s.articulos.map(a => {
     const base = a.startsWith('5.') ? a.split('.').slice(0, 2).join('.') : a.split('.')[0];
-    return `<button type="button" class="art-chip" data-articulo="${base}"
+    return `<button type="button" class="art-chip" data-articulo="${a}"
       aria-label="Artículo ${a}. Ver texto">Art. ${a}</button>`;
   }).join('');
 }
@@ -1515,12 +1515,22 @@ document.addEventListener('click', event => {
   }
   const artBtn = event.target.closest('[data-articulo]');
   if (artBtn) {
-    const art = state.sanciones?.articulos?.[artBtn.dataset.articulo];
+    const ref = artBtn.dataset.articulo;
+    const base = ref.startsWith('5.') ? ref.split('.').slice(0, 2).join('.') : ref.split('.')[0];
+    const art = state.sanciones?.articulos?.[base];
     if (art) {
-      document.getElementById('articulo-title').textContent =
-        `Artículo ${artBtn.dataset.articulo}. ${art.titulo}`;
+      // Apartado concreto (23.1.e -> 23.1) si el artículo lo trae.
+      const apartado = ref.split('.').slice(0, 2).join('.');
+      let texto = art.texto, titulo = `Artículo ${base}. ${art.titulo}`;
+      if (apartado !== base) {
+        const escRe = apartado.replace('.', '\.');
+        const m = art.texto.match(new RegExp(
+          '(^|\\n)\\s*(' + escRe + '\\. [^\\n]*)\\n([\\s\\S]*?)(?=\\n\\s*' + base + '\\.\\d+\\. |$)'));
+        if (m) { titulo = `Artículo ${apartado}`; texto = m[2] + '\n' + m[3]; }
+      }
+      document.getElementById('articulo-title').textContent = titulo;
       document.getElementById('articulo-body').innerHTML =
-        art.texto.split('\n').filter(Boolean).map(l => `<p>${esc(l)}</p>`).join('');
+        texto.split('\n').filter(Boolean).map(l => `<p>${esc(l)}</p>`).join('');
       document.getElementById('articulo-info').showModal();
     }
     return;
