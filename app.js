@@ -694,7 +694,7 @@ function renderClasificacion() {
     <div class="table table-wide ${avanzada ? 'avanzada' : 'simple'}" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
         <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
-        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span><span class="num">Sanc</span><span class="num">Prog</span>
+        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span><span class="num" title="Sanción">SA</span><span class="num" title="Progreso">PR</span>
       </div>
       ${rows.map(s => `
       <button type="button" class="trow ${isFav(group.id, s.team) ? 'fav' : ''}"
