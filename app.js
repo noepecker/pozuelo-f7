@@ -805,8 +805,10 @@ function groupEvolutionHTML(group) {
       stroke-width="${fav ? 2.6 : 1.6}" stroke-linejoin="round" stroke-linecap="round" opacity="${fav ? 1 : .75}"/>
       <text x="${W - R + 8}" y="${labelY[team]}" class="evo-label ${fav ? 'fav' : ''}">${last}º ${esc(prettyName(team))}</text>`;
   }).join('');
+  const step = Math.max(1, Math.ceil(jornadas.length / 7));
   const axis = jornadas.map((j, i) =>
-    `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="evo-axis">J${j}</text>`).join('');
+    (i % step === 0 || i === jornadas.length - 1)
+      ? `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="evo-axis">J${j}</text>` : '').join('');
   return `
   <section class="glance evo" aria-label="Evolución de posiciones">
     <h2>Evolución</h2>
