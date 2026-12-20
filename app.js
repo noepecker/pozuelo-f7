@@ -693,7 +693,7 @@ function renderClasificacion() {
     <div class="table table-wide" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
         <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
-        <span class="num">G</span><span class="num">E</span><span class="num">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span>
+        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span>
       </div>
       ${rows.map(s => `
       <button type="button" class="trow ${isFav(group.id, s.team) ? 'fav' : ''}"
@@ -704,12 +704,13 @@ function renderClasificacion() {
           ? `<em class="ded" title="${esc(deductionOf(s).text)}">−${deductionOf(s).total}</em>` : ''}</span>
         <span class="pts mono">${s.pts}</span>
         <span class="num mono">${s.j}</span>
-        <span class="num mono">${s.g}</span>
-        <span class="num mono">${s.e}</span>
-        <span class="num mono">${s.p}</span>
+        <span class="num mono c-g">${s.g}</span>
+        <span class="num mono c-e2">${s.e}</span>
+        <span class="num mono c-p">${s.p}</span>
         <span class="num mono">${s.gf}</span>
         <span class="num mono">${s.ga}</span>
         <span class="num mono dg ${s.dg > 0 ? 'pos-dg' : s.dg < 0 ? 'neg-dg' : ''}">${s.dg > 0 ? '+' : ''}${s.dg}</span>
+        <span class="num mono">${s.ga ? (s.gf / s.ga).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</span>
       </button>`).join('')}
     </div>`
     : '<div class="empty">Todavía no hay clasificación de esta división.</div>';
@@ -794,7 +795,7 @@ function renderPartidos() {
       </button>
       <div class="jchips" role="group" aria-label="Jornada">
         ${jornadas.map(j => `<button type="button" data-jornada="${j}" class="${j === proxima ? 'is-next' : ''}"
-          aria-pressed="${j === jornada}" aria-label="Jornada ${j}${j === proxima ? ', próxima' : ''}">J${j}${j === proxima ? '<span class="next-dot" aria-hidden="true"></span>' : ''}</button>`).join('')}
+          aria-pressed="${j === jornada}" aria-label="Jornada ${j}${j === proxima ? ', próxima' : ''}">J${j}</button>`).join('')}
       </div>
       <button type="button" class="arrow" data-jornada-step="1" ${idx >= jornadas.length - 1 ? 'disabled' : ''}
               aria-label="Jornada siguiente">
@@ -849,10 +850,12 @@ function renderEquipo() {
         ${form.length ? `<span class="form" aria-label="Racha">${form.map(f =>
           `<i class="${f}" title="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}</span>` : ''}
       </div>
+      ${viewSwitchHTML('team', state.teamView)}
     </div>
     </div>
-    ${teamGlanceHTML(group, team)}
-    ${teamMatches.length
+    ${state.teamView === 'stats'
+      ? teamGlanceHTML(group, team)
+      : teamMatches.length
         ? `<div class="team-matches">${teamMatches.map((m, i) =>
             matchHTML(group, m, {
               showJornada: true,

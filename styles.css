@@ -126,15 +126,12 @@ button.trow:active { background: #F0F5EE; }
   background: var(--seg-bg); color: #5C685E;
 }
 .jchips button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-/* Jornada próxima: fondo tintado, borde completo y punto, sin barra lateral */
+/* Jornada próxima: fondo tintado y borde completo, sin punto ni barra lateral */
 .jchips button.is-next {
   background: var(--accent-tint); color: var(--accent-dark);
   box-shadow: inset 0 0 0 1.5px var(--accent);
-  display: inline-flex; align-items: center; gap: 6px;
 }
 .jchips button.is-next[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.next-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
-.jchips button.is-next[aria-pressed="true"] .next-dot { background: #fff; }
 .jchip.is-next { background: var(--accent); color: #fff; }
 
 .matches { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -761,3 +758,14 @@ main:focus, main:focus-visible { outline: none; }
 .split-head { margin-top: 16px; }
 .glance-nums { padding-bottom: 0; border-bottom: none; }
 .split-head { margin-top: 30px; }
+
+/* Clasificación con cociente GF/GC y G/E/P con color suave */
+.table-wide .trow {
+  grid-template-columns: 20px minmax(0, 1fr) 26px 17px 17px 17px 17px 21px 21px 27px 36px;
+  padding: 4px 6px 4px 8px; font-size: 12.5px;
+}
+.table-wide .num { font-size: 11.5px; }
+.table-wide .c-g { color: #2E7D4F; font-weight: 600; }
+.table-wide .c-e2 { color: #8A968C; }
+.table-wide .c-p { color: #B0564B; }
+.table-wide .trow { grid-template-columns: 20px minmax(0, 1fr) 25px 16px 16px 16px 16px 20px 20px 29px 37px; column-gap: 1px; }
