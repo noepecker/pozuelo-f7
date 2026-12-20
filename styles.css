@@ -1318,3 +1318,8 @@ dialog#mas-picker .sheet {
 .mas-icon svg { width: 18px; height: 18px; }
 .sancion-main { flex: 1; min-width: 0; }
 .sancion-side { flex: none; }
+
+/* La X de las hojas no se aplasta con títulos largos */
+.sheet-head { gap: 12px; align-items: flex-start; }
+.sheet-head h2 { flex: 1; min-width: 0; }
+.sheet-head .icon-btn { flex: none; }
