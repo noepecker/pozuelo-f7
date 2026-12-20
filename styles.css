@@ -833,3 +833,4 @@ main:focus, main:focus-visible { outline: none; }
   grid-template-columns: 34px 150px 36px 26px 26px 26px 26px 30px 30px 36px 52px 38px 44px;
   width: 582px;
 }
+.table-wide.avanzada .trow { column-gap: 0; width: max-content; min-width: 100%; padding-right: 20px; }
