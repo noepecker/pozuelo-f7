@@ -837,3 +837,4 @@ main:focus, main:focus-visible { outline: none; }
 .table-wide.avanzada .trow {
   grid-template-columns: 34px 150px 36px 26px 26px 26px 26px 26px 30px 30px 36px 52px 38px 44px;
 }
+.table-wide.avanzada { max-height: calc(100dvh - 356px); }

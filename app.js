@@ -541,7 +541,8 @@ function leagueStatsHTML(group) {
 function viewSwitchHTML(kind, active) {
   const opts = kind === 'clasif'
     ? [['simple', 'Tabla simple', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
-       ['avanzada', 'Tabla avanzada', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>']]
+       ['avanzada', 'Tabla avanzada', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>'],
+       ['evolucion', 'Evolución', '<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>']]
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
   return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
@@ -727,9 +728,7 @@ function renderClasificacion() {
       <span class="jchip">J${group.currentJornada}</span>
       ${viewSwitchHTML('clasif', state.clasifView)}
     </div>
-    ${table}
-    ${aplazadosHTML(group)}
-    ${groupEvolutionHTML(group)}
+    ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group) : table}
 `;
 }
 
