@@ -616,6 +616,7 @@ function teamGlanceHTML(group, team) {
       <div><b class="mono">${st ? st.gf : ''}</b><span>GF</span></div>
       <div><b class="mono">${st ? st.ga : ''}</b><span>GC</span></div>
       <div><b class="mono">${st ? signed(st.dg) : ''}</b><span>DG</span></div>
+      <div><b class="mono">${st && st.ga ? (st.gf / st.ga).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</b><span>GF/GC</span></div>
       <div><b class="mono">${clean}</b><span>sin encajar</span></div>
     </div>
     <div class="split-head"><span></span><span>Resultados</span><span>GF-GC</span><span>Pts/p</span></div>
