@@ -1029,7 +1029,7 @@ function setJornadaInPlace(target) {
     .filter(m => m.jornada === target).map(m => m.date))];
   const chip = $app.querySelector('.jchip-jornada');
   if (chip) {
-    chip.className = 'jchip' + (target === proxima ? ' is-next' : '');
+    chip.className = 'jchip jchip-jornada' + (target === proxima ? ' is-next' : '');
     chip.textContent = `Jornada ${target}${dates.length === 1 ? ' · ' + prettyDate(dates[0]) : ''}${target === proxima ? ' · Próxima' : ''}`;
   }
   $app.querySelectorAll('[data-jornada-step]').forEach(btn => {
