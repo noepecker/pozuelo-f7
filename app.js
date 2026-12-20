@@ -805,6 +805,12 @@ function defaultJornada(group) {
   return jornadas[jornadas.length - 1];
 }
 
+function disclaimerHTML() {
+  return `<p class="disclaimer">Datos del Ayuntamiento, revisados lunes y jueves.
+    Un cambio de última hora puede no estar aquí todavía:
+    si dudas, manda la <a href="https://deportes.pozuelodealarcon.org/reservas/Home" target="_blank" rel="noopener">web oficial</a>.</p>`;
+}
+
 function renderPartidos() {
   const group = groupById(state.groupId);
   const matches = sortedMatches(group);
@@ -865,7 +871,8 @@ function renderPartidos() {
         <section class="pager-panel matches">${panelHTML(jornada)}</section>
         <section class="pager-panel matches" aria-hidden="true" inert>${panelHTML(jornadas[idx + 1])}</section>
       </div>
-    </div>`;
+    </div>
+    ${disclaimerHTML()}`;
 
   const activeChip = $app.querySelector('.jchips [aria-pressed="true"]');
   if (activeChip) activeChip.scrollIntoView({ block: 'nearest', inline: 'center' });
