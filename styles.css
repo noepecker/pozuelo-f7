@@ -1380,3 +1380,10 @@ body.route-equipo .team-match { scroll-margin-top: 218px; }
 body.route-equipo .top { padding-bottom: 8px; }
 body.route-equipo .team-sticky { top: calc(60px + env(safe-area-inset-top)); }
 body.route-equipo .team-match { scroll-margin-top: 232px; }
+
+/* Ajustes sin scroll raro: compacto y datos en línea */
+body.route-ajustes .section-title { margin-top: 16px; }
+body.route-ajustes .set-row { padding: 12px 16px; }
+.set-inline { justify-content: space-between; }
+.set-inline b { font-size: 15px; font-weight: 650; }
+.set-inline span { font-size: 14px; color: var(--muted); font-weight: 600; }
