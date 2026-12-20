@@ -1010,3 +1010,8 @@ dialog.closing::backdrop { animation: backdrop-out .21s ease-in forwards; }
   font-style: italic; font-weight: 600; font-size: 16px; line-height: 1;
   padding-right: 1px;
 }
+@keyframes nav-pop {
+  0% { transform: translateY(1px) scale(.96); }
+  55% { transform: translateY(-1px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
