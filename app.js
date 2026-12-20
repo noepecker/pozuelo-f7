@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -868,8 +868,8 @@ function sancionHTML(group, s, { showTeam = true } = {}) {
     </div>
     <div class="sancion-side">
       ${detalle ? `<span class="sancion-quedan">${detalle}</span>` : ''}
-      <span class="art-chips">${articuloChipsHTML(s)}</span>
     </div>
+    <span class="art-chips">${articuloChipsHTML(s)}</span>
   </div>`;
 }
 function sancionesHTML(group) {
@@ -1246,16 +1246,7 @@ function renderAjustes() {
   const prefs = loadNotifPrefs();
 
   $app.innerHTML = `
-    <div class="titlerow"><h1>Más</h1></div>
-    <h2 class="section-title">Competición</h2>
-    <a class="set-card set-team set-link" href="#sanciones">
-      <span class="sanc-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>
-      </span>
-      <span class="set-text"><b>Sanciones</b>
-      <span>Actas del Juez Único · vigentes y temporada</span></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </a>
+    <div class="titlerow"><h1>Ajustes</h1></div>
     <h2 class="section-title">Tu equipo</h2>
     <button type="button" class="set-card set-team" data-open-picker>
       <span class="set-text"><b>${esc(prettyName(state.favorite.team))}</b>
@@ -1510,6 +1501,14 @@ document.addEventListener('click', event => {
       </button>`).join('');
     document.getElementById('division-picker').showModal();
     return;
+  }
+  if (event.target.closest('[data-mas]')) {
+    event.preventDefault();
+    document.getElementById('mas-picker').showModal();
+    return;
+  }
+  if (event.target.closest('#mas-picker a')) {
+    closeSheet(document.getElementById('mas-picker'));
   }
   const groupBtn = event.target.closest('[data-group]');
   if (groupBtn) {

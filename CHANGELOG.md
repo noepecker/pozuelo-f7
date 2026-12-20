@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.4.0 — 20 de diciembre de 2026
+
+- «Más» abre un minipopup con Sanciones y Ajustes.
+- Artículos de cada sanción en fila propia, texto rehilvanado en párrafos.
+- Sancionados sin duplicar en Equipo; tabla avanzada hasta el navbar.
+
 ## 1.3.0 — 20 de diciembre de 2026
 
 - División con desplegable en vez de pestañas: escala si hay más divisiones.
