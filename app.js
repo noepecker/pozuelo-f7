@@ -1564,8 +1564,20 @@ document.addEventListener('click', event => {
         if (m) { titulo = `Artículo ${apartado}`; texto = m[2] + '\n' + m[3]; }
       }
       document.getElementById('articulo-title').textContent = titulo;
+      // El PDF parte las líneas a mitad de frase: se rehilvana en párrafos.
+      const parrafos = [];
+      for (const raw of texto.split('\n')) {
+        const linea = raw.trim();
+        if (!linea) continue;
+        const esApartado = /^\d+(\.\d+)*\./.test(linea);
+        const esLetra = /^[a-z]\)/.test(linea);
+        const prev = parrafos[parrafos.length - 1];
+        if (!prev || esApartado || esLetra || /[.:;]$/.test(prev) ||
+            /^\d+(\.\d+)*\./.test(prev)) parrafos.push(linea);
+        else parrafos[parrafos.length - 1] = prev + ' ' + linea;
+      }
       document.getElementById('articulo-body').innerHTML =
-        texto.split('\n').filter(Boolean).map(l => `<p>${esc(l)}</p>`).join('');
+        parrafos.map(l => `<p>${esc(l)}</p>`).join('');
       document.getElementById('articulo-info').showModal();
     }
     return;
