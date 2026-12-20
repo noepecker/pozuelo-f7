@@ -1435,3 +1435,5 @@ main > *:nth-child(n+5) { animation-delay: .24s; }
     animation: none;
   }
 }
+body.route-ajustes .section-title { margin-top: 13px; }
+body.route-ajustes .set-row { padding: 10px 16px; }

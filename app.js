@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1235,13 +1235,13 @@ function installHTML() {
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return '<div class="set-row"><div class="set-text"><b>Instalada</b></div><span class="check">✓</span></div>';
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const how = ios
-    ? 'Compartir → Añadir a pantalla de inicio'
-    : 'Menú ⋮ → Instalar aplicación';
   return `
-    <div class="set-row"><div class="set-text"><b>Instalar la app</b><span>${how}</span></div>
+    <div class="set-row"><div class="set-text"><b>Instalar en Android</b>
+      <span>Menú ⋮ → Instalar aplicación</span></div>
       ${deferredInstall ? '<button type="button" class="mini-btn" data-install>Instalar</button>' : ''}
     </div>
+    <div class="set-row"><div class="set-text"><b>Instalar en iPhone</b>
+      <span>En Safari: Compartir → Añadir a pantalla de inicio</span></div></div>
     <div class="set-row"><div class="set-text"><b>Recibir avisos</b>
       <span>${ios ? 'Instálala primero y acepta los avisos' : 'Acepta los avisos al activarlos'}</span></div></div>`;
 }

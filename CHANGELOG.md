@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.1 — 20 de diciembre de 2026
+
+- Ajustes enseña cómo instalar la app en Android y en iPhone.
+
 ## 1.8.0 — 20 de diciembre de 2026
 
 - Entrada suave en cada pantalla: cabecera, controles y filas aparecen escalonados, sin cargar todo de golpe.
