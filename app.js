@@ -587,12 +587,14 @@ function aplazadosHTML(group) {
 }
 function dotsHTML(r) {
   const label = `${r.v} victorias, ${r.e} empates, ${r.d} derrotas`;
+  const attrs = `type="button" data-ved="${esc(r.key)}|${r.v}|${r.e}|${r.d}|${r.gf}|${r.ga}|${r.pts}|${r.p}"
+    aria-label="${esc(r.key)}: ${label}. Ver detalle"`;
   if (r.p > 10) {
     const seg = (cls, n) => n ? `<i class="${cls}" style="flex:${n}"></i>` : '';
-    return `<span class="ved-bar" role="img" aria-label="${label}">${seg('v', r.v)}${seg('e', r.e)}${seg('d', r.d)}</span>`;
+    return `<button ${attrs} class="ved-bar">${seg('v', r.v)}${seg('e', r.e)}${seg('d', r.d)}</button>`;
   }
   const dot = (cls, n) => Array.from({ length: n }, () => `<i class="${cls}"></i>`).join('');
-  return `<span class="ved-dots" role="img" aria-label="${label}">${dot('v', r.v)}${dot('e', r.e)}${dot('d', r.d)}</span>`;
+  return `<button ${attrs} class="ved-dots">${dot('v', r.v)}${dot('e', r.e)}${dot('d', r.d)}</button>`;
 }
 function splitRowsHTML(title, rows, withHead = false) {
   if (!rows.length) return '';
@@ -1319,6 +1321,20 @@ document.addEventListener('click', event => {
     render();
     return;
   }
+  const vedBtn = event.target.closest('[data-ved]');
+  if (vedBtn) {
+    const [key, v, e, d, gf, ga, pts, p] = vedBtn.dataset.ved.split('|');
+    document.getElementById('ved-title').textContent = key;
+    document.getElementById('ved-body').innerHTML = `
+      <div class="ved-rows">
+        <div><i class="v"></i>Victorias<b>${v}</b></div>
+        <div><i class="e"></i>Empates<b>${e}</b></div>
+        <div><i class="d"></i>Derrotas<b>${d}</b></div>
+      </div>
+      <p class="ved-foot">${p} partidos · ${gf}-${ga} goles · ${fmt1(pts / p)} pts/partido</p>`;
+    document.getElementById('ved-info')?.showModal();
+    return;
+  }
   if (event.target.closest('[data-tiebreak-info]')) {
     document.getElementById('tiebreak-info')?.showModal();
     return;
@@ -1534,6 +1550,8 @@ document.getElementById('tiebreak-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('tiebreak-info')));
 document.getElementById('jornada-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('jornada-picker')));
+document.getElementById('ved-close')?.addEventListener('click', () =>
+  closeSheet(document.getElementById('ved-info')));
 $reminderPicker.addEventListener('click', event => {
   if (event.target === $reminderPicker) $reminderPicker.close();
 });
