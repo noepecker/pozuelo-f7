@@ -591,9 +591,12 @@ function dotsHTML(r) {
   const dot = (cls, n) => Array.from({ length: n }, () => `<i class="${cls}"></i>`).join('');
   return `<span class="ved-dots" role="img" aria-label="${label}">${dot('v', r.v)}${dot('e', r.e)}${dot('d', r.d)}</span>`;
 }
-function splitRowsHTML(title, rows) {
+function splitRowsHTML(title, rows, withHead = false) {
   if (!rows.length) return '';
-  return `<h3>${esc(title)}</h3>${rows.map(r => `
+  const head = withHead
+    ? `<div class="split-head"><h3>${esc(title)}</h3><span>Resultados</span><span>GF-GC</span><span>Pts/p</span></div>`
+    : `<h3>${esc(title)}</h3>`;
+  return `${head}${rows.map(r => `
     <div class="split-row">
       <span class="split-label">${esc(r.key)}</span>
       ${dotsHTML(r)}
@@ -619,8 +622,7 @@ function teamGlanceHTML(group, team) {
       <div><b class="mono">${st && st.ga ? (st.gf / st.ga).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</b><span>GF/GC</span></div>
       <div><b class="mono">${clean}</b><span>sin encajar</span></div>
     </div>
-    <div class="split-head"><span></span><span>Resultados</span><span>GF-GC</span><span>Pts/p</span></div>
-    ${splitRowsHTML('Sede', sedes)}
+    ${splitRowsHTML('Sede', sedes, true)}
     ${splitRowsHTML('Hora', horas)}
     ${splitRowsHTML('Local / visitante', cond)}
   </section>`;

@@ -755,3 +755,5 @@ main:focus, main:focus-visible { outline: none; }
 .ved-bar .d { background: #C0564B; }
 .glance-nums { grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .glance-nums b { font-size: 15.5px; }
+.split-head { align-items: end; margin-top: 12px; }
+.split-head h3 { margin: 0; text-align: left; }
