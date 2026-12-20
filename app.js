@@ -596,9 +596,7 @@ function aplazadosHTML(group) {
         <i>–</i>
         <button type="button" data-goto-team="${esc(group.id)}|${esc(m.away)}">${esc(prettyName(m.away))}</button>
       </span>
-      <span class="apl-when">${m.date >= today
-        ? `${esc(prettyDate(m.date))} · ${esc(m.time || '')} · ${esc(prettyField(m.field))}`
-        : 'Sin fecha nueva'} <small>J${m.jornada}</small></span>
+      <span class="apl-when">${esc(prettyDate(m.date))} · ${esc(m.time || '')} · ${esc(prettyField(m.field))}${m.date < today ? ' · resultado pendiente' : ''} <small>J${m.jornada}</small></span>
     </div>`).join('')}
   </section>`;
 }
