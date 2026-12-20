@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.5.2 — 20 de diciembre de 2026
+
+- En Equipo, la cabecera queda igual que en el resto de páginas.
+
 ## 1.5.1 — 20 de diciembre de 2026
 
 - Ajustes sin scroll raro: más compacto y datos en una línea.

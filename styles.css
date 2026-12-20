@@ -1387,3 +1387,18 @@ body.route-ajustes .set-row { padding: 12px 16px; }
 .set-inline { justify-content: space-between; }
 .set-inline b { font-size: 15px; font-weight: 650; }
 .set-inline span { font-size: 14px; color: var(--muted); font-weight: 600; }
+
+/* Equipo: misma cabecera que el resto de páginas */
+body.route-equipo .app { padding-top: calc(22px + env(safe-area-inset-top)); }
+body.route-equipo .top {
+  margin: 0; padding: 0;
+  position: static;
+}
+body.route-equipo .team-sticky { top: env(safe-area-inset-top); }
+body.route-equipo .top {
+  position: sticky; top: 0; z-index: 21;
+  margin: -22px -20px 0; padding: calc(22px + env(safe-area-inset-top)) 20px 10px;
+  background: var(--bg);
+}
+body.route-equipo .team-sticky { top: calc(78px + env(safe-area-inset-top)); }
+body.route-equipo .team-match { scroll-margin-top: 250px; }
