@@ -1067,3 +1067,7 @@ body.route-equipo .top { padding-top: calc(4px + env(safe-area-inset-top)); }
   background: var(--accent); transform: translateX(-50%);
 }
 .jornada-grid button[aria-pressed="true"].is-actual::after { background: #BFE3CC; }
+
+/* Sin rendija entre cabeceras en Equipo */
+body.route-equipo .top { padding-bottom: 6px; }
+body.route-equipo .team-sticky { top: calc(40px + env(safe-area-inset-top)); }
