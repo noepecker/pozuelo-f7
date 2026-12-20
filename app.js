@@ -638,7 +638,7 @@ function groupEvolutionHTML(group) {
   // Posición tras cada jornada, reconstruida desde resultados y con los
   // puntos descontados ya aplicados: si no, Krazy Cala salía 11º y va 17º.
   const table = {};
-  rows.forEach(s => { table[s.team] = { pts: -deductionOf(s).total, dg: 0, gf: 0 }; });
+  rows.forEach(s => { table[s.team] = { pts: 0, dg: 0, gf: 0 }; });
   const history = {};
   rows.forEach(s => { history[s.team] = []; });
   for (const j of jornadas) {
@@ -650,6 +650,16 @@ function groupEvolutionHTML(group) {
       if (m.homeGoals > m.awayGoals) h.pts += 3;
       else if (m.homeGoals < m.awayGoals) a.pts += 3;
       else { h.pts += 1; a.pts += 1; }
+    }
+    // La incomparecencia descuenta en su jornada (es el 0-3 con ese estado).
+    for (const m of played.filter(x => x.jornada === j && /incomparecencia/i.test(x.status || ''))) {
+      const loser = m.homeGoals < m.awayGoals ? m.home : m.away;
+      if (table[loser]) table[loser].pts -= 3;
+    }
+    // La sanción no trae fecha en la fuente: se aplica en la última jornada,
+    // que es cuando consta en la clasificación oficial.
+    if (j === jornadas[jornadas.length - 1]) {
+      rows.forEach(s => { table[s.team].pts -= s.sanc || 0; });
     }
     Object.entries(table)
       .sort((x, y) => y[1].pts - x[1].pts || y[1].dg - x[1].dg || y[1].gf - x[1].gf)
