@@ -781,7 +781,7 @@ function groupEvolutionHTML(group) {
     selected = rows.slice(0, 6).map(s => s.team);
     if (favTeam && !selected.includes(favTeam)) selected.push(favTeam);
   }
-  const W = 350, L = 8, R = 44, T = 12, B = 24;
+  const W = 350, L = 8, R = 18, T = 12, B = 24;
   const H = Math.max(248, T + selected.length * 24 + B);
   const allPos = selected.flatMap(t => history[t]);
   const minPos = Math.min(...allPos), maxPos = Math.max(...allPos);
@@ -805,9 +805,7 @@ function groupEvolutionHTML(group) {
     const last = history[team].at(-1);
     return `<polyline points="${pts}" fill="none" stroke="${colorOf(team)}"
       stroke-width="${fav ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${fav ? 1 : .85}"/>
-      <circle cx="${x(jornadas.length - 1)}" cy="${y(last)}" r="${fav ? 3.6 : 3}" fill="${colorOf(team)}"/>
-      <text x="${W - R + 9}" y="${labelY[team]}" class="evo-label ${fav ? 'fav' : ''}"
-        fill="${colorOf(team)}">${last}º</text>`;
+      <circle cx="${x(jornadas.length - 1)}" cy="${y(last)}" r="${fav ? 3.6 : 3}" fill="${colorOf(team)}"/>`;
   }).join('');
   const step = Math.max(1, Math.ceil(jornadas.length / 7));
   const axis = jornadas.map((j, i) =>
