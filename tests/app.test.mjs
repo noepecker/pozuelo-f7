@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+
+const leer = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+test('la versión coincide en app, package.json y CHANGELOG', () => {
+  const version = leer('app.js').match(/const VERSION = '([\d.]+)'/)?.[1];
+  assert.ok(version, 'VERSION en app.js');
+  assert.equal(JSON.parse(leer('package.json')).version, version);
+  assert.ok(leer('CHANGELOG.md').includes(`## ${version} `),
+    'entrada de la versión en CHANGELOG.md');
+});
+
+test('la app no usa destacados laterales de acento', () => {
+  assert.doesNotMatch(leer('styles.css'), /border-left:\s*[2-9]px/);
+});
+
+test('build genera la PWA completa en dist', () => {
+  execFileSync('node', ['build.mjs'], { cwd: new URL('..', import.meta.url) });
+  for (const f of ['index.html', 'styles.css', 'app.js', 'data.json',
+    'sanciones.json', 'manifest.webmanifest', 'sw.js',
+    'icons/icon-192.png', 'icons/icon-512.png']) {
+    assert.ok(existsSync(new URL('../dist/' + f, import.meta.url)), `dist/${f}`);
+  }
+  const manifest = JSON.parse(leer('dist/manifest.webmanifest'));
+  assert.ok(manifest.name && manifest.icons.length >= 2, 'manifest instalable');
+});

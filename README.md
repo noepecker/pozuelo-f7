@@ -30,7 +30,24 @@ Al cambiar de temporada hay que revisar en `extract.mjs` la constante
 npm install
 npx playwright install chromium
 node extract.mjs   # regenera data.json
-npx serve .                # o cualquier servidor estático
+node build.mjs && npx serve dist   # o cualquier servidor estático
 ```
 
 Fuente de los datos: Ayuntamiento de Pozuelo de Alarcón. Proyecto no oficial.
+
+## Contribuir
+
+Se aceptan issues y pull requests. La app es HTML/CSS/JS sin framework
+(`index.html`, `styles.css`, `app.js`) y los datos viven en `data.json`,
+que genera el extractor: no lo edites a mano. Antes de abrir un PR,
+comprueba la app en tamaño móvil y que `node build.mjs` termina bien.
+
+## Licencia
+
+Código bajo licencia MIT (ver `LICENSE`). Los datos deportivos proceden
+de la web municipal del Ayuntamiento de Pozuelo de Alarcón; proyecto
+no oficial, sin afiliación con el Ayuntamiento.
+
+## Tests
+
+`npm test` comprueba los datos, la clasificación, las sanciones, la versión y el build. En GitHub corren solos en cada pull request y en cada push a `main`.
