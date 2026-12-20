@@ -1274,3 +1274,10 @@ dialog#division-picker .sheet {
   .titlerow h1 { font-size: 24px; }
   .titlerow-clasif .view-switch button { padding: 8px 10px; }
 }
+dialog#division-picker .sheet {
+  height: auto; max-height: 72dvh;
+  background: var(--surface); border-radius: 26px 26px 0 0;
+  padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgba(23, 32, 26, .18);
+}
+.division-list { overflow-y: auto; min-height: 0; }
