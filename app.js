@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -30,7 +30,7 @@ state.viewTeam = { ...state.favorite };
 try {
   const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
   if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
-  if (['simple', 'avanzada', 'evolucion', 'sanciones'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+  if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
   if (vistas.groupId) state.groupId = vistas.groupId;
   if (vistas.jornadaByGroup) state.jornadaByGroup = vistas.jornadaByGroup;
   if (vistas.clasifJornada) state.clasifJornada = vistas.clasifJornada;
@@ -147,10 +147,15 @@ function standingOf(groupId, team) {
 
 /* ---------------- piezas comunes ---------------- */
 
-function segHTML(activeId) {
-  return `<div class="seg" role="group" aria-label="División">${state.data.groups.map(g =>
-    `<button type="button" data-group="${esc(g.id)}" aria-pressed="${g.id === activeId}">${esc(g.label)}</button>`
-  ).join('')}</div>`;
+function segHTML(activeId, extra = '') {
+  const group = groupById(activeId);
+  return `<div class="division-row">
+    <button type="button" class="division-dd" data-division-picker
+      aria-label="División: ${esc(group.label)}. Cambiar de división">
+      ${esc(group.label)} División
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>${extra}
+  </div>`;
 }
 
 function nextCardHTML(groupId, team) {
@@ -562,8 +567,7 @@ function viewSwitchHTML(kind, active) {
   const opts = kind === 'clasif'
     ? [['simple', 'Tabla simple', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
        ['avanzada', 'Tabla avanzada', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>'],
-       ['evolucion', 'Evolución', '<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>'],
-       ['sanciones', 'Sanciones', '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 8h12"/>']]
+       ['evolucion', 'Evolución', '<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>']]
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
   return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
@@ -951,20 +955,19 @@ function renderClasificacion() {
 
 
   $app.innerHTML = `
-    ${segHTML(group.id)}
-    <div class="titlerow titlerow-clasif">
-      <h1>Clasificación</h1>
-      ${state.clasifView === 'sanciones' ? '' : `<button type="button" class="jchip jchip-btn" data-clasif-jornada
+    ${segHTML(group.id, `
+      <button type="button" class="jchip jchip-btn" data-clasif-jornada
         aria-label="Jornada ${jornadaSel}. Cambiar de jornada">J${jornadaSel}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <button type="button" class="info-btn" data-tiebreak-info aria-label="Cómo se desempata">
         <span aria-hidden="true">i</span>
-      </button>`}
+      </button>`)}
+    <div class="titlerow titlerow-clasif">
+      <h1>Clasificación</h1>
       ${viewSwitchHTML('clasif', state.clasifView)}
     </div>
-    ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group)
-      : state.clasifView === 'sanciones' ? sancionesHTML(group) : table}
+    ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group) : table}
 `;
 }
 
@@ -1055,6 +1058,14 @@ function setJornadaInPlace(target) {
     panel.classList.add(dir > 0 ? 'panel-in-right' : 'panel-in-left');
     sizePager();
   }
+}
+
+function renderSanciones() {
+  const group = groupById(state.groupId);
+  $app.innerHTML = `
+    ${segHTML(group.id)}
+    <div class="titlerow"><h1>Sanciones</h1></div>
+    ${sancionesHTML(group)}`;
 }
 
 function renderPartidos() {
@@ -1235,7 +1246,16 @@ function renderAjustes() {
   const prefs = loadNotifPrefs();
 
   $app.innerHTML = `
-    <div class="titlerow"><h1>Ajustes</h1></div>
+    <div class="titlerow"><h1>Más</h1></div>
+    <h2 class="section-title">Competición</h2>
+    <a class="set-card set-team set-link" href="#sanciones">
+      <span class="sanc-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>
+      </span>
+      <span class="set-text"><b>Sanciones</b>
+      <span>Actas del Juez Único · vigentes y temporada</span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
     <h2 class="section-title">Tu equipo</h2>
     <button type="button" class="set-card set-team" data-open-picker>
       <span class="set-text"><b>${esc(prettyName(state.favorite.team))}</b>
@@ -1292,7 +1312,8 @@ function render(preserveScroll = false) {
   saveVistas();
   const scrollY = window.scrollY;
   document.querySelectorAll('.nav a').forEach(a => {
-    const active = a.dataset.route === state.route;
+    const active = a.dataset.route === state.route ||
+      (state.route === 'sanciones' && a.dataset.route === 'ajustes');
     if (active && !a.hasAttribute('aria-current')) {
       a.setAttribute('aria-current', 'page');
       a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
@@ -1308,6 +1329,7 @@ function render(preserveScroll = false) {
     }
   });
   if (state.route === 'ajustes') renderAjustes();
+  else if (state.route === 'sanciones') renderSanciones();
   else if (state.route === 'partidos') renderPartidos();
   else if (state.route === 'equipo') renderEquipo();
   else renderClasificacion();
@@ -1325,14 +1347,14 @@ function render(preserveScroll = false) {
 
 function routeFromHash() {
   const hash = location.hash.replace('#', '');
-  state.route = ['partidos', 'equipo', 'ajustes'].includes(hash) ? hash : 'clasificacion';
+  state.route = ['partidos', 'equipo', 'ajustes', 'sanciones'].includes(hash) ? hash : 'clasificacion';
   if (state.route === 'equipo' && !state.keepViewTeam) {
     state.viewTeam = { ...state.favorite };
 // La vista elegida se mantiene al actualizar la página.
 try {
   const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
   if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
-  if (['simple', 'avanzada', 'evolucion', 'sanciones'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+  if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
   if (vistas.groupId) state.groupId = vistas.groupId;
   if (vistas.jornadaByGroup) state.jornadaByGroup = vistas.jornadaByGroup;
   if (vistas.clasifJornada) state.clasifJornada = vistas.clasifJornada;
@@ -1478,9 +1500,22 @@ document.addEventListener('pointercancel', event => endPagerDrag(event, true));
 
 document.addEventListener('click', event => {
   if (performance.now() < suppressClickUntil && event.target.closest('[data-swipe-jornada]')) return;
+  if (event.target.closest('[data-division-picker]')) {
+    const list = document.getElementById('division-list');
+    list.innerHTML = state.data.groups.map(g => `
+      <button type="button" class="division-opt ${g.id === state.groupId ? 'is-active' : ''}"
+        data-group="${esc(g.id)}" aria-pressed="${g.id === state.groupId}">
+        <span>${esc(g.label)} División</span>
+        ${g.id === state.groupId ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>' : ''}
+      </button>`).join('');
+    document.getElementById('division-picker').showModal();
+    return;
+  }
   const groupBtn = event.target.closest('[data-group]');
   if (groupBtn) {
     state.groupId = groupBtn.dataset.group;
+    const picker = document.getElementById('division-picker');
+    if (picker.open) closeSheet(picker);
     render();
     return;
   }
@@ -1777,6 +1812,8 @@ document.getElementById('articulo-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('articulo-info')));
 document.getElementById('ved-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('ved-info')));
+document.querySelector('[data-close-division]')?.addEventListener('click', () =>
+  closeSheet(document.getElementById('division-picker')));
 $reminderPicker.addEventListener('click', event => {
   if (event.target === $reminderPicker) $reminderPicker.close();
 });

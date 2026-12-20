@@ -58,8 +58,8 @@
       <span>Equipo</span>
     </a>
     <a href="#ajustes" data-route="ajustes">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-      <span>Ajustes</span>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+      <span>Más</span>
     </a>
   </nav>
 
@@ -160,5 +160,16 @@
   </dialog>
 
   <script src="app.js" defer></script>
+  <dialog id="division-picker" aria-labelledby="division-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="division-title">División</h2>
+        <button class="icon-btn" type="button" data-close-division aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="division-list" id="division-list"></div>
+    </div>
+  </dialog>
 </body>
 </html>

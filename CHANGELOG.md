@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.0 — 20 de diciembre de 2026
+
+- División con desplegable en vez de pestañas: escala si hay más divisiones.
+- «Más» en vez de Ajustes, con Sanciones en su propia pantalla.
+- Cabecera de clasificación en dos filas y sin desbordar en pantallas estrechas.
+- El popup de un artículo abre el apartado concreto.
+
 ## 1.2.0 — 20 de diciembre de 2026
 
 - Apartado de sanciones en Clasificación, por división: vigentes con
