@@ -442,7 +442,7 @@ function teamStatsHTML(group, team) {
     </div>
     <div class="ts-mini">
       <div><b class="mono ${t.gf - t.ga > 0 ? 'c-v' : t.gf - t.ga < 0 ? 'c-d' : ''}">${signed(t.gf - t.ga)}</b><span>diferencia</span></div>
-      <div><b class="mono">${clean}</b><span>porterías a cero</span></div>
+      <div><b class="mono">${clean}</b><span>a cero</span></div>
       <div><b class="mono">${scored}/${list.length}</b><span>marcando</span></div>
     </div>`)}
 
@@ -550,6 +550,130 @@ function viewSwitchHTML(kind, active) {
     </button>`).join('')}</div>`;
 }
 
+
+/* ---------------- aplazados y datos de un vistazo ---------------- */
+
+function todayISO() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+}
+function pendingMatches(group) {
+  const proxima = defaultJornada(group);
+  const today = todayISO();
+  return byDate(group.matches || []).filter(m =>
+    m.homeGoals == null && (m.jornada < proxima || m.date < today || /reprogramado/i.test(m.status || '')));
+}
+function aplazadosHTML(group) {
+  const pending = pendingMatches(group);
+  if (!pending.length) return '';
+  const today = todayISO();
+  return `
+  <section class="aplazados" aria-label="Partidos aplazados">
+    <h2>Aplazados <span>${pending.length}</span></h2>
+    ${pending.map(m => `
+    <div class="aplazado">
+      <span class="apl-teams">
+        <button type="button" data-goto-team="${esc(group.id)}|${esc(m.home)}">${esc(prettyName(m.home))}</button>
+        <i>–</i>
+        <button type="button" data-goto-team="${esc(group.id)}|${esc(m.away)}">${esc(prettyName(m.away))}</button>
+      </span>
+      <span class="apl-when">${m.date >= today
+        ? `${esc(prettyDate(m.date))} · ${esc(m.time || '')} · ${esc(prettyField(m.field))}`
+        : 'Sin fecha nueva'} <small>J${m.jornada}</small></span>
+    </div>`).join('')}
+  </section>`;
+}
+function dotsHTML(r) {
+  const dot = (cls, n) => Array.from({ length: n }, () => `<i class="${cls}"></i>`).join('');
+  return `<span class="ved-dots" aria-label="${r.v} victorias, ${r.e} empates, ${r.d} derrotas">${dot('v', r.v)}${dot('e', r.e)}${dot('d', r.d)}</span>`;
+}
+function splitRowsHTML(title, rows) {
+  if (!rows.length) return '';
+  return `<h3>${esc(title)}</h3>${rows.map(r => `
+    <div class="split-row">
+      <span class="split-label">${esc(r.key)}</span>
+      ${dotsHTML(r)}
+      <span class="split-goals mono">${r.gf}-${r.ga}</span>
+      <b class="mono">${fmt1(r.pts / r.p)}</b>
+    </div>`).join('')}`;
+}
+function teamGlanceHTML(group, team) {
+  const list = teamPlayed(group, team);
+  if (!list.length) return '';
+  const st = standingOf(group.id, team);
+  const clean = list.filter(x => x.ga === 0).length;
+  const cond = aggregateTeam(list, x => x.home ? 'Local' : 'Visitante').sort((a, b) => a.key.localeCompare(b.key));
+  const sedes = aggregateTeam(list, x => sedeOf(x.m.field)).sort((a, b) => b.p - a.p);
+  const horas = aggregateTeam(list, x => x.m.time || 'Sin hora').sort((a, b) => String(a.key).localeCompare(String(b.key)));
+  return `
+  <section class="glance" aria-label="Datos del equipo">
+    <div class="glance-nums">
+      <div><b class="mono">${st ? st.g : ''}-${st ? st.e : ''}-${st ? st.p : ''}</b><span>V-E-D</span></div>
+      <div><b class="mono">${st ? st.gf : ''}</b><span>goles</span></div>
+      <div><b class="mono">${st ? st.ga : ''}</b><span>encajados</span></div>
+      <div><b class="mono">${clean}</b><span>a cero</span></div>
+    </div>
+    <div class="split-head"><span></span><span>pts/partido</span></div>
+    ${splitRowsHTML('Sede', sedes)}
+    ${splitRowsHTML('Hora', horas)}
+    ${splitRowsHTML('Local / visitante', cond)}
+  </section>`;
+}
+function groupEvolutionHTML(group) {
+  const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
+  if (rows.length < 2) return '';
+  const played = (group.matches || []).filter(m => m.homeGoals != null);
+  const jornadas = [...new Set(played.map(m => m.jornada))].sort((a, b) => a - b);
+  if (jornadas.length < 2) return '';
+  // Posición tras cada jornada, reconstruida desde resultados.
+  const table = {};
+  rows.forEach(s => { table[s.team] = { pts: 0, dg: 0, gf: 0 }; });
+  const history = {};
+  rows.forEach(s => { history[s.team] = []; });
+  for (const j of jornadas) {
+    for (const m of played.filter(x => x.jornada === j)) {
+      const h = table[m.home], a = table[m.away];
+      if (!h || !a) continue;
+      h.gf += m.homeGoals; a.gf += m.awayGoals;
+      h.dg += m.homeGoals - m.awayGoals; a.dg += m.awayGoals - m.homeGoals;
+      if (m.homeGoals > m.awayGoals) h.pts += 3;
+      else if (m.homeGoals < m.awayGoals) a.pts += 3;
+      else { h.pts += 1; a.pts += 1; }
+    }
+    Object.entries(table)
+      .sort((x, y) => y[1].pts - x[1].pts || y[1].dg - x[1].dg || y[1].gf - x[1].gf)
+      .forEach(([team], i) => history[team].push(i + 1));
+  }
+  const favTeam = state.favorite.groupId === group.id ? state.favorite.team : null;
+  const selected = rows.slice(0, 6).map(s => s.team);
+  if (favTeam && !selected.includes(favTeam)) selected.push(favTeam);
+  const W = 350, H = 190, L = 8, R = 118, T = 10, B = 22;
+  const maxPos = Math.max(...selected.flatMap(t => history[t]));
+  const x = i => L + i * (W - L - R) / (jornadas.length - 1);
+  const y = pos => T + (pos - 1) * (H - T - B) / Math.max(1, maxPos - 1);
+  const colors = ['#7A877C', '#9AA79B', '#B4BFB2', '#8FA393', '#A9B8A6', '#C2CCC0', '#6E7F70'];
+  const labelY = {};
+  [...selected].sort((a, b) => history[a].at(-1) - history[b].at(-1)).forEach(team => {
+    const want = y(history[team].at(-1)) + 4;
+    const prev = Math.max(0, ...Object.values(labelY));
+    labelY[team] = Math.max(want, prev ? prev + 14 : want);
+  });
+  const lines = selected.map((team, i) => {
+    const fav = team === favTeam;
+    const pts = history[team].map((pos, k) => `${x(k)},${y(pos)}`).join(' ');
+    const last = history[team].at(-1);
+    return `<polyline points="${pts}" fill="none" stroke="${fav ? '#1E7A46' : colors[i % colors.length]}"
+      stroke-width="${fav ? 2.6 : 1.6}" stroke-linejoin="round" stroke-linecap="round" opacity="${fav ? 1 : .75}"/>
+      <text x="${W - R + 8}" y="${labelY[team]}" class="evo-label ${fav ? 'fav' : ''}">${last}º ${esc(prettyName(team))}</text>`;
+  }).join('');
+  const axis = jornadas.map((j, i) =>
+    `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="evo-axis">J${j}</text>`).join('');
+  return `
+  <section class="glance evo" aria-label="Evolución de posiciones">
+    <h2>Evolución</h2>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posición por jornada de los primeros y tu equipo">${lines}${axis}</svg>
+  </section>`;
+}
+
 /* ---------------- pantallas ---------------- */
 
 function renderClasificacion() {
@@ -593,16 +717,17 @@ function renderClasificacion() {
       </button>`).join('')}
     </section>` : '';
 
-  const stats = `<div class="ts">${leagueStatsHTML(group)}</div>`;
-
   $app.innerHTML = `
     ${segHTML(group.id)}
     <div class="titlerow">
       <h1>Clasificación</h1>
       <span class="jchip">J${group.currentJornada}</span>
     </div>
-    ${viewSwitchHTML('clasif', state.clasifView)}
-    ${state.clasifView === 'stats' ? stats : table + dedNote + nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
+    ${table}
+    ${dedNote}
+    ${aplazadosHTML(group)}
+    ${groupEvolutionHTML(group)}
+    ${nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
 }
 
 function defaultJornada(group) {
@@ -664,6 +789,7 @@ function renderPartidos() {
       <h1>Partidos</h1>
       <span class="jchip ${esProxima ? 'is-next' : ''}">Jornada ${jornada}${dates.length === 1 ? ' · ' + esc(prettyDate(dates[0])) : ''}${esProxima ? ' · Próxima' : ''}</span>
     </div>
+    ${aplazadosHTML(group)}
     <div class="jornada-bar">
       <button type="button" class="arrow" data-jornada-step="-1" ${idx <= 0 ? 'disabled' : ''}
               aria-label="Jornada anterior">
@@ -726,12 +852,10 @@ function renderEquipo() {
         ${form.length ? `<span class="form" aria-label="Racha">${form.map(f =>
           `<i class="${f}" title="${formLabel[f]}">${f.toUpperCase()}</i>`).join('')}</span>` : ''}
       </div>
-      ${viewSwitchHTML('team', state.teamView)}
     </div>
     </div>
-    ${state.teamView === 'stats'
-      ? `<div class="ts">${teamStatsHTML(group, team)}</div>`
-      : teamMatches.length
+    ${teamGlanceHTML(group, team)}
+    ${teamMatches.length
         ? `<div class="team-matches">${teamMatches.map((m, i) =>
             matchHTML(group, m, {
               showJornada: true,
