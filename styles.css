@@ -853,3 +853,13 @@ main:focus, main:focus-visible { outline: none; }
   background: var(--accent-dark); color: #fff;
 }
 .evo-chips button.fav[aria-pressed="true"] { background: var(--accent); }
+
+/* Selector de equipos en vertical, dos columnas */
+.evo-chips {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  overflow: visible; padding: 12px 0 2px;
+}
+.evo-chips button {
+  text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 8px 12px; border-radius: 12px;
+}
