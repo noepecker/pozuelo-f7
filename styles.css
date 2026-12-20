@@ -1001,3 +1001,12 @@ dialog.closing::backdrop { animation: backdrop-out .21s ease-in forwards; }
 @media (prefers-reduced-motion: reduce) {
   .nav-pill, dialog[open] .sheet, dialog.closing .sheet { transition: none; animation: none; }
 }
+
+/* i de información: serif cursiva */
+.info-btn span {
+  width: 25px; height: 25px; border: 1.8px solid #68736A; border-radius: 50%;
+  display: grid; place-items: center; color: #44503F;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic; font-weight: 600; font-size: 16px; line-height: 1;
+  padding-right: 1px;
+}

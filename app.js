@@ -844,7 +844,7 @@ function renderClasificacion() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <button type="button" class="info-btn" data-tiebreak-info aria-label="Cómo se desempata">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
+        <span aria-hidden="true">i</span>
       </button>
       ${viewSwitchHTML('clasif', state.clasifView)}
     </div>
