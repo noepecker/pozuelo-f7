@@ -52,16 +52,22 @@ function encodePng(size, pixel) {
   ]);
 }
 
-// Logo: escudo verde con F7
+// Logo: escudo verde con F7. Glifos vectoriales y supermuestreo x4 para que
+// el F7 salga suave, igual que el SVG de la cabecera, no pixelado.
 const GLYPHS = {
-  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
-  7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  F: [[0,0],[5,0],[5,1.15],[1.15,1.15],[1.15,2.95],[4.4,2.95],[4.4,4.05],[1.15,4.05],[1.15,7],[0,7]],
+  7: [[0,0],[5,0],[2.3,7],[1.05,7],[3.65,1.15],[0,1.15]],
 };
+function inPolygon(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 function iconPng(size, { maskable = false } = {}) {
-  const green = [20, 83, 46, 255];
-  const white = [255, 255, 255, 255];
-  const clear = [0, 0, 0, 0];
-  // Escudo centrado: ancho 0.72, alto 0.80 del lienzo
+  const green = [20, 83, 46], white = [255, 255, 255], bg = [246, 248, 244];
   const w = size * (maskable ? 0.60 : 0.72);
   const h = w * 1.1;
   const x0 = (size - w) / 2, y0 = (size - h) / 2;
@@ -73,17 +79,26 @@ function iconPng(size, { maskable = false } = {}) {
     const t = (v - 0.55) / 0.45;
     return Math.abs(u - 0.5) < 0.5 * Math.cos(t * Math.PI / 2) ** 0.7;
   };
-  const textW = w * 0.52, cell = textW / 11, textH = cell * 7;
+  const textW = w * 0.52, cell = textW / 11;
   const tx = (size - textW) / 2, ty = size * 0.40;
-  const inGlyph = (x, y) => {
-    const col = Math.floor((x - tx) / cell), row = Math.floor((y - ty) / cell);
-    if (row < 0 || row > 6 || col < 0 || col > 10 || col === 5) return false;
-    const glyph = col < 5 ? GLYPHS.F : GLYPHS[7];
-    return glyph[row][col < 5 ? col : col - 6] === '1';
-  };
+  const polys = [GLYPHS.F, GLYPHS[7]].map((g, k) =>
+    g.map(([gx, gy]) => [tx + (gx + k * 6) * cell, ty + gy * cell]));
+  const SS = 4;
   return encodePng(size, (x, y) => {
-    if (!inShield(x + 0.5, y + 0.5)) return maskable ? [246, 248, 244, 255] : clear;
-    return inGlyph(x, y) ? white : green;
+    let r = 0, g = 0, b = 0, a = 0;
+    for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+      const px = x + (sx + 0.5) / SS, py = y + (sy + 0.5) / SS;
+      if (!inShield(px, py)) {
+        if (maskable) { r += bg[0]; g += bg[1]; b += bg[2]; a += 255; }
+        continue;
+      }
+      const c = polys.some((poly) => inPolygon(px, py, poly)) ? white : green;
+      r += c[0]; g += c[1]; b += c[2]; a += 255;
+    }
+    const n = SS * SS;
+    if (a === 0) return [0, 0, 0, 0];
+    const cov = a / 255; // muestras cubiertas: des-premultiplicar el color
+    return [Math.round(r / cov), Math.round(g / cov), Math.round(b / cov), Math.round(a / n)];
   });
 }
 

@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.2 — 20 de diciembre de 2026
+
+- Icono de la app con el F7 suave, igual que en la cabecera.
+
 ## 1.8.1 — 20 de diciembre de 2026
 
 - Ajustes enseña cómo instalar la app en Android y en iPhone.
