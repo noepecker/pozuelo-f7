@@ -806,9 +806,10 @@ function defaultJornada(group) {
 }
 
 function disclaimerHTML() {
-  return `<p class="disclaimer">Datos del Ayuntamiento, revisados lunes y jueves.
-    Un cambio de última hora puede no estar aquí todavía:
-    si dudas, manda la <a href="https://deportes.pozuelodealarcon.org/reservas/Home" target="_blank" rel="noopener">web oficial</a>.</p>`;
+  return `<p class="disclaimer">Información del Ayuntamiento de Pozuelo de Alarcón,
+    actualizada los lunes y jueves. Los cambios de última hora pueden no estar
+    reflejados. Para confirmar día, hora y campo, consulte la
+    <a href="https://deportes.pozuelodealarcon.org/reservas/Home" target="_blank" rel="noopener">web oficial</a>.</p>`;
 }
 
 function renderPartidos() {
