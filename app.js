@@ -19,7 +19,7 @@ const state = {
   favorite: initialFav.fav,
   needsPick: initialFav.needsPick,    // primera visita sin equipo guardado ni enlace
   viewTeam: null,                    // equipo mostrado en la pantalla Equipo
-  clasifView: 'tabla',               // 'tabla' | 'stats'
+  clasifView: 'simple',              // 'simple' | 'avanzada'
   teamView: 'partidos',              // 'partidos' | 'stats'
 };
 state.viewTeam = { ...state.favorite };
@@ -540,8 +540,8 @@ function leagueStatsHTML(group) {
 
 function viewSwitchHTML(kind, active) {
   const opts = kind === 'clasif'
-    ? [['tabla', 'Tabla', '<path d="M4 5h16M4 12h16M4 19h16M9 5v14"/>'],
-       ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']]
+    ? [['simple', 'Tabla simple', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
+       ['avanzada', 'Tabla avanzada', '<path d="M4 5h16M4 12h16M4 19h16M9 5v14M15 5v14"/>']]
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
   return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
@@ -689,8 +689,9 @@ function renderClasificacion() {
   const group = groupById(state.groupId);
   const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
 
+  const avanzada = state.clasifView === 'avanzada';
   const table = rows.length ? `
-    <div class="table table-wide" role="table" aria-label="Clasificación de ${esc(group.label)}">
+    <div class="table table-wide ${avanzada ? 'avanzada' : 'simple'}" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
         <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
         <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span>
@@ -721,6 +722,7 @@ function renderClasificacion() {
     <div class="titlerow">
       <h1>Clasificación</h1>
       <span class="jchip">J${group.currentJornada}</span>
+      ${viewSwitchHTML('clasif', state.clasifView)}
     </div>
     ${table}
     ${aplazadosHTML(group)}
