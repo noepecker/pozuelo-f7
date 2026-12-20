@@ -30,11 +30,16 @@ try {
   const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
   if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
   if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+  if (vistas.groupId) state.groupId = vistas.groupId;
+  if (vistas.jornadaByGroup) state.jornadaByGroup = vistas.jornadaByGroup;
+  if (vistas.clasifJornada) state.clasifJornada = vistas.clasifJornada;
 } catch { /* sin almacenamiento, vista por defecto */ }
 function saveVistas() {
   try {
     localStorage.setItem('pozuelo-f7-vistas', JSON.stringify(
-      { teamView: state.teamView, clasifView: state.clasifView }));
+      { teamView: state.teamView, clasifView: state.clasifView,
+        groupId: state.groupId, jornadaByGroup: state.jornadaByGroup,
+        clasifJornada: state.clasifJornada }));
   } catch { /* no pasa nada */ }
 }
 
@@ -1122,6 +1127,7 @@ function renderError() {
 function render(preserveScroll = false) {
   if (!state.data) return;
   document.body.className = 'route-' + state.route;
+  saveVistas();
   const scrollY = window.scrollY;
   document.querySelectorAll('.nav a').forEach(a => {
     const active = a.dataset.route === state.route;
@@ -1165,11 +1171,16 @@ try {
   const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
   if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
   if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+  if (vistas.groupId) state.groupId = vistas.groupId;
+  if (vistas.jornadaByGroup) state.jornadaByGroup = vistas.jornadaByGroup;
+  if (vistas.clasifJornada) state.clasifJornada = vistas.clasifJornada;
 } catch { /* sin almacenamiento, vista por defecto */ }
 function saveVistas() {
   try {
     localStorage.setItem('pozuelo-f7-vistas', JSON.stringify(
-      { teamView: state.teamView, clasifView: state.clasifView }));
+      { teamView: state.teamView, clasifView: state.clasifView,
+        groupId: state.groupId, jornadaByGroup: state.jornadaByGroup,
+        clasifJornada: state.clasifJornada }));
   } catch { /* no pasa nada */ }
 }
   }
