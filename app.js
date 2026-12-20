@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -30,7 +30,7 @@ state.viewTeam = { ...state.favorite };
 try {
   const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
   if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
-  if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+  if (['simple', 'avanzada', 'evolucion', 'sanciones'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
   if (vistas.groupId) state.groupId = vistas.groupId;
   if (vistas.jornadaByGroup) state.jornadaByGroup = vistas.jornadaByGroup;
   if (vistas.clasifJornada) state.clasifJornada = vistas.clasifJornada;
@@ -562,7 +562,8 @@ function viewSwitchHTML(kind, active) {
   const opts = kind === 'clasif'
     ? [['simple', 'Tabla simple', '<path d="M4 6h16M4 12h16M4 18h10"/>'],
        ['avanzada', 'Tabla avanzada', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/>'],
-       ['evolucion', 'Evolución', '<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>']]
+       ['evolucion', 'Evolución', '<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>'],
+       ['sanciones', 'Sanciones', '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 8h12"/>']]
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
   return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
@@ -824,6 +825,92 @@ function groupEvolutionHTML(group) {
   </section>`;
 }
 
+/* ---------------- sanciones ---------------- */
+
+function sancionQuedan(group, s) {
+  if (s.partidos == null) return null;
+  const jugados = (group.matches || []).filter(m =>
+    m.jornada > s.jornada && m.homeGoals != null &&
+    (m.home === s.team || m.away === s.team)).length;
+  return Math.max(0, s.partidos - jugados);
+}
+function sancionVigente(group, s) {
+  if (/Expulsión/.test(s.tipo)) return true;
+  const q = sancionQuedan(group, s);
+  return q != null && q > 0;
+}
+function articuloChipsHTML(s) {
+  return s.articulos.map(a => {
+    const base = a.startsWith('5.') ? a.split('.').slice(0, 2).join('.') : a.split('.')[0];
+    return `<button type="button" class="art-chip" data-articulo="${base}"
+      aria-label="Artículo ${a}. Ver texto">Art. ${a}</button>`;
+  }).join('');
+}
+function sancionHTML(group, s, { showTeam = true } = {}) {
+  const quedan = sancionQuedan(group, s);
+  const vigente = sancionVigente(group, s);
+  const detalle = /Expulsión/.test(s.tipo) ? 'Expulsado'
+    : quedan != null ? (quedan > 0
+        ? (quedan === 1 ? 'Le queda 1 partido' : `Le quedan ${quedan} partidos`)
+        : 'Cumplida')
+    : s.puntos ? `−${s.puntos} ${s.puntos === 1 ? 'punto' : 'puntos'}` : '';
+  return `
+  <div class="sancion ${vigente ? 'vigente' : ''}">
+    <div class="sancion-main">
+      <b>${esc(s.person || prettyName(s.team))}</b>
+      ${showTeam && s.person ? `<button type="button" class="sancion-team"
+        data-goto-team="${esc(group.id)}|${esc(s.team)}">${esc(prettyName(s.team))}</button>` : ''}
+      <span class="sancion-tipo">${esc(s.tipo)} · J${s.jornada}${s.partidos ? ` · ${s.partidos} ${s.partidos === 1 ? 'partido' : 'partidos'}` : ''}</span>
+    </div>
+    <div class="sancion-side">
+      ${detalle ? `<span class="sancion-quedan">${detalle}</span>` : ''}
+      <span class="art-chips">${articuloChipsHTML(s)}</span>
+    </div>
+  </div>`;
+}
+function sancionesHTML(group) {
+  const data = state.sanciones;
+  if (!data) return '<div class="empty">Cargando sanciones…</div>';
+  const list = data.sanciones.filter(s => s.group === group.id)
+    .sort((a, b) => b.jornada - a.jornada);
+  if (!list.length) return '<div class="empty">Sin sanciones en esta división.</div>';
+  const vigentes = list.filter(s => sancionVigente(group, s));
+  const resto = list.filter(s => !sancionVigente(group, s));
+  return `
+  <section class="sanciones" aria-label="Sanciones de ${esc(group.label)}">
+    ${vigentes.length ? `<h2 class="section-title">Vigentes</h2>
+    <div class="set-card">${vigentes.map(s => sancionHTML(group, s)).join('')}</div>` : ''}
+    ${resto.length ? `<h2 class="section-title">Esta temporada</h2>
+    <div class="set-card">${resto.map(s => sancionHTML(group, s)).join('')}</div>` : ''}
+    <p class="sanciones-nota">Actas del Juez Único hasta la jornada ${data.actasHastaJornada}. Nombre y apellidos con iniciales.</p>
+  </section>`;
+}
+function teamSancionesBanner(group, team) {
+  const data = state.sanciones;
+  if (!data) return '';
+  const list = data.sanciones.filter(s =>
+    s.group === group.id && s.team === team && sancionVigente(group, s));
+  if (!list.length) return '';
+  return `<div class="team-sancion-banner">${list.map(s => {
+    const q = sancionQuedan(group, s);
+    const detalle = /Expulsión/.test(s.tipo) ? 'expulsado'
+      : q === 1 ? 'le queda 1 partido' : `le quedan ${q} partidos`;
+    return `<span><i></i>${esc(s.person || s.tipo)} · ${detalle}</span>`;
+  }).join('')}</div>`;
+}
+function teamSancionesHTML(group, team) {
+  const data = state.sanciones;
+  if (!data) return '';
+  const list = data.sanciones.filter(s =>
+    s.group === group.id && s.team === team && sancionVigente(group, s));
+  if (!list.length) return '';
+  return `
+  <section class="team-sanciones" aria-label="Sancionados">
+    <h2 class="section-title">Sancionados</h2>
+    <div class="set-card">${list.map(s => sancionHTML(group, s, { showTeam: false })).join('')}</div>
+  </section>`;
+}
+
 /* ---------------- pantallas ---------------- */
 
 function renderClasificacion() {
@@ -867,16 +954,17 @@ function renderClasificacion() {
     ${segHTML(group.id)}
     <div class="titlerow">
       <h1>Clasificación</h1>
-      <button type="button" class="jchip jchip-btn" data-clasif-jornada
+      ${state.clasifView === 'sanciones' ? '' : `<button type="button" class="jchip jchip-btn" data-clasif-jornada
         aria-label="Jornada ${jornadaSel}. Cambiar de jornada">J${jornadaSel}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <button type="button" class="info-btn" data-tiebreak-info aria-label="Cómo se desempata">
         <span aria-hidden="true">i</span>
-      </button>
+      </button>`}
       ${viewSwitchHTML('clasif', state.clasifView)}
     </div>
-    ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group) : table}
+    ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group)
+      : state.clasifView === 'sanciones' ? sancionesHTML(group) : table}
 `;
 }
 
@@ -1070,7 +1158,9 @@ function renderEquipo() {
       </div>
       ${viewSwitchHTML('team', state.teamView)}
     </div>
+    ${teamSancionesBanner(group, team)}
     </div>
+    ${state.teamView === 'stats' ? teamSancionesHTML(group, team) : ''}
     ${state.teamView === 'stats'
       ? teamGlanceHTML(group, team)
       : teamMatches.length
@@ -1242,7 +1332,7 @@ function routeFromHash() {
 try {
   const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
   if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
-  if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+  if (['simple', 'avanzada', 'evolucion', 'sanciones'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
   if (vistas.groupId) state.groupId = vistas.groupId;
   if (vistas.jornadaByGroup) state.jornadaByGroup = vistas.jornadaByGroup;
   if (vistas.clasifJornada) state.clasifJornada = vistas.clasifJornada;
@@ -1421,6 +1511,18 @@ document.addEventListener('click', event => {
     state.clasifJornada[state.groupId] = Number(pickJ.dataset.pickJornada);
     closeSheet(document.getElementById('jornada-picker'));
     render();
+    return;
+  }
+  const artBtn = event.target.closest('[data-articulo]');
+  if (artBtn) {
+    const art = state.sanciones?.articulos?.[artBtn.dataset.articulo];
+    if (art) {
+      document.getElementById('articulo-title').textContent =
+        `Artículo ${artBtn.dataset.articulo}. ${art.titulo}`;
+      document.getElementById('articulo-body').innerHTML =
+        art.texto.split('\n').filter(Boolean).map(l => `<p>${esc(l)}</p>`).join('');
+      document.getElementById('articulo-info').showModal();
+    }
     return;
   }
   const aplToggle = event.target.closest('[data-aplazados-toggle]');
@@ -1661,6 +1763,8 @@ document.getElementById('tiebreak-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('tiebreak-info')));
 document.getElementById('jornada-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('jornada-picker')));
+document.getElementById('articulo-close')?.addEventListener('click', () =>
+  closeSheet(document.getElementById('articulo-info')));
 document.getElementById('ved-close')?.addEventListener('click', () =>
   closeSheet(document.getElementById('ved-info')));
 $reminderPicker.addEventListener('click', event => {
@@ -1675,6 +1779,10 @@ async function loadData() {
     const res = await fetch('data.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     state.data = await res.json();
+    fetch('sanciones.json', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d) { state.sanciones = d; render(true); } })
+      .catch(() => {});
     if (!state.data.groups || !state.data.groups.length) throw new Error('Sin grupos');
     if (!state.data.groups.some(g => g.id === state.groupId)) {
       state.groupId = state.data.groups[0].id;

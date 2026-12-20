@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
-const FILES = ['index.html', 'styles.css', 'app.js', 'data.json', 'manifest.webmanifest', 'sw.js'];
+const FILES = ['index.html', 'styles.css', 'app.js', 'data.json', 'sanciones.json', 'manifest.webmanifest', 'sw.js'];
 
 // --- PNG mínimo (RGBA, sin dependencias) ---
 const CRC_TABLE = (() => {

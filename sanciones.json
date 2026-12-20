@@ -1,0 +1,536 @@
+{
+ "updatedAt": "2026-12-16",
+ "actasHastaJornada": 7,
+ "sanciones": [
+  {
+   "group": "2",
+   "team": "CYMES CALCIO BLUES",
+   "person": null,
+   "tipo": "Advertencia de expulsión",
+   "jornada": 2,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "24.3.b"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "SHISHEROS",
+   "person": "Mikel A. M.",
+   "tipo": "Expulsión de la competición",
+   "jornada": 2,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "23.3.a",
+    "23.2.a",
+    "19"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "SD SUMACA",
+   "person": "Rubén J. H.",
+   "tipo": "Suspensión temporal",
+   "jornada": 2,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.b",
+    "20"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "DOBLE GOTA",
+   "person": "Redouan B. H.",
+   "tipo": "Suspensión temporal",
+   "jornada": 2,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "20"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "CD PARANDES",
+   "person": "Jaime M. Z.",
+   "tipo": "Suspensión temporal",
+   "jornada": 2,
+   "partidos": 4,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "23.2.a",
+    "20"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "DOBLE GOTA",
+   "person": null,
+   "tipo": "Alineación indebida",
+   "jornada": 3,
+   "partidos": null,
+   "puntos": 1,
+   "articulos": [
+    "24.1.a",
+    "24.2",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "group": "3b",
+   "team": "KIRKSTEIN SA",
+   "person": null,
+   "tipo": "Amonestación",
+   "jornada": 3,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "5.9",
+    "19"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "FUTBOL CLUB DE FUTBOL",
+   "person": "Ricardo G. G.",
+   "tipo": "Suspensión temporal",
+   "jornada": 3,
+   "partidos": 4,
+   "puntos": 0,
+   "articulos": [
+    "22.2.b",
+    "20"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "YA NA YA NA",
+   "person": "David B. M.",
+   "tipo": "Suspensión temporal",
+   "jornada": 3,
+   "partidos": 2,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "20"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "YA NA YA NA",
+   "person": "Raúl B. M.",
+   "tipo": "Suspensión temporal",
+   "jornada": 3,
+   "partidos": 12,
+   "puntos": 0,
+   "articulos": [
+    "23.2",
+    "20"
+   ]
+  },
+  {
+   "group": "3b",
+   "team": "NUITAZOS",
+   "person": "Ignacio N. E.",
+   "tipo": "Suspensión temporal",
+   "jornada": 3,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "PEDRO CULPABLE CF",
+   "person": "Pablo D. P.",
+   "tipo": "Suspensión temporal",
+   "jornada": 3,
+   "partidos": 2,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "DOBLE GOTA",
+   "person": null,
+   "tipo": "Advertencia de expulsión",
+   "jornada": 4,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "24.3.d"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "FUTBOL CLUB DE FUTBOL",
+   "person": null,
+   "tipo": "Alineación indebida",
+   "jornada": 4,
+   "partidos": null,
+   "puntos": 1,
+   "articulos": [
+    "20",
+    "24.1.a",
+    "24.2",
+    "21"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "DOBLE GOTA",
+   "person": null,
+   "tipo": "Alineación indebida",
+   "jornada": 4,
+   "partidos": null,
+   "puntos": 2,
+   "articulos": [
+    "20",
+    "24.1.a",
+    "24.2",
+    "21"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "CD ASTON",
+   "person": "Daniel M. A.",
+   "tipo": "Suspensión temporal",
+   "jornada": 4,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "20"
+   ]
+  },
+  {
+   "group": "3b",
+   "team": "KIRKSTEIN SA",
+   "person": "Juan M. P.",
+   "tipo": "Suspensión temporal",
+   "jornada": 4,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "20"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "AS ARDITTI",
+   "person": null,
+   "tipo": "Advertencia de expulsión",
+   "jornada": 6,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "24.3.a",
+    "24.3.d",
+    "24.4"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "GCP INTER DE POZUELO",
+   "person": null,
+   "tipo": "Advertencia de expulsión",
+   "jornada": 6,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "24.3.a",
+    "24.3.d",
+    "24.4"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "KRAZY CALA",
+   "person": null,
+   "tipo": "Amonestación",
+   "jornada": 6,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "14",
+    "5.8",
+    "15"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "TONPANES",
+   "person": null,
+   "tipo": "Amonestación",
+   "jornada": 6,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "5.9",
+    "23.1.d",
+    "24.2",
+    "19"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "WEST HAMAOS FC",
+   "person": "Adrián C. P.",
+   "tipo": "Expulsión de la competición",
+   "jornada": 6,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "23.3.a"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "WEASEL UNITED",
+   "person": "Daniel D. F. D.",
+   "tipo": "Suspensión temporal",
+   "jornada": 6,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "20"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "ACHUCHALE",
+   "person": "David R. P.",
+   "tipo": "Suspensión temporal",
+   "jornada": 6,
+   "partidos": 5,
+   "puntos": 0,
+   "articulos": [
+    "23.2.d",
+    "23.2.b",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "TIGRES FC",
+   "person": "Luis P. M.",
+   "tipo": "Suspensión temporal",
+   "jornada": 6,
+   "partidos": 2,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "AS ARDITTI",
+   "person": "Borja R. B.",
+   "tipo": "Suspensión temporal",
+   "jornada": 6,
+   "partidos": 8,
+   "puntos": 0,
+   "articulos": [
+    "22.2.b",
+    "22.2.c",
+    "22.1.a",
+    "22.1.b",
+    "19"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "CUBATALANTA",
+   "person": null,
+   "tipo": "Advertencia de expulsión",
+   "jornada": 7,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "24.3.d"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "LOS NIÑOS TIMIDOS",
+   "person": null,
+   "tipo": "Alineación indebida",
+   "jornada": 7,
+   "partidos": null,
+   "puntos": 2,
+   "articulos": [
+    "20",
+    "24.1.a",
+    "24.2",
+    "21"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "CUBATALANTA",
+   "person": null,
+   "tipo": "Alineación indebida",
+   "jornada": 7,
+   "partidos": null,
+   "puntos": 2,
+   "articulos": [
+    "5.8",
+    "15",
+    "24.2"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "COPS FC",
+   "person": null,
+   "tipo": "Amonestación",
+   "jornada": 7,
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "14",
+    "5.8",
+    "15"
+   ]
+  },
+  {
+   "group": "2",
+   "team": "KRAZY CALA",
+   "person": "Enrique R. G.",
+   "tipo": "Sanción de delegado",
+   "jornada": 7,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "22.1.c",
+    "14",
+    "21",
+    "5.8",
+    "20"
+   ]
+  },
+  {
+   "group": "3a",
+   "team": "CUBATALANTA",
+   "person": "Miguel V. J.",
+   "tipo": "Sanción de delegado",
+   "jornada": 7,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "23.1.e",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "group": "3b",
+   "team": "KIRKSTEIN SA",
+   "person": "Diego B. P.",
+   "tipo": "Sanción de delegado",
+   "jornada": 7,
+   "partidos": 1,
+   "puntos": 0,
+   "articulos": [
+    "22.1.c",
+    "13.c",
+    "19",
+    "20",
+    "21"
+   ]
+  },
+  {
+   "group": "3b",
+   "team": "KIRKSTEIN SA",
+   "person": null,
+   "tipo": "Sanción de equipo",
+   "jornada": 7,
+   "partidos": null,
+   "puntos": 1,
+   "articulos": [
+    "24.2",
+    "24.3.d",
+    "21",
+    "5.9"
+   ]
+  }
+ ],
+ "articulos": {
+  "13": {
+   "titulo": "Delegados de equipo",
+   "texto": "Cada equipo deberá designar, al menos, un delegado de equipo, mayor de edad, pudiendo nombrar un\nsegundo Delegado si así lo estima oportuno.\nAmbos deberán disponer de la correspondiente ficha municipal, que les habilitará para representar\noficialmente al equipo ante la Organización.\nEl Delegado será el interlocutor válido entre el equipo y la Organización, correspondiéndole, entre otras,\nlas siguientes funciones:\na) Recibir las comunicaciones oficiales.\nb) Presentar escritos, solicitudes, alegaciones y recursos en nombre del equipo.\nc) Velar por el cumplimiento de la Normativa y del presente Reglamento por parte de todos los\nintegrantes del equipo."
+  },
+  "14": {
+   "titulo": "Control de participantes y documentación",
+   "texto": "Los Delegados deberán presentar, 15 minutos antes del inicio del encuentro, la documentación exigida\nen la Normativa del Torneo Social.\nÚnicamente podrán figurar en el acta los jugadores presentes en la instalación antes del comienzo del\nencuentro, sin perjuicio de las excepciones previstas en la presente Normativa.\nEl número máximo de jugadores inscritos en el acta será el establecido para cada modalidad deportiva.\nLa falta de presentación de la documentación reglamentaria o cualquier incidencia relacionada con la\nmisma deberá reflejarse en el acta arbitral y podrá dar lugar a la apertura del correspondiente\nprocedimiento disciplinario."
+  },
+  "15": {
+   "titulo": "Revisión de documentación",
+   "texto": "El Delegado de un equipo podrá solicitar la revisión de la documentación de los participantes del equipo\ncontrario antes del inicio del encuentro o durante el descanso.\nLa solicitud deberá formularse al árbitro o, en su caso, al jefe de sede, quien dejará constancia de la\nmisma en el acta.\nLa negativa a identificarse, la aportación de documentación falsa o cualquier otra actuación que impida\nverificar correctamente la identidad de un participante podrá ser considerada alineación indebida.\nLa alineación indebida podrá ser apreciada de oficio por el Juez Único de Competición cuando tenga\nconocimiento de hechos que pudieran acreditarla."
+  },
+  "16": {
+   "titulo": "Ausencia del árbitro",
+   "texto": "En caso de ausencia del árbitro designado para un encuentro, los equipos podrán acordar que una\npersona presente asuma sus funciones, levantando la correspondiente acta, que deberá ser firmada por\nlos delegados de ambos equipos y remitida a la Organización.\nEl acta tendrá plena validez a efectos de la competición.\nEn caso de no alcanzarse dicho acuerdo o de no remitirse el acta, el Juez Único de Competición resolverá\nlo que proceda atendiendo a las circunstancias concurrentes.\nCAPÍTULO IV. APLAZAMIENTOS E INCOMPARECENCIAS"
+  },
+  "17": {
+   "titulo": "Incumplimiento de la normativa sobre aplazamientos",
+   "texto": "El incumplimiento de las normas reguladoras de los aplazamientos de encuentros establecidas en la\nNormativa del Torneo Social podrá dar lugar a la aplicación de las medidas disciplinarias previstas en el\npresente Reglamento."
+  },
+  "18": {
+   "titulo": "Incomparecencias",
+   "texto": "Las incomparecencias serán resueltas por el Juez Único de Competición conforme a lo dispuesto en la\nNormativa del Torneo Social y en el presente Reglamento.\nLa apreciación de una causa de fuerza mayor corresponderá al Juez Único de Competición, quien\nresolverá motivadamente en atención a las circunstancias concurrentes.\nCAPÍTULO V. RÉGIMEN DISCIPLINARIO"
+  },
+  "19": {
+   "titulo": "Principios generales",
+   "texto": "Las sanciones previstas en el presente Reglamento tendrán carácter disciplinario y su finalidad será\ngarantizar el correcto desarrollo de la competición, el respeto entre los participantes y la protección de\nlos valores del deporte.\nLa imposición de una sanción será compatible con la adopción de otras medidas deportivas previstas en\nla Normativa del Torneo Social cuando ambas resulten procedentes.\nLas sanciones se impondrán atendiendo a la naturaleza y gravedad de los hechos, así como a las\ncircunstancias concurrentes. La calificación de una conducta como grave o muy grave corresponderá al\nJuez Único de Competición, atendiendo a la naturaleza de los hechos, sus circunstancias y sus\nconsecuencias."
+  },
+  "20": {
+   "titulo": "Cumplimiento de las sanciones",
+   "texto": "Las sanciones impuestas comenzarán a cumplirse desde el momento en que la resolución disciplinaria\nsea ejecutiva, salvo que en la propia resolución se establezca otra cosa.\nCuando un jugador, delegado o entrenador sea expulsado durante un encuentro y dicha expulsión lleve\naparejada sanción disciplinaria, quedará suspendido automáticamente para el siguiente encuentro\nhasta que el Juez Único de Competición dicte la correspondiente resolución.\nLa interposición de un recurso de apelación no suspenderá la ejecución de la sanción impuesta, salvo\nque el Juez de Apelación acuerde expresamente su suspensión cautelar atendiendo a las circunstancias\ndel caso.\nLas sanciones deberán cumplirse íntegramente en los encuentros oficiales del Torneo Social, con\nindependencia de la competición o fase en la que se celebren. Si al finalizar la temporada quedaran\nencuentros de sanción pendientes de cumplimiento, estos deberán cumplirse en la siguiente temporada\nen la que el sancionado vuelva a participar en el Torneo Social, con independencia de la competición,\nfase, equipo, categoría o modalidad en la que participe.\nEl quebrantamiento de una sanción constituirá una infracción disciplinaria y dará lugar a la imposición\nde las medidas que correspondan conforme al presente Reglamento."
+  },
+  "21": {
+   "titulo": "Circunstancias atenuantes y agravantes",
+   "texto": "Para la graduación de las sanciones, el Juez Único de Competición podrá apreciar circunstancias\natenuantes o agravantes.\nTendrán la consideración de circunstancias atenuantes, entre otras:\n a) La existencia de una provocación previa e inmediata que guarde relación directa con la\n conducta sancionada.\n b) El arrepentimiento espontáneo.\n c) La comunicación previa y debidamente justificada de una incomparecencia, sin perjuicio de\n las consecuencias deportivas que pudieran corresponder.\nTendrá la consideración de circunstancia agravante la reincidencia en la comisión de infracciones\ndisciplinarias."
+  },
+  "22": {
+   "titulo": "Sanciones aplicables a delegados y entrenadores",
+   "texto": "22.1. Suspensión de uno a tres encuentros\n Podrán ser sancionados con suspensión de uno a tres encuentros quienes incurran, entre otras,\n en las siguientes conductas:\n a) Protestar de forma reiterada o desconsiderada las decisiones arbitrales.\n b) Mantener comportamientos que alteren el normal desarrollo del encuentro o sean\n contrarios a los principios de deportividad y respeto.\n c) Incumplir las obligaciones que les correspondan como responsables del equipo\n establecidas en la Normativa del Torneo Social.\n 22.2. Suspensión de cuatro a doce encuentros\n Podrán ser sancionados con suspensión de cuatro a doce encuentros quienes:\n a) Inciten, promuevan o consientan conductas antideportivas o contrarias a los\n principios de respeto, convivencia y juego limpio.\n b) Dirigirse al equipo arbitral, a la Organización, a jugadores, técnicos o espectadores\n con expresiones de menosprecio, insultos o faltas de respeto.\n c) Participen activamente en altercados o incidentes que supongan una grave alteración\n del orden deportivo.\n d) Incumplir las obligaciones establecidas en la Normativa del Torneo Social o en el\n presente Reglamento cuando dicho incumplimiento interfiera, altere o afecte de forma\n relevante al normal desarrollo del encuentro.\n\f 22.3. Expulsión de la competición\n Podrá acordarse la expulsión definitiva cuando el entrenador o delegado:\n a) Agreda o intente agredir a árbitros, jugadores, miembros de la Organización o\n cualquier otra persona relacionada con la competición.\n b) Profiera amenazas graves, coacciones o conductas vejatorias de especial gravedad.\n c) Ordene o promueva la retirada del equipo del terreno de juego, o participe de forma\n activa en hechos que provoquen la suspensión definitiva del encuentro por constituir\n una grave alteración del orden deportivo o de los principios de convivencia y juego\n limpio.\n d) Cometa cualquier otra conducta que, por su especial gravedad, suponga una quiebra\n manifiesta de los principios de respeto, convivencia y juego limpio."
+  },
+  "23": {
+   "titulo": "Sanciones aplicables a los jugadores",
+   "texto": "23.1. Suspensión de uno a tres encuentros\n Podrán ser sancionados con suspensión de uno a tres encuentros los jugadores que incurran,\n entre otras, en las siguientes conductas:\n a) Protestar de forma reiterada o desconsiderada las decisiones arbitrales.\n b) Mantener conductas antideportivas que alteren el normal desarrollo del encuentro,\n siempre que no revistan especial gravedad.\n c) Provocar o participar en discusiones durante el desarrollo del encuentro, siempre que\n los hechos no tengan la consideración de graves.\n d) Incumplir las obligaciones o normas que les sean de aplicación establecidas en la\n Normativa del Torneo Social.\n e) Ser expulsados de un encuentro mediante doble tarjeta amarilla, tarjeta roja directa,\n técnica descalificante o sanción equivalente, cuando la conducta que motive la\n expulsión no tenga la consideración de grave.\n 23.2. Suspensión de cuatro a doce encuentros\n Podrán ser sancionados con suspensión de cuatro a doce encuentros los jugadores que incurran,\n entre otras, en las siguientes conductas:\n a) Dirigirse al equipo arbitral, a la Organización, al personal municipal, a otros\n jugadores o al público mediante faltas de respeto.\n b) Participar activamente en altercados o enfrentamientos, siempre que no se\n produzcan agresiones o intentos de agresión.\n c) Proferir amenazas, realizar coacciones o actos intimidatorios contra cualquier\n participante, miembro del equipo arbitral, personal de la Organización o personal\n municipal, siempre que los hechos no tengan entidad suficiente para determinar la\n expulsión de la competición.\n d) Ser expulsado de un encuentro por una acción antideportiva, siempre que los\n hechos no constituyan agresión o intento de agresión ni tengan entidad suficiente\n para determinar la expulsión de la competición.\n e) Incumplir las obligaciones o normas establecidas en la Normativa del Torneo Social\n cuando dicho incumplimiento interfiera, altere o afecte de forma relevante al normal\n desarrollo del encuentro.\n 23.3. Expulsión de la competición\n Se acordará la expulsión de la competición cuando el jugador:\n a) Agreda o intente agredir a cualquier participante, miembro del equipo arbitral,\n personal de la Organización, personal municipal o espectador.\n b) Profiera amenazas graves o lleve a cabo conductas vejatorias de especial gravedad.\n\f c) Participe en peleas o hechos violentos de especial gravedad que pongan en riesgo la\n integridad o seguridad de otras personas.\n d) Escupa intencionadamente a cualquier participante, miembro del equipo arbitral,\n personal de la Organización, personal municipal o espectador.\n e) Cometa cualquier otra conducta que, por su especial gravedad, suponga una\n quiebra manifiesta de los principios de respeto, convivencia y juego limpio."
+  },
+  "24": {
+   "titulo": "Sanciones aplicables a los equipos",
+   "texto": "24.1. Pérdida del encuentro\n Podrá acordarse la pérdida del encuentro cuando un equipo:\n a) Incurra en alineación indebida.\n b) No reúna el número mínimo de jugadores exigido para disputar el encuentro\n (incomparecencia).\n c) Cometa cualquier otra infracción que, conforme a la Normativa del Torneo Social o\n por motivación del Juez Único de Competición, lleve aparejada dicha consecuencia\n deportiva.\n d) Se considerará igualmente pérdida del encuentro la retirada voluntaria de un\n equipo una vez iniciado el encuentro, sin causa justificada apreciada por el Juez Único\n de Competición.\n 24.2. Deducción de puntos en la clasificación\n El Juez Único de Competición podrá acordar la deducción de entre uno y tres puntos en la\n clasificación cuando la naturaleza o gravedad de la infracción cometida por el equipo o por\n alguno de sus integrantes así lo justifique, especialmente cuando la conducta haya afectado al\n normal desarrollo del encuentro o de la competición.\n La determinación del número de puntos a deducir se realizará atendiendo a la naturaleza y\n gravedad de los hechos, sus circunstancias y consecuencias, así como a la existencia de\n reincidencia.\n La deducción de puntos podrá imponerse de forma independiente o conjuntamente con otras\n sanciones previstas en el presente Reglamento cuando ambas resulten procedentes.\n 24.3. Suspensión o expulsión de la competición\n Podrá acordarse la suspensión temporal o la expulsión de un equipo de la competición cuando:\n a) Sus integrantes, de forma individual o colectiva, participen en conductas de especial\n gravedad que alteren el normal desarrollo de la competición.\n b) El equipo promueva, consienta o participe en actos contrarios a los principios de\n respeto, convivencia y juego limpio.\n c) Se produzcan incidentes graves imputables al equipo que hagan imposible la\n continuación o el normal desarrollo de la competición.\n d) Reincida en incumplimientos de la Normativa o del presente Reglamento.\n 24.4. Responsabilidad del equipo\n Los equipos responderán disciplinariamente de las actuaciones de sus jugadores, entrenadores\n y delegados, así como de aquellos acompañantes o espectadores directamente vinculados con\n el equipo cuando sus conductas alteren el normal desarrollo de la competición o vulneren los\n principios de respeto, convivencia y juego limpio."
+  },
+  "25": {
+   "titulo": "Expulsión de la competición y consecuencias disciplinarias",
+   "texto": "25.1. Inhabilitación individual\n Los jugadores, entrenadores o delegados sancionados por agresión física, intento de agresión,\n amenazas graves, insultos graves, faltas de respeto graves al equipo arbitral, a la Organización, al\n personal municipal o a cualquier otra persona relacionada con la competición, así como por cualquier\n otra conducta de especial gravedad apreciada por el Juez Único de Competición que atente contra\n la integridad, la seguridad o la convivencia deportiva, podrán ser inhabilitados con carácter\n indefinido para participar en las competiciones deportivas municipales.\n 25.2. Expulsión e inhabilitación de equipos\n Cuando la expulsión de un equipo derive de la participación activa de uno o varios de sus integrantes\n en conductas de especial gravedad que supongan una quiebra manifiesta de los principios de\n respeto, convivencia y juego limpio, el Juez Único de Competición podrá acordar la inhabilitación\n indefinida del equipo para participar en las competiciones deportivas municipales.\n 25.3. Consecuencias de la expulsión de un equipo\n La expulsión de un equipo conllevará la pérdida de todos los derechos deportivos asociados a su\n participación en la competición, incluida la categoría deportiva que ostentase en el momento de la\n expulsión.\n El equipo expulsado no podrá continuar participando en la competición.\n Cualquier equipo que se constituya posteriormente por antiguos integrantes de equipos expulsados\n tendrá la consideración de equipo de nueva creación a todos los efectos deportivos y\n administrativos.\n 25.4. Participación de jugadores pertenecientes a equipos expulsados\n Los jugadores que hubieran formado parte de un equipo expulsado y que no hayan sido sancionados\n individualmente por conductas graves o muy graves podrán incorporarse a otros equipos\n participantes o formar parte de equipos de nueva creación.\n En ambos casos, podrá incorporarse un máximo de tres jugadores procedentes de equipos\n expulsados, con independencia de la disciplina deportiva de procedencia.\n Los jugadores sancionados individualmente por conductas graves o muy graves no podrán participar\n en las competiciones deportivas municipales durante la temporada inmediatamente siguiente a\n aquella en la que se produjo la expulsión del equipo.\n Los jugadores inhabilitados con carácter indefinido no podrán participar nuevamente en las\n competiciones deportivas municipales mientras permanezca vigente dicha inhabilitación.\n 25.5. Admisión de equipos de nueva creación\n La admisión de equipos integrados por antiguos jugadores de equipos expulsados corresponderá a\n la Organización, que resolverá atendiendo a los principios de convivencia, respeto y juego limpio que\n inspiran las competiciones deportivas municipales.\n En caso de ser admitidos, tendrán la consideración de equipos de nueva creación a todos los efectos\n deportivos y administrativos y deberán cumplir las limitaciones establecidas en el apartado anterior.\n 25.6. Compatibilidad de sanciones\n Las medidas previstas en el presente artículo serán compatibles con cualesquiera otras sanciones\n disciplinarias que puedan imponerse conforme a la Normativa del Torneo Social y al presente\n Reglamento.\n\fCAPÍTULO VI. DISPOSICIONES FINALES"
+  },
+  "5.8": {
+   "titulo": "Actas e identificación de participantes",
+   "texto": "5.9. Normas específicas de las modalidades deportivas"
+  },
+  "5.9": {
+   "titulo": "Normas específicas de las modalidades deportivas",
+   "texto": "5.10. Solicitud de aplazamientos de encuentros"
+  }
+ }
+}

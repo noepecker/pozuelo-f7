@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.2.0 — 20 de diciembre de 2026
+
+- Apartado de sanciones en Clasificación, por división: vigentes con
+  los partidos que quedan y el resto de la temporada. Nombre y
+  apellidos con iniciales, según las actas del Juez Único.
+- En cada equipo, sus sancionados vigentes en la cabecera y en
+  estadísticas.
+- Tocar un artículo abre su texto del Reglamento de Disciplina
+  Deportiva 2026-2027.
+- Enlace de desempate actualizado a la normativa 2026-2027
+  (apartado 5.13).
+
 ## 1.1.0 — 20 de diciembre de 2026
 
 - Repositorio público: cualquiera puede ver el código y colaborar.
