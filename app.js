@@ -20,6 +20,7 @@ const state = {
   needsPick: initialFav.needsPick,    // primera visita sin equipo guardado ni enlace
   viewTeam: null,                    // equipo mostrado en la pantalla Equipo
   clasifView: 'simple',              // 'simple' | 'avanzada' | 'evolucion'
+  clasifJornada: {},                 // jornada elegida por grupo en clasificación
   evoSelected: null,                 // equipos elegidos en evolución
   teamView: 'partidos',              // 'partidos' | 'stats'
 };
@@ -629,6 +630,64 @@ function teamGlanceHTML(group, team) {
     ${splitRowsHTML('Local / visitante', cond)}
   </section>`;
 }
+// Clasificación tras una jornada, reconstruida desde resultados con el
+// desempate oficial. La sanción administrativa no trae fecha: solo consta
+// en la jornada actual, así que en jornadas anteriores no se aplica.
+function standingsAt(group, jornada) {
+  const official = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
+  if (jornada >= group.currentJornada) return official;
+  const played = (group.matches || []).filter(m => m.homeGoals != null && m.jornada <= jornada);
+  const table = {};
+  official.forEach(s => {
+    table[s.team] = { team: s.team, pts: 0, j: 0, g: 0, e: 0, p: 0, i: 0,
+      gf: 0, ga: 0, dg: 0, sanc: 0, pen: 0 };
+  });
+  for (const m of played) {
+    const h = table[m.home], a = table[m.away];
+    if (!h || !a) continue;
+    h.j++; a.j++;
+    h.gf += m.homeGoals; a.gf += m.awayGoals;
+    h.ga += m.awayGoals; a.ga += m.homeGoals;
+    h.dg = h.gf - h.ga; a.dg = a.gf - a.ga;
+    if (m.homeGoals > m.awayGoals) { h.pts += 3; h.g++; a.p++; }
+    else if (m.homeGoals < m.awayGoals) { a.pts += 3; a.g++; h.p++; }
+    else { h.pts++; a.pts++; h.e++; a.e++; }
+    if (/incomparecencia/i.test(m.status || '')) {
+      const loser = m.homeGoals < m.awayGoals ? h : a;
+      loser.pts -= 3; loser.i++; loser.pen++;
+    }
+  }
+  const ratio = t => t.ga ? t.gf / t.ga : t.gf;
+  const entries = Object.values(table).sort((a, b) => b.pts - a.pts || a.pen - b.pen);
+  const ordered = [];
+  for (let i = 0; i < entries.length;) {
+    let k = i;
+    while (k < entries.length && entries[k].pts === entries[i].pts
+      && entries[k].pen === entries[i].pen) k++;
+    const tied = entries.slice(i, k);
+    if (tied.length > 1) {
+      const names = new Set(tied.map(t => t.team));
+      const direct = {};
+      tied.forEach(t => { direct[t.team] = 0; });
+      for (const m of played) {
+        if (!names.has(m.home) || !names.has(m.away)) continue;
+        if (m.homeGoals > m.awayGoals) direct[m.home] += 3;
+        else if (m.homeGoals < m.awayGoals) direct[m.away] += 3;
+        else { direct[m.home]++; direct[m.away]++; }
+      }
+      tied.sort((a, b) => direct[b.team] - direct[a.team]
+        || b.dg - a.dg || b.gf - a.gf || ratio(b) - ratio(a));
+    }
+    ordered.push(...tied);
+    i = k;
+  }
+  const prev = jornada > 1 ? standingsAt(group, jornada - 1) : [];
+  const prevPos = {};
+  prev.forEach(r => { prevPos[r.team] = r.pos; });
+  return ordered.map((t, i) => ({ ...t, pos: i + 1,
+    prog: prevPos[t.team] ? prevPos[t.team] - (i + 1) : 0 }));
+}
+
 function groupEvolutionHTML(group) {
   const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
   if (rows.length < 2) return '';
@@ -741,7 +800,9 @@ function groupEvolutionHTML(group) {
 
 function renderClasificacion() {
   const group = groupById(state.groupId);
-  const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
+  const jornadaSel = Math.min(state.clasifJornada[group.id] || group.currentJornada,
+    group.currentJornada);
+  const rows = standingsAt(group, jornadaSel);
 
   const avanzada = state.clasifView === 'avanzada';
   const table = rows.length ? `
@@ -778,7 +839,10 @@ function renderClasificacion() {
     ${segHTML(group.id)}
     <div class="titlerow">
       <h1>Clasificación</h1>
-      <span class="jchip">J${group.currentJornada}</span>
+      <button type="button" class="jchip jchip-btn" data-clasif-jornada
+        aria-label="Jornada ${jornadaSel}. Cambiar de jornada">J${jornadaSel}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
       <button type="button" class="info-btn" data-tiebreak-info aria-label="Cómo se desempata">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
       </button>
@@ -1223,6 +1287,24 @@ document.addEventListener('click', event => {
     goJornada(Number(stepBtn.dataset.jornadaStep));
     return;
   }
+  if (event.target.closest('[data-clasif-jornada]')) {
+    const group = groupById(state.groupId);
+    const sel = Math.min(state.clasifJornada[group.id] || group.currentJornada,
+      group.currentJornada);
+    document.getElementById('jornada-grid').innerHTML =
+      Array.from({ length: group.currentJornada }, (_, i) => i + 1).map(j =>
+        `<button type="button" data-pick-jornada="${j}" aria-pressed="${j === sel}"
+          class="${j === group.currentJornada ? 'is-actual' : ''}">J${j}${j === group.currentJornada ? '<small>actual</small>' : ''}</button>`).join('');
+    document.getElementById('jornada-picker')?.showModal();
+    return;
+  }
+  const pickJ = event.target.closest('[data-pick-jornada]');
+  if (pickJ) {
+    state.clasifJornada[state.groupId] = Number(pickJ.dataset.pickJornada);
+    document.getElementById('jornada-picker')?.close();
+    render();
+    return;
+  }
   if (event.target.closest('[data-tiebreak-info]')) {
     document.getElementById('tiebreak-info')?.showModal();
     return;
@@ -1421,6 +1503,8 @@ $reminderRange.addEventListener('input', () => {
 document.getElementById('reminder-close').addEventListener('click', () => $reminderPicker.close());
 document.getElementById('tiebreak-close')?.addEventListener('click', () =>
   document.getElementById('tiebreak-info')?.close());
+document.getElementById('jornada-close')?.addEventListener('click', () =>
+  document.getElementById('jornada-picker')?.close());
 $reminderPicker.addEventListener('click', event => {
   if (event.target === $reminderPicker) $reminderPicker.close();
 });

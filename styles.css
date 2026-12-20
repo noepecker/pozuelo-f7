@@ -925,3 +925,40 @@ dialog#tiebreak-info .sheet {
 .tiebreak-list { margin-left: 0; padding-left: 0; }
 .tiebreak-body a.tiebreak-link { color: #fff; }
 .tiebreak-body ol.tiebreak-list { margin: 14px 0 18px; padding: 0; gap: 10px; }
+
+/* Titlerow alineado y selector de jornada en clasificación */
+.titlerow .view-switch { margin-top: 0; }
+.titlerow { align-items: center; }
+.jchip-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 6px 8px 6px 11px; font-size: 12.5px;
+}
+.jchip-btn svg { width: 13px; height: 13px; }
+dialog#jornada-picker {
+  border: none; padding: 0; background: transparent;
+  width: min(480px, 100%); max-width: 100%;
+  margin: auto auto 0;
+}
+dialog#jornada-picker::backdrop {
+  background: rgba(23, 32, 26, .45);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+dialog#jornada-picker .sheet {
+  height: auto; background: var(--surface);
+  border-radius: 26px 26px 0 0;
+  padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgba(23, 32, 26, .18);
+  animation: sheet-up .28s cubic-bezier(.32, .72, .24, 1);
+}
+.jornada-grid {
+  margin-top: 16px; display: grid;
+  grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+.jornada-grid button {
+  padding: 12px 4px; border-radius: 14px;
+  background: #F1F5EF; font-size: 15px; font-weight: 700; color: var(--ink);
+  display: grid; place-items: center; gap: 1px;
+}
+.jornada-grid button small { font-size: 10px; font-weight: 700; color: var(--muted); }
+.jornada-grid button[aria-pressed="true"] { background: var(--accent-dark); color: #fff; }
+.jornada-grid button[aria-pressed="true"] small { color: #BFE3CC; }
