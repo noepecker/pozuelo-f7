@@ -962,3 +962,42 @@ dialog#jornada-picker .sheet {
 .jornada-grid button small { font-size: 10px; font-weight: 700; color: var(--muted); }
 .jornada-grid button[aria-pressed="true"] { background: var(--accent-dark); color: #fff; }
 .jornada-grid button[aria-pressed="true"] small { color: #BFE3CC; }
+
+/* Navbar con píldora que se desliza con rebote */
+.nav { position: fixed; }
+.nav-pill {
+  position: absolute; left: 6px; top: 6px; bottom: 6px; width: 0;
+  background: var(--accent-tint); border-radius: 25px;
+  opacity: 0; pointer-events: none;
+  transition: transform .45s cubic-bezier(.34, 1.45, .5, 1),
+              width .45s cubic-bezier(.34, 1.45, .5, 1), opacity .2s;
+}
+.nav-pill.ready { opacity: 1; }
+.nav a { position: relative; z-index: 1; transition: color .25s; }
+.nav a[aria-current="page"] { background: transparent; }
+.nav a:active svg { transform: scale(.88); }
+.nav a svg { transition: transform .18s; }
+.nav a.pop svg { animation: nav-pop .45s cubic-bezier(.34, 1.8, .5, 1); }
+@keyframes nav-pop {
+  0% { transform: translateY(2px) scale(.85); }
+  55% { transform: translateY(-3px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Hojas: entrada y salida elegantes */
+dialog[open] .sheet { animation: sheet-in .34s cubic-bezier(.32, 1.25, .45, 1); }
+dialog.closing .sheet { animation: sheet-out .21s ease-in forwards; }
+dialog::backdrop { animation: backdrop-in .25s ease-out; }
+dialog.closing::backdrop { animation: backdrop-out .21s ease-in forwards; }
+@keyframes sheet-in {
+  from { transform: translateY(46px); opacity: .4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sheet-out {
+  to { transform: translateY(46px); opacity: .3; }
+}
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill, dialog[open] .sheet, dialog.closing .sheet { transition: none; animation: none; }
+}

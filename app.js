@@ -1109,8 +1109,20 @@ function render(preserveScroll = false) {
   if (!state.data) return;
   const scrollY = window.scrollY;
   document.querySelectorAll('.nav a').forEach(a => {
-    if (a.dataset.route === state.route) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+    const active = a.dataset.route === state.route;
+    if (active && !a.hasAttribute('aria-current')) {
+      a.setAttribute('aria-current', 'page');
+      a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
+    } else if (!active) a.removeAttribute('aria-current');
+  });
+  requestAnimationFrame(() => {
+    const pill = document.querySelector('.nav-pill');
+    const active = document.querySelector('.nav a[aria-current="page"]');
+    if (pill && active) {
+      pill.style.width = active.offsetWidth + 'px';
+      pill.style.transform = `translateX(${active.offsetLeft - 6}px)`;
+      pill.classList.add('ready');
+    }
   });
   if (state.route === 'ajustes') renderAjustes();
   else if (state.route === 'partidos') renderPartidos();
@@ -1301,7 +1313,7 @@ document.addEventListener('click', event => {
   const pickJ = event.target.closest('[data-pick-jornada]');
   if (pickJ) {
     state.clasifJornada[state.groupId] = Number(pickJ.dataset.pickJornada);
-    document.getElementById('jornada-picker')?.close();
+    closeSheet(document.getElementById('jornada-picker'));
     render();
     return;
   }
@@ -1396,7 +1408,19 @@ ${url}`).catch(() => { /* sin portapapeles */ });
     return;
   }
   if (event.target.closest('[data-retry]')) {
-    loadData();
+    // Hojas: tocar fuera cierra, con animación de salida.
+function closeSheet(dialog) {
+  if (!dialog || !dialog.open || dialog.classList.contains('closing')) return;
+  dialog.classList.add('closing');
+  setTimeout(() => { dialog.close(); dialog.classList.remove('closing'); }, 210);
+}
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) closeSheet(dialog);
+  });
+});
+
+loadData();
   }
 });
 
@@ -1502,9 +1526,9 @@ $reminderRange.addEventListener('input', () => {
 });
 document.getElementById('reminder-close').addEventListener('click', () => $reminderPicker.close());
 document.getElementById('tiebreak-close')?.addEventListener('click', () =>
-  document.getElementById('tiebreak-info')?.close());
+  closeSheet(document.getElementById('tiebreak-info')));
 document.getElementById('jornada-close')?.addEventListener('click', () =>
-  document.getElementById('jornada-picker')?.close());
+  closeSheet(document.getElementById('jornada-picker')));
 $reminderPicker.addEventListener('click', event => {
   if (event.target === $reminderPicker) $reminderPicker.close();
 });
@@ -1538,5 +1562,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('sw.js').catch(() => { /* la app funciona sin SW */ });
   });
 }
+
+// Hojas: tocar fuera cierra, con animación de salida.
+function closeSheet(dialog) {
+  if (!dialog || !dialog.open || dialog.classList.contains('closing')) return;
+  dialog.classList.add('closing');
+  setTimeout(() => { dialog.close(); dialog.classList.remove('closing'); }, 210);
+}
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) closeSheet(dialog);
+  });
+});
 
 loadData();
