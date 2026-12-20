@@ -1223,3 +1223,4 @@ dialog#articulo-info .sheet { width: 100%; }
 .titlerow-clasif .view-switch button {
   flex: 1; justify-content: center; padding: 8px 0;
 }
+.titlerow { flex-wrap: wrap; row-gap: 8px; }
