@@ -694,20 +694,21 @@ function renderClasificacion() {
     <div class="table table-wide ${avanzada ? 'avanzada' : 'simple'}" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
         <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
-        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span><span class="num" title="Sanción">SA</span><span class="num" title="Progreso">PR</span>
+        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num" title="Incomparecencias">I</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span><span class="num" title="Sanción">SA</span><span class="num" title="Progreso">PR</span>
       </div>
       ${rows.map(s => `
       <button type="button" class="trow ${isFav(group.id, s.team) ? 'fav' : ''}"
               data-goto-team="${esc(group.id)}|${esc(s.team)}"
               aria-label="${s.pos}º ${esc(prettyName(s.team))}, ${s.pts} puntos. Ver equipo">
         <span class="pos mono">${s.pos}</span>
-        <span class="team-name"><span class="tn">${esc(prettyName(s.team))}</span>${deductionOf(s).total
+        <span class="team-name"><span class="tn">${esc(prettyName(s.team))}</span>${!avanzada && deductionOf(s).total
           ? `<em class="ded" title="${esc(deductionOf(s).text)}">−${deductionOf(s).total}</em>` : ''}</span>
         <span class="pts mono">${s.pts}</span>
         <span class="num mono">${s.j}</span>
         <span class="num mono c-g">${s.g}</span>
         <span class="num mono c-e2">${s.e}</span>
         <span class="num mono c-p">${s.p}</span>
+        <span class="num mono ${s.i ? 'c-p' : ''}">${s.i || 0}</span>
         <span class="num mono">${s.gf}</span>
         <span class="num mono">${s.ga}</span>
         <span class="num mono dg ${s.dg > 0 ? 'pos-dg' : s.dg < 0 ? 'neg-dg' : ''}">${s.dg > 0 ? '+' : ''}${s.dg}</span>
