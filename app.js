@@ -898,6 +898,68 @@ function disclaimerHTML() {
     <a href="https://deportes.pozuelodealarcon.org/reservas/Home" target="_blank" rel="noopener">web oficial</a>.</p>`;
 }
 
+function jornadaPanelHTML(group, j) {
+  if (j == null) return '';
+  return sortedMatches(group).filter(m => m.jornada === j)
+    .sort((a, b) => {
+      const favA = isFav(group.id, a.home) || isFav(group.id, a.away) ? 0 : 1;
+      const favB = isFav(group.id, b.home) || isFav(group.id, b.away) ? 0 : 1;
+      return favA - favB;
+    })
+    .map(m => matchHTML(group, m, { highlightFav: true })).join('');
+}
+
+// Cambio de jornada sin re-render: la tira se desplaza desde donde está
+// hasta centrar la elegida y el panel entra desde su lado. Vale igual
+// para saltos cortos y largos, y en los extremos se queda al borde.
+function setJornadaInPlace(target) {
+  const group = groupById(state.groupId);
+  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+  const from = state.jornadaByGroup[group.id];
+  if (target === from || !jornadas.includes(target)) return;
+  const dir = Math.sign(jornadas.indexOf(target) - jornadas.indexOf(from));
+  state.jornadaByGroup[group.id] = target;
+  saveVistas();
+  const idx = jornadas.indexOf(target);
+  const proxima = defaultJornada(group);
+  const dates = [...new Set(sortedMatches(group)
+    .filter(m => m.jornada === target).map(m => m.date))];
+  const chip = $app.querySelector('.titlerow .jchip');
+  if (chip) {
+    chip.className = 'jchip' + (target === proxima ? ' is-next' : '');
+    chip.textContent = `Jornada ${target}${dates.length === 1 ? ' · ' + prettyDate(dates[0]) : ''}${target === proxima ? ' · Próxima' : ''}`;
+  }
+  $app.querySelectorAll('[data-jornada-step]').forEach(btn => {
+    btn.disabled = Number(btn.dataset.jornadaStep) < 0 ? idx <= 0 : idx >= jornadas.length - 1;
+  });
+  const box = $app.querySelector('.jchips');
+  let active = null;
+  $app.querySelectorAll('[data-jornada]').forEach(btn => {
+    const on = Number(btn.dataset.jornada) === target;
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) active = btn;
+  });
+  if (box && active) {
+    const left = Math.max(0, Math.min(
+      active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2,
+      box.scrollWidth - box.clientWidth));
+    box.scrollTo({ left, behavior: 'smooth' });
+  }
+  const els = pagerEls();
+  if (els) {
+    els.panels[0].innerHTML = jornadaPanelHTML(group, jornadas[idx - 1]);
+    els.panels[1].innerHTML = jornadaPanelHTML(group, target);
+    els.panels[2].innerHTML = jornadaPanelHTML(group, jornadas[idx + 1]);
+    els.track.style.transition = 'none';
+    setPagerOffset(els, 0);
+    const panel = els.panels[1];
+    panel.classList.remove('panel-in-right', 'panel-in-left');
+    void panel.offsetWidth;
+    panel.classList.add(dir > 0 ? 'panel-in-right' : 'panel-in-left');
+    sizePager();
+  }
+}
+
 function renderPartidos() {
   const group = groupById(state.groupId);
   const matches = sortedMatches(group);
@@ -917,16 +979,7 @@ function renderPartidos() {
   const jornada = state.jornadaByGroup[group.id];
   const idx = jornadas.indexOf(jornada);
   const proxima = defaultJornada(group);
-  const panelHTML = j => {
-    if (j == null) return '';
-    return matches.filter(m => m.jornada === j)
-      .sort((a, b) => {
-        const favA = isFav(group.id, a.home) || isFav(group.id, a.away) ? 0 : 1;
-        const favB = isFav(group.id, b.home) || isFav(group.id, b.away) ? 0 : 1;
-        return favA - favB;
-      })
-      .map(m => matchHTML(group, m, { highlightFav: true })).join('');
-  };
+  const panelHTML = j => jornadaPanelHTML(group, j);
   const dayMatches = matches.filter(m => m.jornada === jornada);
   const dates = [...new Set(dayMatches.map(m => m.date))];
   const esProxima = jornada === proxima;
@@ -962,14 +1015,11 @@ function renderPartidos() {
     ${disclaimerHTML()}`;
 
   const chipsBox = $app.querySelector('.jchips');
-  if (chipsBox && state.animateJornada) chipsBox.scrollLeft = state.chipsScroll || 0;
   const activeChip = $app.querySelector('.jchips [aria-pressed="true"]');
-  if (activeChip) activeChip.scrollIntoView({ block: 'nearest', inline: 'center',
-    behavior: state.animateJornada ? 'smooth' : 'instant' });
-  if (state.animateJornada) {
-    const panel = $app.querySelector('.pager-panel:not([aria-hidden="true"])');
-    if (panel) panel.classList.add(state.animateJornada > 0 ? 'panel-in-right' : 'panel-in-left');
-    state.animateJornada = 0;
+  if (chipsBox && activeChip) {
+    chipsBox.scrollLeft = Math.max(0, Math.min(
+      activeChip.offsetLeft - (chipsBox.clientWidth - activeChip.offsetWidth) / 2,
+      chipsBox.scrollWidth - chipsBox.clientWidth));
   }
   sizePager();
 }
@@ -1332,17 +1382,7 @@ document.addEventListener('click', event => {
   }
   const jornadaBtn = event.target.closest('[data-jornada]');
   if (jornadaBtn) {
-    const target = Number(jornadaBtn.dataset.jornada);
-    const group = groupById(state.groupId);
-    const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-    const dir = jornadas.indexOf(target) - jornadas.indexOf(state.jornadaByGroup[group.id]);
-    if (dir === 1 || dir === -1) goJornada(dir);
-    else if (dir !== 0) {
-      state.jornadaByGroup[group.id] = target;
-      state.animateJornada = Math.sign(dir);
-      state.chipsScroll = document.querySelector('.jchips')?.scrollLeft || 0;
-      render(true);
-    }
+    setJornadaInPlace(Number(jornadaBtn.dataset.jornada));
     return;
   }
   const stepBtn = event.target.closest('[data-jornada-step]');
