@@ -1406,3 +1406,7 @@ body.route-equipo .team-match { scroll-margin-top: 250px; }
 /* Logo: el campo */
 .top .mark { background: #14532E; color: #fff; }
 .top .mark svg { width: 32px; height: 32px; }
+
+/* Logo: escudo F7 */
+.top .mark-shield { background: transparent; }
+.top .mark-shield svg { width: 40px; height: 44px; }

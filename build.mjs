@@ -52,35 +52,38 @@ function encodePng(size, pixel) {
   ]);
 }
 
-// Logo: el campo visto desde arriba, líneas blancas sobre verde oscuro
+// Logo: escudo verde con F7
+const GLYPHS = {
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+};
 function iconPng(size, { maskable = false } = {}) {
   const green = [20, 83, 46, 255];
   const white = [255, 255, 255, 255];
   const clear = [0, 0, 0, 0];
-  const radius = maskable ? 0 : size * 0.22;
-  const m = size * (maskable ? 0.20 : 0.14);       // margen del campo
-  const x1 = m, x2 = size - m;
-  const y1 = size * 0.5 - (x2 - x1) * 0.39;        // campo apaisado
-  const y2 = size * 0.5 + (x2 - x1) * 0.39;
-  const lw = Math.max(2, size * 0.022);            // grosor de línea
-  const cx = size / 2, cy = size / 2;
-  const r = (x2 - x1) * 0.17;                      // círculo central
-  const inPitch = (x, y) => {
-    const borde = x >= x1 && x <= x2 && y >= y1 && y <= y2 &&
-      (x - x1 < lw || x2 - x < lw || y - y1 < lw || y2 - y < lw);
-    const centro = Math.abs(x - cx) < lw / 2 && y >= y1 && y <= y2;
-    const circulo = Math.abs(Math.hypot(x - cx, y - cy) - r) < lw / 2;
-    return borde || centro || circulo;
+  // Escudo centrado: ancho 0.72, alto 0.80 del lienzo
+  const w = size * (maskable ? 0.60 : 0.72);
+  const h = w * 1.1;
+  const x0 = (size - w) / 2, y0 = (size - h) / 2;
+  const inShield = (x, y) => {
+    const u = (x - x0) / w, v = (y - y0) / h;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+    if (v < 0.12 * Math.abs(2 * u - 1)) return false;
+    if (v < 0.55) return true;
+    const t = (v - 0.55) / 0.45;
+    return Math.abs(u - 0.5) < 0.5 * Math.cos(t * Math.PI / 2) ** 0.7;
   };
-  const inRounded = (x, y) => {
-    if (maskable) return true;
-    const px = Math.min(Math.max(x, radius), size - radius);
-    const py = Math.min(Math.max(y, radius), size - radius);
-    return (x - px) ** 2 + (y - py) ** 2 <= radius ** 2;
+  const textW = w * 0.52, cell = textW / 11, textH = cell * 7;
+  const tx = (size - textW) / 2, ty = size * 0.40;
+  const inGlyph = (x, y) => {
+    const col = Math.floor((x - tx) / cell), row = Math.floor((y - ty) / cell);
+    if (row < 0 || row > 6 || col < 0 || col > 10 || col === 5) return false;
+    const glyph = col < 5 ? GLYPHS.F : GLYPHS[7];
+    return glyph[row][col < 5 ? col : col - 6] === '1';
   };
   return encodePng(size, (x, y) => {
-    if (!inRounded(x + 0.5, y + 0.5)) return clear;
-    return inPitch(x + 0.5, y + 0.5) ? white : green;
+    if (!inShield(x + 0.5, y + 0.5)) return maskable ? [246, 248, 244, 255] : clear;
+    return inGlyph(x, y) ? white : green;
   });
 }
 
