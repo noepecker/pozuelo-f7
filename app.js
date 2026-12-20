@@ -583,8 +583,13 @@ function aplazadosHTML(group) {
   </section>`;
 }
 function dotsHTML(r) {
+  const label = `${r.v} victorias, ${r.e} empates, ${r.d} derrotas`;
+  if (r.p > 10) {
+    const seg = (cls, n) => n ? `<i class="${cls}" style="flex:${n}"></i>` : '';
+    return `<span class="ved-bar" role="img" aria-label="${label}">${seg('v', r.v)}${seg('e', r.e)}${seg('d', r.d)}</span>`;
+  }
   const dot = (cls, n) => Array.from({ length: n }, () => `<i class="${cls}"></i>`).join('');
-  return `<span class="ved-dots" aria-label="${r.v} victorias, ${r.e} empates, ${r.d} derrotas">${dot('v', r.v)}${dot('e', r.e)}${dot('d', r.d)}</span>`;
+  return `<span class="ved-dots" role="img" aria-label="${label}">${dot('v', r.v)}${dot('e', r.e)}${dot('d', r.d)}</span>`;
 }
 function splitRowsHTML(title, rows) {
   if (!rows.length) return '';
@@ -608,11 +613,12 @@ function teamGlanceHTML(group, team) {
   <section class="glance" aria-label="Datos del equipo">
     <div class="glance-nums">
       <div><b class="mono">${st ? st.g : ''}-${st ? st.e : ''}-${st ? st.p : ''}</b><span>V-E-D</span></div>
-      <div><b class="mono">${st ? st.gf : ''}</b><span>goles</span></div>
-      <div><b class="mono">${st ? st.ga : ''}</b><span>encajados</span></div>
-      <div><b class="mono">${clean}</b><span>a cero</span></div>
+      <div><b class="mono">${st ? st.gf : ''}</b><span>GF</span></div>
+      <div><b class="mono">${st ? st.ga : ''}</b><span>GC</span></div>
+      <div><b class="mono">${st ? signed(st.dg) : ''}</b><span>DG</span></div>
+      <div><b class="mono">${clean}</b><span>sin encajar</span></div>
     </div>
-    <div class="split-head"><span></span><span>pts/partido</span></div>
+    <div class="split-head"><span></span><span>Resultados</span><span>GF-GC</span><span>Pts/p</span></div>
     ${splitRowsHTML('Sede', sedes)}
     ${splitRowsHTML('Hora', horas)}
     ${splitRowsHTML('Local / visitante', cond)}
