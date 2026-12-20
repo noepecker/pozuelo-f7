@@ -1169,7 +1169,7 @@ function renderEquipo() {
       </div>
       ${viewSwitchHTML('team', state.teamView)}
     </div>
-    ${teamSancionesBanner(group, team)}
+    ${state.teamView === 'stats' ? '' : teamSancionesBanner(group, team)}
     </div>
     ${state.teamView === 'stats' ? teamSancionesHTML(group, team) : ''}
     ${state.teamView === 'stats'
