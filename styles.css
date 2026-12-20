@@ -1114,3 +1114,17 @@ body.route-equipo .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)
 .split-head { margin-top: 8px; }
 .glance h3 { margin: 9px 0 1px; }
 .split-row { padding: 5px 0; }
+
+/* Salto lejano de jornada: el panel entra desde su lado */
+.panel-in-right { animation: panel-in-right .32s cubic-bezier(.32, .72, .24, 1); }
+.panel-in-left { animation: panel-in-left .32s cubic-bezier(.32, .72, .24, 1); }
+@keyframes panel-in-right {
+  from { transform: translateX(46px); opacity: .25; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes panel-in-left {
+  from { transform: translateX(-46px); opacity: .25; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.jchips button { transition: background .25s, color .25s, transform .15s; }
+.jchips button:active { transform: scale(.94); }

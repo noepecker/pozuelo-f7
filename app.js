@@ -962,7 +962,13 @@ function renderPartidos() {
     ${disclaimerHTML()}`;
 
   const activeChip = $app.querySelector('.jchips [aria-pressed="true"]');
-  if (activeChip) activeChip.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (activeChip) activeChip.scrollIntoView({ block: 'nearest', inline: 'center',
+    behavior: state.animateJornada ? 'smooth' : 'instant' });
+  if (state.animateJornada) {
+    const panel = $app.querySelector('.pager-panel:not([aria-hidden="true"])');
+    if (panel) panel.classList.add(state.animateJornada > 0 ? 'panel-in-right' : 'panel-in-left');
+    state.animateJornada = 0;
+  }
   sizePager();
 }
 
@@ -1329,7 +1335,11 @@ document.addEventListener('click', event => {
     const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
     const dir = jornadas.indexOf(target) - jornadas.indexOf(state.jornadaByGroup[group.id]);
     if (dir === 1 || dir === -1) goJornada(dir);
-    else if (dir !== 0) { state.jornadaByGroup[group.id] = target; render(true); }
+    else if (dir !== 0) {
+      state.jornadaByGroup[group.id] = target;
+      state.animateJornada = Math.sign(dir);
+      render(true);
+    }
     return;
   }
   const stepBtn = event.target.closest('[data-jornada-step]');
