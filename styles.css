@@ -759,3 +759,5 @@ main:focus, main:focus-visible { outline: none; }
 .split-head h3 { margin: 0; text-align: left; }
 .glance-nums { padding-bottom: 14px; border-bottom: 1px solid #EEF2EC; }
 .split-head { margin-top: 16px; }
+.glance-nums { padding-bottom: 0; border-bottom: none; }
+.split-head { margin-top: 30px; }
