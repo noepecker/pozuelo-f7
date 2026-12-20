@@ -711,17 +711,6 @@ function renderClasificacion() {
     </div>`
     : '<div class="empty">Todavía no hay clasificación de esta división.</div>';
 
-  const deducted = rows.filter(s => deductionOf(s).total);
-  const dedNote = deducted.length ? `
-    <section class="ded-note" aria-label="Puntos descontados">
-      <h2>Puntos descontados</h2>
-      ${deducted.map(s => `
-      <button type="button" class="ded-row" data-goto-team="${esc(group.id)}|${esc(s.team)}">
-        <span class="team-name"><span class="tn">${esc(prettyName(s.team))}</span></span>
-        <small>${esc(deductionOf(s).text)}</small>
-        <b class="mono">−${deductionOf(s).total}</b>
-      </button>`).join('')}
-    </section>` : '';
 
   $app.innerHTML = `
     ${segHTML(group.id)}
@@ -730,7 +719,6 @@ function renderClasificacion() {
       <span class="jchip">J${group.currentJornada}</span>
     </div>
     ${table}
-    ${dedNote}
     ${aplazadosHTML(group)}
     ${groupEvolutionHTML(group)}
     ${nextCardHTML(state.favorite.groupId, state.favorite.team)}`;
