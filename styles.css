@@ -1128,3 +1128,21 @@ body.route-equipo .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)
 }
 .jchips button { transition: background .25s, color .25s, transform .15s; }
 .jchips button:active { transform: scale(.94); }
+
+/* Aplazados minimizados por defecto */
+.aplazados-head {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 0; font-size: 15px; font-weight: 750; color: inherit;
+}
+.aplazados-head b {
+  background: #F5D9A8; color: #7A5410; border-radius: 999px;
+  padding: 1px 8px; font-size: 12.5px; margin-left: 4px;
+}
+.aplazados-head svg { width: 18px; height: 18px; transition: transform .3s cubic-bezier(.32,.72,.24,1); }
+.aplazados.open .aplazados-head svg { transform: rotate(180deg); }
+.aplazados-body {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .32s cubic-bezier(.32,.72,.24,1);
+}
+.aplazados.open .aplazados-body { grid-template-rows: 1fr; }
+.aplazados-inner { overflow: hidden; min-height: 0; }

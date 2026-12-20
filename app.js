@@ -588,7 +588,11 @@ function aplazadosHTML(group) {
   const today = todayISO();
   return `
   <section class="aplazados" aria-label="Partidos aplazados">
-    <h2>Aplazados <span>${pending.length}</span></h2>
+    <button type="button" class="aplazados-head" data-aplazados-toggle aria-expanded="false">
+      <span>Aplazados <b>${pending.length}</b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="aplazados-body"><div class="aplazados-inner">
     ${pending.map(m => `
     <div class="aplazado">
       <span class="apl-teams">
@@ -598,6 +602,7 @@ function aplazadosHTML(group) {
       </span>
       <span class="apl-when">${esc(prettyDate(m.date))} · ${esc(m.time || '')} · ${esc(prettyField(m.field))}${m.date < today ? ' · resultado pendiente' : ''} <small>J${m.jornada}</small></span>
     </div>`).join('')}
+    </div></div>
   </section>`;
 }
 function dotsHTML(r) {
@@ -1405,6 +1410,13 @@ document.addEventListener('click', event => {
     state.clasifJornada[state.groupId] = Number(pickJ.dataset.pickJornada);
     closeSheet(document.getElementById('jornada-picker'));
     render();
+    return;
+  }
+  const aplToggle = event.target.closest('[data-aplazados-toggle]');
+  if (aplToggle) {
+    const open = aplToggle.getAttribute('aria-expanded') === 'true';
+    aplToggle.setAttribute('aria-expanded', String(!open));
+    aplToggle.closest('.aplazados')?.classList.toggle('open', !open);
     return;
   }
   const vedBtn = event.target.closest('[data-ved]');
