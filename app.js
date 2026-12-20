@@ -961,6 +961,8 @@ function renderPartidos() {
     </div>
     ${disclaimerHTML()}`;
 
+  const chipsBox = $app.querySelector('.jchips');
+  if (chipsBox && state.animateJornada) chipsBox.scrollLeft = state.chipsScroll || 0;
   const activeChip = $app.querySelector('.jchips [aria-pressed="true"]');
   if (activeChip) activeChip.scrollIntoView({ block: 'nearest', inline: 'center',
     behavior: state.animateJornada ? 'smooth' : 'instant' });
@@ -1338,6 +1340,7 @@ document.addEventListener('click', event => {
     else if (dir !== 0) {
       state.jornadaByGroup[group.id] = target;
       state.animateJornada = Math.sign(dir);
+      state.chipsScroll = document.querySelector('.jchips')?.scrollLeft || 0;
       render(true);
     }
     return;
