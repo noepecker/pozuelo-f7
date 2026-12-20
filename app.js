@@ -25,6 +25,18 @@ const state = {
   teamView: 'partidos',              // 'partidos' | 'stats'
 };
 state.viewTeam = { ...state.favorite };
+// La vista elegida se mantiene al actualizar la página.
+try {
+  const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
+  if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
+  if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+} catch { /* sin almacenamiento, vista por defecto */ }
+function saveVistas() {
+  try {
+    localStorage.setItem('pozuelo-f7-vistas', JSON.stringify(
+      { teamView: state.teamView, clasifView: state.clasifView }));
+  } catch { /* no pasa nada */ }
+}
 
 const $app = document.getElementById('app');
 const $updated = document.getElementById('updated');
@@ -1148,6 +1160,18 @@ function routeFromHash() {
   state.route = ['partidos', 'equipo', 'ajustes'].includes(hash) ? hash : 'clasificacion';
   if (state.route === 'equipo' && !state.keepViewTeam) {
     state.viewTeam = { ...state.favorite };
+// La vista elegida se mantiene al actualizar la página.
+try {
+  const vistas = JSON.parse(localStorage.getItem('pozuelo-f7-vistas') || '{}');
+  if (['partidos', 'stats'].includes(vistas.teamView)) state.teamView = vistas.teamView;
+  if (['simple', 'avanzada', 'evolucion'].includes(vistas.clasifView)) state.clasifView = vistas.clasifView;
+} catch { /* sin almacenamiento, vista por defecto */ }
+function saveVistas() {
+  try {
+    localStorage.setItem('pozuelo-f7-vistas', JSON.stringify(
+      { teamView: state.teamView, clasifView: state.clasifView }));
+  } catch { /* no pasa nada */ }
+}
   }
   state.keepViewTeam = false;
   render();
@@ -1358,12 +1382,14 @@ document.addEventListener('click', event => {
   const clasifViewBtn = event.target.closest('[data-clasif-view]');
   if (clasifViewBtn) {
     state.clasifView = clasifViewBtn.dataset.clasifView;
+    saveVistas();
     render(true);
     return;
   }
   const teamViewBtn = event.target.closest('[data-team-view]');
   if (teamViewBtn) {
     state.teamView = teamViewBtn.dataset.teamView;
+    saveVistas();
     render(true);
     // La cabecera queda en el mismo sitio: si la vista nueva es corta y el
     // scroll se recorta, se baja lo justo para que siga pegada arriba.
