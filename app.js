@@ -663,11 +663,11 @@ function groupEvolutionHTML(group) {
       rows.forEach(s => { table[s.team].pts -= s.sanc || 0; if (s.sanc) table[s.team].pen += 1; });
     }
     // Desempate oficial: a igualdad de puntos, el penalizado va detrás;
-    // luego cociente GF/GC y goles a favor.
+    // luego diferencia de goles, cociente GF/GC y goles a favor.
     const ratio = t => t.ga ? t.gf / t.ga : t.gf;
     Object.entries(table)
       .sort((x, y) => y[1].pts - x[1].pts || x[1].pen - y[1].pen
-        || ratio(y[1]) - ratio(x[1]) || y[1].gf - x[1].gf)
+        || y[1].dg - x[1].dg || ratio(y[1]) - ratio(x[1]) || y[1].gf - x[1].gf)
       .forEach(([team], i) => history[team].push(i + 1));
   }
   const favTeam = state.favorite.groupId === group.id ? state.favorite.team : null;
