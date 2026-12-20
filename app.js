@@ -19,7 +19,8 @@ const state = {
   favorite: initialFav.fav,
   needsPick: initialFav.needsPick,    // primera visita sin equipo guardado ni enlace
   viewTeam: null,                    // equipo mostrado en la pantalla Equipo
-  clasifView: 'simple',              // 'simple' | 'avanzada'
+  clasifView: 'simple',              // 'simple' | 'avanzada' | 'evolucion'
+  evoSelected: null,                 // equipos elegidos en evolución
   teamView: 'partidos',              // 'partidos' | 'stats'
 };
 state.viewTeam = { ...state.favorite };
@@ -654,12 +655,16 @@ function groupEvolutionHTML(group) {
       .forEach(([team], i) => history[team].push(i + 1));
   }
   const favTeam = state.favorite.groupId === group.id ? state.favorite.team : null;
-  const selected = rows.slice(0, 6).map(s => s.team);
-  if (favTeam && !selected.includes(favTeam)) selected.push(favTeam);
+  let selected = (state.evoSelected || []).filter(t => history[t]);
+  if (!selected.length) {
+    selected = rows.slice(0, 6).map(s => s.team);
+    if (favTeam && !selected.includes(favTeam)) selected.push(favTeam);
+  }
   const W = 350, H = 190, L = 8, R = 118, T = 10, B = 22;
-  const maxPos = Math.max(...selected.flatMap(t => history[t]));
+  const allPos = selected.flatMap(t => history[t]);
+  const minPos = Math.min(...allPos), maxPos = Math.max(...allPos);
   const x = i => L + i * (W - L - R) / (jornadas.length - 1);
-  const y = pos => T + (pos - 1) * (H - T - B) / Math.max(1, maxPos - 1);
+  const y = pos => T + (pos - minPos) * (H - T - B) / Math.max(1, maxPos - minPos);
   const colors = ['#7A877C', '#9AA79B', '#B4BFB2', '#8FA393', '#A9B8A6', '#C2CCC0', '#6E7F70'];
   const labelY = {};
   [...selected].sort((a, b) => history[a].at(-1) - history[b].at(-1)).forEach(team => {
@@ -680,7 +685,11 @@ function groupEvolutionHTML(group) {
   return `
   <section class="glance evo" aria-label="Evolución de posiciones">
     <h2>Evolución</h2>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posición por jornada de los primeros y tu equipo">${lines}${axis}</svg>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posición por jornada de los equipos elegidos">${lines}${axis}</svg>
+    <div class="evo-chips" role="group" aria-label="Equipos en la evolución">
+      ${rows.map(r => `<button type="button" data-evo-team="${esc(r.team)}"
+        aria-pressed="${selected.includes(r.team)}" class="${r.team === favTeam ? 'fav' : ''}">${r.pos}º ${esc(prettyName(r.team))}</button>`).join('')}
+    </div>
   </section>`;
 }
 
@@ -1157,6 +1166,20 @@ document.addEventListener('click', event => {
   const stepBtn = event.target.closest('[data-jornada-step]');
   if (stepBtn && !stepBtn.disabled) {
     goJornada(Number(stepBtn.dataset.jornadaStep));
+    return;
+  }
+  const evoBtn = event.target.closest('[data-evo-team]');
+  if (evoBtn) {
+    const group = groupById(state.groupId);
+    const rows = [...(group.standings || [])].sort((a, b) => a.pos - b.pos);
+    let sel = state.evoSelected ? [...state.evoSelected]
+      : rows.slice(0, 6).map(r => r.team);
+    if (state.favorite.groupId === group.id && !sel.includes(state.favorite.team)) sel.push(state.favorite.team);
+    const team = evoBtn.dataset.evoTeam;
+    if (sel.includes(team)) { if (sel.length > 1) sel = sel.filter(t => t !== team); }
+    else if (sel.length < 8) sel.push(team);
+    state.evoSelected = sel;
+    render();
     return;
   }
   const clasifViewBtn = event.target.closest('[data-clasif-view]');

@@ -838,3 +838,18 @@ main:focus, main:focus-visible { outline: none; }
   grid-template-columns: 34px 150px 36px 26px 26px 26px 26px 26px 30px 30px 36px 52px 38px 44px;
 }
 .table-wide.avanzada { max-height: calc(100dvh - 356px); }
+
+/* Selector de equipos en evolución */
+.evo-chips {
+  display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 4px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.evo-chips::-webkit-scrollbar { display: none; }
+.evo-chips button {
+  flex: none; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: #EEF2EC; color: var(--muted); border: 1px solid transparent;
+}
+.evo-chips button[aria-pressed="true"] {
+  background: var(--accent-dark); color: #fff;
+}
+.evo-chips button.fav[aria-pressed="true"] { background: var(--accent); }
