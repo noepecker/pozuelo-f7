@@ -1048,3 +1048,22 @@ body.route-equipo .team-sticky {
 }
 body.route-equipo .app { padding-top: env(safe-area-inset-top); }
 body.route-equipo .top { padding-top: calc(4px + env(safe-area-inset-top)); }
+
+/* i más sutil y selector de jornadas uniforme */
+.info-btn span {
+  width: 20px; height: 20px; border-width: 1.5px;
+  border-color: #9AA79B; color: #68736A; font-size: 13px;
+}
+.jornada-grid { grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.jornada-grid button {
+  height: 46px; padding: 0; position: relative; font-size: 14.5px;
+}
+.jornada-grid button.is-actual {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.jornada-grid button.is-actual::after {
+  content: ''; position: absolute; bottom: 6px; left: 50%;
+  width: 4px; height: 4px; border-radius: 99px;
+  background: var(--accent); transform: translateX(-50%);
+}
+.jornada-grid button[aria-pressed="true"].is-actual::after { background: #BFE3CC; }

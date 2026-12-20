@@ -1307,7 +1307,8 @@ document.addEventListener('click', event => {
     document.getElementById('jornada-grid').innerHTML =
       Array.from({ length: group.currentJornada }, (_, i) => i + 1).map(j =>
         `<button type="button" data-pick-jornada="${j}" aria-pressed="${j === sel}"
-          class="${j === group.currentJornada ? 'is-actual' : ''}">J${j}${j === group.currentJornada ? '<small>actual</small>' : ''}</button>`).join('');
+          class="${j === group.currentJornada ? 'is-actual' : ''}"
+          aria-label="Jornada ${j}${j === group.currentJornada ? ', actual' : ''}">J${j}</button>`).join('');
     document.getElementById('jornada-picker')?.showModal();
     return;
   }
