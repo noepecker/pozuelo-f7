@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -99,6 +99,12 @@ function prettyField(raw) {
 }
 
 const dateFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+const dateLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+function prettyDateLong(iso) {
+  if (!iso) return '';
+  const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
+  return Number.isNaN(d.getTime()) ? iso : dateLongFmt.format(d);
+}
 function prettyDate(iso) {
   if (!iso) return '';
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
@@ -962,11 +968,8 @@ function renderClasificacion() {
       </button>
       <button type="button" class="info-btn" data-tiebreak-info aria-label="Cómo se desempata">
         <span aria-hidden="true">i</span>
-      </button>`)}
-    <div class="titlerow titlerow-clasif">
-      <h1>Clasificación</h1>
-      ${viewSwitchHTML('clasif', state.clasifView)}
-    </div>
+      </button>
+      ${viewSwitchHTML('clasif', state.clasifView)}`)}
     ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group) : table}
 `;
 }
@@ -1024,7 +1027,7 @@ function setJornadaInPlace(target) {
   const proxima = defaultJornada(group);
   const dates = [...new Set(sortedMatches(group)
     .filter(m => m.jornada === target).map(m => m.date))];
-  const chip = $app.querySelector('.titlerow .jchip');
+  const chip = $app.querySelector('.jchip-jornada');
   if (chip) {
     chip.className = 'jchip' + (target === proxima ? ' is-next' : '');
     chip.textContent = `Jornada ${target}${dates.length === 1 ? ' · ' + prettyDate(dates[0]) : ''}${target === proxima ? ' · Próxima' : ''}`;
@@ -1064,7 +1067,6 @@ function renderSanciones() {
   const group = groupById(state.groupId);
   $app.innerHTML = `
     ${segHTML(group.id)}
-    <div class="titlerow"><h1>Sanciones</h1></div>
     ${sancionesHTML(group)}`;
 }
 
@@ -1076,7 +1078,6 @@ function renderPartidos() {
   if (!jornadas.length) {
     $app.innerHTML = `
       ${segHTML(group.id)}
-      <div class="titlerow"><h1>Partidos</h1><span class="jchip">${esc(group.label)}</span></div>
       <div class="empty">Todavía no hay partidos de esta división.</div>`;
     return;
   }
@@ -1093,11 +1094,7 @@ function renderPartidos() {
   const esProxima = jornada === proxima;
 
   $app.innerHTML = `
-    ${segHTML(group.id)}
-    <div class="titlerow">
-      <h1>Partidos</h1>
-      <span class="jchip ${esProxima ? 'is-next' : ''}">Jornada ${jornada}${dates.length === 1 ? ' · ' + esc(prettyDate(dates[0])) : ''}${esProxima ? ' · Próxima' : ''}</span>
-    </div>
+    ${segHTML(group.id, `<span class="jchip jchip-jornada ${esProxima ? 'is-next' : ''}">Jornada ${jornada}${dates.length === 1 ? ' · ' + esc(prettyDate(dates[0])) : ''}${esProxima ? ' · Próxima' : ''}</span>`)}
     ${aplazadosHTML(group)}
     <div class="jornada-bar">
       <button type="button" class="arrow" data-jornada-step="-1" ${idx <= 0 ? 'disabled' : ''}
@@ -1246,7 +1243,7 @@ function renderAjustes() {
   const prefs = loadNotifPrefs();
 
   $app.innerHTML = `
-    <div class="titlerow"><h1>Ajustes</h1></div>
+    
     <h2 class="section-title">Tu equipo</h2>
     <button type="button" class="set-card set-team" data-open-picker>
       <span class="set-text"><b>${esc(prettyName(state.favorite.team))}</b>
@@ -1297,14 +1294,17 @@ function renderError() {
 
 /* ---------------- router y eventos ---------------- */
 
+const PAGE_TITLES = { partidos: 'Partidos', clasificacion: 'Clasificación',
+  equipo: 'Equipo', sanciones: 'Sanciones', ajustes: 'Ajustes' };
 function render(preserveScroll = false) {
   if (!state.data) return;
   document.body.className = 'route-' + state.route;
+  document.getElementById('page-title').textContent =
+    PAGE_TITLES[state.route] || 'Clasificación';
   saveVistas();
   const scrollY = window.scrollY;
   document.querySelectorAll('.nav a').forEach(a => {
-    const active = a.dataset.route === state.route ||
-      (state.route === 'sanciones' && a.dataset.route === 'ajustes');
+    const active = a.dataset.route === state.route;
     if (active && !a.hasAttribute('aria-current')) {
       a.setAttribute('aria-current', 'page');
       a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
@@ -1501,14 +1501,6 @@ document.addEventListener('click', event => {
       </button>`).join('');
     document.getElementById('division-picker').showModal();
     return;
-  }
-  if (event.target.closest('[data-mas]')) {
-    event.preventDefault();
-    document.getElementById('mas-picker').showModal();
-    return;
-  }
-  if (event.target.closest('#mas-picker a')) {
-    closeSheet(document.getElementById('mas-picker'));
   }
   const groupBtn = event.target.closest('[data-group]');
   if (groupBtn) {
@@ -1845,7 +1837,7 @@ async function loadData() {
     if (!state.data.groups.some(g => g.id === state.groupId)) {
       state.groupId = state.data.groups[0].id;
     }
-    $updated.innerHTML = `<span>Actualizado</span><strong>${esc(prettyDate(state.data.updatedAt))}</strong>`;
+    $updated.textContent = `Actualizado el ${prettyDateLong(state.data.updatedAt)}`;
     $source.textContent = state.data.source
       ? `Ayto. Pozuelo · ${state.data.season || ''}`
       : '';

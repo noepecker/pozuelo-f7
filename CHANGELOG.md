@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.5.0 — 20 de diciembre de 2026
+
+- Cabecera nueva: logo, título de cada página, fecha de actualización completa y Ajustes arriba a la derecha.
+- Sanciones en el navbar; controles de cada pantalla en una fila, misma altura y centrados.
+
 ## 1.4.0 — 20 de diciembre de 2026
 
 - «Más» abre un minipopup con Sanciones y Ajustes.

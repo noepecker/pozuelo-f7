@@ -1323,3 +1323,60 @@ dialog#mas-picker .sheet {
 .sheet-head { gap: 12px; align-items: flex-start; }
 .sheet-head h2 { flex: 1; min-width: 0; }
 .sheet-head .icon-btn { flex: none; }
+
+/* Cabecera nueva: logo, título de página, fecha y ajustes */
+.top { align-items: center; gap: 12px; }
+.top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.top .mark { width: 44px; height: 44px; border-radius: 12px; font-size: 17px; }
+.top-titles h1 {
+  font-size: 25px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.top .updated {
+  font-size: 12.5px; color: var(--muted); font-weight: 500;
+  text-align: left; margin-top: 2px; white-space: nowrap;
+}
+.gear-btn {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--seg-bg);
+  display: grid; place-items: center; color: var(--ink); flex: none;
+  text-decoration: none;
+}
+.gear-btn svg { width: 20px; height: 20px; }
+.gear-btn:active { background: var(--accent-tint); }
+body.route-ajustes .gear-btn { background: var(--accent-tint); color: var(--accent-dark); }
+
+/* Controles de una fila, misma altura y centrados */
+.division-row { align-items: center; }
+.division-dd {
+  height: 42px; padding: 0 14px; white-space: nowrap; flex: none;
+}
+.division-row .jchip-btn, .division-row .jchip-jornada {
+  height: 42px; display: inline-flex; align-items: center;
+  padding: 0 12px; font-size: 13px; flex: none;
+}
+.division-row .info-btn { flex: none; align-self: center; }
+.division-row .view-switch {
+  margin: 0 0 0 auto; height: 42px; align-items: center; flex: none;
+}
+.division-row .view-switch button { height: 36px; padding: 0 11px; }
+body.route-equipo .team-sticky { top: calc(62px + env(safe-area-inset-top)); }
+body.route-equipo .team-match { scroll-margin-top: 218px; }
+@media (max-width: 360px) {
+  .top-titles h1 { font-size: 22px; }
+  .division-dd { padding: 0 10px; font-size: 13px; }
+  .division-row .view-switch button { padding: 0 8px; }
+}
+@media (max-width: 360px) {
+  .division-row { gap: 5px; }
+  .division-dd { padding: 0 8px; font-size: 12.5px; gap: 3px; }
+  .division-row .jchip-btn { padding: 0 8px; }
+  .division-row .view-switch button { padding: 0 6px; }
+  .top .updated { font-size: 11.5px; }
+}
+.division-row .jchip-jornada {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+.division-row .jchip-jornada { flex: 0 1 auto; }
+body.route-equipo .top { padding-bottom: 8px; }
+body.route-equipo .team-sticky { top: calc(60px + env(safe-area-inset-top)); }
+body.route-equipo .team-match { scroll-margin-top: 232px; }

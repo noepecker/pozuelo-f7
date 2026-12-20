@@ -21,14 +21,16 @@
 <body>
   <div class="app">
     <header class="top">
-      <a class="brand" href="#clasificacion" aria-label="Pozuelo F7, ir a clasificación">
+      <div class="top-left">
         <span class="mark" aria-hidden="true">F7</span>
-        <span>Pozuelo F7</span>
-      </a>
-      <div class="updated" id="updated" aria-live="polite">
-        <span>Actualizado</span>
-        <strong>…</strong>
+        <div class="top-titles">
+          <h1 id="page-title">Clasificación</h1>
+          <p class="updated" id="updated" aria-live="polite">…</p>
+        </div>
       </div>
+      <a class="gear-btn" href="#ajustes" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      </a>
     </header>
 
     <main id="app" tabindex="-1">
@@ -57,9 +59,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
       <span>Equipo</span>
     </a>
-    <a href="#ajustes" data-route="ajustes" data-mas>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
-      <span>Más</span>
+    <a href="#sanciones" data-route="sanciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>
+      <span>Sanciones</span>
     </a>
   </nav>
 
@@ -169,24 +171,6 @@
         </button>
       </div>
       <div class="division-list" id="division-list"></div>
-    </div>
-  </dialog>
-  <dialog id="mas-picker" aria-label="Más">
-    <div class="sheet mas-sheet">
-      <div class="division-list">
-        <a class="division-opt mas-opt" href="#sanciones">
-          <span class="sanc-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>
-          </span>
-          <span>Sanciones</span>
-        </a>
-        <a class="division-opt mas-opt" href="#ajustes">
-          <span class="mas-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-          </span>
-          <span>Ajustes</span>
-        </a>
-      </div>
     </div>
   </dialog>
 </body>
