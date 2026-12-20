@@ -713,6 +713,9 @@ function groupEvolutionHTML(group) {
     const prev = Math.max(0, ...Object.values(labelY));
     labelY[team] = Math.max(want, prev ? prev + 14 : want);
   });
+  // Si las etiquetas se salen por abajo, suben todas juntas.
+  const overflow = Math.max(...Object.values(labelY)) - (H - B + 4);
+  if (overflow > 0) Object.keys(labelY).forEach(t => { labelY[t] -= overflow; });
   const lines = selected.map((team, i) => {
     const fav = team === favTeam;
     const pts = history[team].map((pos, k) => `${x(k)},${y(pos)}`).join(' ');
