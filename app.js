@@ -694,7 +694,7 @@ function renderClasificacion() {
     <div class="table table-wide ${avanzada ? 'avanzada' : 'simple'}" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
         <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
-        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span>
+        <span class="num c-g">G</span><span class="num c-e2">E</span><span class="num c-p">P</span><span class="num">GF</span><span class="num">GC</span><span class="num">DG</span><span class="num">GF/GC</span><span class="num">Sanc</span><span class="num">Prog</span>
       </div>
       ${rows.map(s => `
       <button type="button" class="trow ${isFav(group.id, s.team) ? 'fav' : ''}"
@@ -712,6 +712,8 @@ function renderClasificacion() {
         <span class="num mono">${s.ga}</span>
         <span class="num mono dg ${s.dg > 0 ? 'pos-dg' : s.dg < 0 ? 'neg-dg' : ''}">${s.dg > 0 ? '+' : ''}${s.dg}</span>
         <span class="num mono">${s.ga ? (s.gf / s.ga).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</span>
+        <span class="num mono ${s.sanc ? 'c-p' : ''}">${s.sanc ? '−' + s.sanc : 0}</span>
+        <span class="num mono ${s.prog > 0 ? 'c-g' : s.prog < 0 ? 'c-p' : 'c-e2'}">${s.prog > 0 ? '↑' + s.prog : s.prog < 0 ? '↓' + Math.abs(s.prog) : '—'}</span>
       </button>`).join('')}
     </div>`
     : '<div class="empty">Todavía no hay clasificación de esta división.</div>';
