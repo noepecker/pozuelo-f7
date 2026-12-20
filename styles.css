@@ -1071,3 +1071,4 @@ body.route-equipo .top { padding-top: calc(4px + env(safe-area-inset-top)); }
 /* Sin rendija entre cabeceras en Equipo */
 body.route-equipo .top { padding-bottom: 6px; }
 body.route-equipo .team-sticky { top: calc(40px + env(safe-area-inset-top)); }
+html, body { overscroll-behavior-y: auto; }
