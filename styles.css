@@ -776,3 +776,14 @@ main:focus, main:focus-visible { outline: none; }
   box-shadow: 0 2px 10px rgba(30, 122, 70, .14);
 }
 .match.fav-strong .match-meta { color: #3E5A46; }
+
+/* Cifras sin cero con punto: Archivo tabular en vez de mono */
+.mono { font-family: inherit; font-variant-numeric: tabular-nums; }
+
+/* Clasificación con todas las columnas y más aire */
+.table-wide { margin-inline: -8px; }
+.table-wide .trow {
+  grid-template-columns: 22px minmax(0, 1fr) 27px 18px 18px 18px 18px 22px 22px 30px 40px;
+  column-gap: 3px; padding: 6px 10px; font-size: 13px;
+}
+.table-wide .num { font-size: 12.5px; }
