@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.0 — 20 de diciembre de 2026
+
+- Entrada suave en cada pantalla: cabecera, controles y filas aparecen escalonados, sin cargar todo de golpe.
+
 ## 1.7.1 — 20 de diciembre de 2026
 
 - Logo definitivo: escudo verde con F7, en la cabecera y en el icono de la app.
