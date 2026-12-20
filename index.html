@@ -94,6 +94,27 @@
     </div>
   </dialog>
 
+  <dialog id="tiebreak-info" aria-labelledby="tiebreak-title">
+    <div class="sheet option-sheet">
+      <div class="sheet-head">
+        <h2 id="tiebreak-title">Desempate</h2>
+        <button class="icon-btn" id="tiebreak-close" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="tiebreak-body">
+        <p>A igualdad de puntos, por orden:</p>
+        <ol>
+          <li>Sin puntos de sanción primero; el penalizado va detrás.</li>
+          <li>Duelos directos entre los empatados.</li>
+          <li>Diferencia general de goles.</li>
+          <li>Goles a favor.</li>
+        </ol>
+        <a href="https://www.pozuelodealarcon.org/sites/default/files/2025-11/Normativa%20y%20Reglamento%20de%20Liga%20Social%20para%20la%20temporada%202025-2026.pdf#page=27" target="_blank" rel="noopener">Normativa del Ayuntamiento, art. 47</a>
+      </div>
+    </div>
+  </dialog>
+
   <script src="app.js" defer></script>
 </body>
 </html>

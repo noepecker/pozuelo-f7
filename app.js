@@ -662,13 +662,37 @@ function groupEvolutionHTML(group) {
     if (j === jornadas[jornadas.length - 1]) {
       rows.forEach(s => { table[s.team].pts -= s.sanc || 0; if (s.sanc) table[s.team].pen += 1; });
     }
-    // Desempate oficial: a igualdad de puntos, el penalizado va detrás;
-    // luego diferencia de goles, cociente GF/GC y goles a favor.
+    // Desempate oficial (art. 47): a igualdad de puntos, el penalizado va
+    // detrás; luego los duelos directos entre los empatados —la tabla
+    // municipal ya los aplica a mitad de temporada, comprobado en 1ª y
+    // 3ªB—, diferencia general, goles a favor y cociente GF/GC.
     const ratio = t => t.ga ? t.gf / t.ga : t.gf;
-    Object.entries(table)
-      .sort((x, y) => y[1].pts - x[1].pts || x[1].pen - y[1].pen
-        || y[1].dg - x[1].dg || ratio(y[1]) - ratio(x[1]) || y[1].gf - x[1].gf)
-      .forEach(([team], i) => history[team].push(i + 1));
+    const entries = Object.entries(table)
+      .map(([team, t]) => ({ team, ...t }))
+      .sort((a, b) => b.pts - a.pts || a.pen - b.pen);
+    const ordered = [];
+    for (let i = 0; i < entries.length;) {
+      let k = i;
+      while (k < entries.length && entries[k].pts === entries[i].pts
+        && entries[k].pen === entries[i].pen) k++;
+      const tied = entries.slice(i, k);
+      if (tied.length > 1) {
+        const names = new Set(tied.map(t => t.team));
+        const direct = {};
+        tied.forEach(t => { direct[t.team] = 0; });
+        for (const m of played) {
+          if (m.jornada > j || !names.has(m.home) || !names.has(m.away)) continue;
+          if (m.homeGoals > m.awayGoals) direct[m.home] += 3;
+          else if (m.homeGoals < m.awayGoals) direct[m.away] += 3;
+          else { direct[m.home] += 1; direct[m.away] += 1; }
+        }
+        tied.sort((a, b) => direct[b.team] - direct[a.team]
+          || b.dg - a.dg || b.gf - a.gf || ratio(b) - ratio(a));
+      }
+      ordered.push(...tied);
+      i = k;
+    }
+    ordered.forEach((t, i) => history[t.team].push(i + 1));
   }
   const favTeam = state.favorite.groupId === group.id ? state.favorite.team : null;
   let selected = (state.evoSelected || []).filter(t => history[t]);
@@ -752,6 +776,9 @@ function renderClasificacion() {
     <div class="titlerow">
       <h1>Clasificación</h1>
       <span class="jchip">J${group.currentJornada}</span>
+      <button type="button" class="info-btn" data-tiebreak-info aria-label="Cómo se desempata">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
+      </button>
       ${viewSwitchHTML('clasif', state.clasifView)}
     </div>
     ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group) : table}
@@ -1185,6 +1212,10 @@ document.addEventListener('click', event => {
     goJornada(Number(stepBtn.dataset.jornadaStep));
     return;
   }
+  if (event.target.closest('[data-tiebreak-info]')) {
+    document.getElementById('tiebreak-info')?.showModal();
+    return;
+  }
   const evoBtn = event.target.closest('[data-evo-team]');
   if (evoBtn) {
     const group = groupById(state.groupId);
@@ -1377,6 +1408,8 @@ $reminderRange.addEventListener('input', () => {
   saveNotifPrefs(prefs);
 });
 document.getElementById('reminder-close').addEventListener('click', () => $reminderPicker.close());
+document.getElementById('tiebreak-close')?.addEventListener('click', () =>
+  document.getElementById('tiebreak-info')?.close());
 $reminderPicker.addEventListener('click', event => {
   if (event.target === $reminderPicker) $reminderPicker.close();
 });
