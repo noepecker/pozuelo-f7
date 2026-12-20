@@ -1176,6 +1176,10 @@ function renderAjustes() {
     <div class="set-card">
       <div class="set-row"><div class="set-text"><b>Actualizado</b><span>${esc(prettyDate(state.data.updatedAt))}</span></div></div>
       <div class="set-row"><div class="set-text"><b>Temporada</b><span>${esc(state.data.season || '')}</span></div></div>
+      <a class="set-row set-link" href="https://github.com/noepecker/pozuelo-f7" target="_blank" rel="noopener">
+        <div class="set-text"><b>Código abierto</b><span>Colabora en GitHub</span></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
     </div>`;
 }
 

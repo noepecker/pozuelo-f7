@@ -1154,3 +1154,7 @@ body.route-equipo .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)
   flex: none; width: 9px; height: 9px; border-radius: 99px;
   box-shadow: 0 0 0 1.5px rgba(255,255,255,.85);
 }
+
+/* Fila enlace en Ajustes */
+.set-link { text-decoration: none; color: inherit; }
+.set-link svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
