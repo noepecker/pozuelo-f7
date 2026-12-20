@@ -1179,7 +1179,9 @@ document.addEventListener('click', event => {
     if (sel.includes(team)) { if (sel.length > 1) sel = sel.filter(t => t !== team); }
     else if (sel.length < 8) sel.push(team);
     state.evoSelected = sel;
+    const y = scrollY;
     render();
+    scrollTo(0, y);
     return;
   }
   const clasifViewBtn = event.target.closest('[data-clasif-view]');
