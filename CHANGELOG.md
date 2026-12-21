@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.6 — 21 de diciembre de 2026
+
+- La pastilla blanca se mueve con el dedo: fuera una función CSS que invalidaba su transform en Android.
+
 ## 1.10.5 — 21 de diciembre de 2026
 
 - Calendario y estadísticas entran a la misma altura exacta, pegadas a la cabecera fija, sin margen extra.

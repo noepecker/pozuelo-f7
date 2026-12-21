@@ -38,4 +38,5 @@ test('pager sin saltos: anchos, pastilla y scroll preservado', () => {
   assert.match(js, /const scrollAntes = window\.scrollY;/);
   assert.match(js, /window\.scrollTo\(0, scrollAntes\);/);
   assert.doesNotMatch(js, /swActive\.style\.transform/);
+  assert.doesNotMatch(css, /abs\(var\(--pill-progress/);
 });
