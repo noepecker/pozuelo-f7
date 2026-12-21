@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.5 — 21 de diciembre de 2026
+
+- En la tabla avanzada hace falta arrastrar más allá del límite para cambiar de vista, con resistencia, para no saltar de pestaña explorándola.
+
 ## 1.9.4 — 21 de diciembre de 2026
 
 - Al arrastrar entre vistas, la siguiente pantalla entra a la vez siguiendo al dedo, sin saltos.

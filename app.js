@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.4';
+const VERSION = '1.9.5';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1638,7 +1638,8 @@ document.addEventListener('pointermove', event => {
     t.scrollLeft = clamped;
     const over = clamped - wanted; // arrastre más allá del límite
     viewDrag.dx = over;
-    setViewDragOffset(over * .85);
+    viewDrag.fromTable = true;
+    setViewDragOffset(over * .5);
     return;
   }
   viewDrag.dx = dx;
@@ -1648,8 +1649,10 @@ document.addEventListener('pointerup', event => {
   if (!viewDrag || event.pointerId !== viewDrag.id) return;
   const dx = viewDrag.dx || 0;
   const locked = viewDrag.locked;
+  const fromTable = viewDrag.fromTable;
   viewDrag = null;
-  if (locked !== 'x' || Math.abs(dx) < 56) { clearViewDragOffset(); return; }
+  const umbral = fromTable ? 120 : 56;
+  if (locked !== 'x' || Math.abs(dx) < umbral) { clearViewDragOffset(); return; }
   const dir = dx < 0 ? 1 : -1;
   let changed = false;
   if (state.route === 'equipo') {
