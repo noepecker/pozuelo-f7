@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.1';
+const VERSION = '1.10.2';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1572,6 +1572,7 @@ function clearSwitchDrag() {
 }
 function setViewDragOffset(dx) {
   setViewGhostOffset(dx);
+  setSwitchDrag(dx);
   viewSwipeTargets().forEach(el => {
     el.style.transition = 'none';
     el.style.transform = dx ? `translateX(${dx}px)` : '';
@@ -1579,6 +1580,7 @@ function setViewDragOffset(dx) {
   });
 }
 function clearViewDragOffset(animate = true) {
+  clearSwitchDrag();
   if (viewGhost) {
     const ghost = viewGhost;
     ghost.style.transition = animate ? 'transform .28s cubic-bezier(.22,1,.36,1)' : 'none';
@@ -1603,8 +1605,10 @@ function makeViewGhost(dir) {
   if (!targets.length) return;
   const top = targets[0].getBoundingClientRect().top;
   const current = state[key];
+  const scrollAntes = window.scrollY;
   state[key] = next;
   render(true);
+  window.scrollTo(0, scrollAntes);
   const html = viewSwipeTargets().map(el => el.outerHTML).join('');
   let ghostShiftY = 0;
   if (state.route === 'equipo') {
@@ -1620,6 +1624,7 @@ function makeViewGhost(dir) {
   }
   state[key] = current;
   render(true);
+  window.scrollTo(0, scrollAntes);
   viewGhost = document.createElement('div');
   viewGhost.className = 'view-ghost';
   viewGhost.innerHTML = html;

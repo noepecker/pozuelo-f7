@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.2 — 21 de diciembre de 2026
+
+- Al empezar el swipe ya no salta el scroll: la vista vecina se prepara sin mover la actual. La pastilla del selector se mueve con el dedo.
+
 ## 1.10.1 — 21 de diciembre de 2026
 
 - Sin salto al aterrizar: la vista entrante tiene exactamente el mismo ancho que la final. La pastilla del selector se mueve con el dedo en proporción al arrastre.
