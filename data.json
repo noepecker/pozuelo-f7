@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-17T18:25:25.346Z",
+ "updatedAt": "2026-12-21T10:51:54.070Z",
  "season": "2026-2027",
  "source": "Ayuntamiento de Pozuelo de Alarcón",
  "groups": [
@@ -12,15 +12,15 @@
     {
      "pos": 1,
      "team": "FAISANES FC",
-     "pts": 18,
-     "j": 6,
-     "g": 6,
+     "pts": 21,
+     "j": 7,
+     "g": 7,
      "e": 0,
      "p": 0,
      "i": 0,
-     "gf": 34,
+     "gf": 37,
      "ga": 11,
-     "dg": 23,
+     "dg": 26,
      "sanc": 0,
      "prog": 0
     },
@@ -37,7 +37,7 @@
      "ga": 22,
      "dg": 14,
      "sanc": 0,
-     "prog": 0
+     "prog": 1
     },
     {
      "pos": 3,
@@ -52,10 +52,25 @@
      "ga": 14,
      "dg": 9,
      "sanc": 0,
-     "prog": 1
+     "prog": 2
     },
     {
      "pos": 4,
+     "team": "SAD BOYS",
+     "pts": 15,
+     "j": 7,
+     "g": 5,
+     "e": 0,
+     "p": 2,
+     "i": 0,
+     "gf": 27,
+     "ga": 23,
+     "dg": 4,
+     "sanc": 0,
+     "prog": -2
+    },
+    {
+     "pos": 5,
      "team": "LOS MIURAS",
      "pts": 14,
      "j": 7,
@@ -70,7 +85,7 @@
      "prog": -1
     },
     {
-     "pos": 5,
+     "pos": 6,
      "team": "ESCOLAPIOS OLGLORIES",
      "pts": 14,
      "j": 7,
@@ -85,7 +100,22 @@
      "prog": 0
     },
     {
-     "pos": 6,
+     "pos": 7,
+     "team": "CORONITAS",
+     "pts": 13,
+     "j": 7,
+     "g": 4,
+     "e": 1,
+     "p": 2,
+     "i": 0,
+     "gf": 30,
+     "ga": 15,
+     "dg": 15,
+     "sanc": 0,
+     "prog": 0
+    },
+    {
+     "pos": 8,
      "team": "ROBLEZA",
      "pts": 13,
      "j": 7,
@@ -97,40 +127,25 @@
      "ga": 20,
      "dg": 3,
      "sanc": 0,
-     "prog": 1
-    },
-    {
-     "pos": 7,
-     "team": "SAD BOYS",
-     "pts": 12,
-     "j": 6,
-     "g": 4,
-     "e": 0,
-     "p": 2,
-     "i": 0,
-     "gf": 22,
-     "ga": 21,
-     "dg": 1,
-     "sanc": 0,
-     "prog": -1
-    },
-    {
-     "pos": 8,
-     "team": "CORONITAS",
-     "pts": 10,
-     "j": 6,
-     "g": 3,
-     "e": 1,
-     "p": 2,
-     "i": 0,
-     "gf": 26,
-     "ga": 15,
-     "dg": 11,
-     "sanc": 0,
-     "prog": 2
+     "prog": 0
     },
     {
      "pos": 9,
+     "team": "CD PARANDES",
+     "pts": 12,
+     "j": 7,
+     "g": 4,
+     "e": 0,
+     "p": 3,
+     "i": 0,
+     "gf": 26,
+     "ga": 21,
+     "dg": 5,
+     "sanc": 0,
+     "prog": 1
+    },
+    {
+     "pos": 10,
      "team": "AS ARDITTI",
      "pts": 10,
      "j": 7,
@@ -145,22 +160,22 @@
      "prog": -1
     },
     {
-     "pos": 10,
-     "team": "PEDRO CULPABLE CF",
+     "pos": 11,
+     "team": "NOTTINGHAN MIEDO",
      "pts": 9,
-     "j": 6,
-     "g": 2,
-     "e": 3,
-     "p": 1,
+     "j": 7,
+     "g": 3,
+     "e": 0,
+     "p": 4,
      "i": 0,
-     "gf": 25,
-     "ga": 15,
-     "dg": 10,
+     "gf": 21,
+     "ga": 24,
+     "dg": -3,
      "sanc": 0,
-     "prog": 3
+     "prog": 0
     },
     {
-     "pos": 11,
+     "pos": 12,
      "team": "INSULINERS FC",
      "pts": 9,
      "j": 7,
@@ -175,52 +190,22 @@
      "prog": 1
     },
     {
-     "pos": 12,
-     "team": "CD PARANDES",
-     "pts": 9,
-     "j": 6,
-     "g": 3,
-     "e": 0,
-     "p": 3,
-     "i": 0,
-     "gf": 24,
-     "ga": 20,
-     "dg": 4,
-     "sanc": 0,
-     "prog": 2
-    },
-    {
      "pos": 13,
-     "team": "NOTTINGHAN MIEDO",
-     "pts": 9,
+     "team": "SOROLLA BETAS",
+     "pts": 7,
      "j": 7,
-     "g": 3,
-     "e": 0,
+     "g": 2,
+     "e": 1,
      "p": 4,
      "i": 0,
-     "gf": 21,
-     "ga": 24,
-     "dg": -3,
+     "gf": 18,
+     "ga": 26,
+     "dg": -8,
      "sanc": 0,
-     "prog": -4
+     "prog": -1
     },
     {
      "pos": 14,
-     "team": "SOROLLA BETAS",
-     "pts": 7,
-     "j": 6,
-     "g": 2,
-     "e": 1,
-     "p": 3,
-     "i": 0,
-     "gf": 18,
-     "ga": 22,
-     "dg": -4,
-     "sanc": 0,
-     "prog": -3
-    },
-    {
-     "pos": 15,
      "team": "RIEJUS FC",
      "pts": 6,
      "j": 7,
@@ -235,6 +220,21 @@
      "prog": 0
     },
     {
+     "pos": 15,
+     "team": "PEDRO CULPABLE CF",
+     "pts": 6,
+     "j": 7,
+     "g": 2,
+     "e": 3,
+     "p": 1,
+     "i": 1,
+     "gf": 25,
+     "ga": 18,
+     "dg": 7,
+     "sanc": 0,
+     "prog": 3
+    },
+    {
      "pos": 16,
      "team": "GCP INTER DE POZUELO",
      "pts": 4,
@@ -247,22 +247,22 @@
      "ga": 25,
      "dg": -7,
      "sanc": 0,
-     "prog": 1
+     "prog": 0
     },
     {
      "pos": 17,
      "team": "YOXTEAM",
      "pts": 3,
-     "j": 5,
+     "j": 7,
      "g": 1,
      "e": 0,
-     "p": 4,
+     "p": 6,
      "i": 0,
-     "gf": 15,
-     "ga": 22,
-     "dg": -7,
+     "gf": 18,
+     "ga": 29,
+     "dg": -11,
      "sanc": 0,
-     "prog": -1
+     "prog": -2
     },
     {
      "pos": 18,
@@ -277,7 +277,7 @@
      "ga": 29,
      "dg": -16,
      "sanc": 0,
-     "prog": 0
+     "prog": -1
     },
     {
      "pos": 19,
@@ -447,12 +447,12 @@
      "jornada": 2,
      "home": "CORONITAS",
      "away": "SOROLLA BETAS",
-     "homeGoals": null,
-     "awayGoals": null,
+     "homeGoals": 4,
+     "awayGoals": 0,
      "date": "2026-12-19",
      "time": "18:00",
      "field": "VC ATLETISMO -F7A",
-     "status": "Reprogramado"
+     "status": ""
     },
     {
      "jornada": 2,
@@ -469,12 +469,12 @@
      "jornada": 2,
      "home": "PEDRO CULPABLE CF",
      "away": "FAISANES FC",
-     "homeGoals": null,
-     "awayGoals": null,
+     "homeGoals": 0,
+     "awayGoals": 3,
      "date": "2026-12-20",
      "time": "18:45",
      "field": "PRADILLO F7-2",
-     "status": "Reprogramado"
+     "status": "Incomparecencia"
     },
     {
      "jornada": 2,
@@ -524,12 +524,12 @@
      "jornada": 2,
      "home": "YOXTEAM",
      "away": "SAD BOYS",
-     "homeGoals": null,
-     "awayGoals": null,
+     "homeGoals": 2,
+     "awayGoals": 5,
      "date": "2026-12-20",
      "time": "16:00",
      "field": "PRADILLO F7-2",
-     "status": "Reprogramado"
+     "status": ""
     },
     {
      "jornada": 3,
@@ -942,8 +942,8 @@
      "jornada": 6,
      "home": "YOXTEAM",
      "away": "CD PARANDES",
-     "homeGoals": null,
-     "awayGoals": null,
+     "homeGoals": 1,
+     "awayGoals": 2,
      "date": "2026-12-20",
      "time": "17:30",
      "field": "PRADILLO F7-2",
@@ -6153,15 +6153,15 @@
     {
      "pos": 9,
      "team": "REAL SARAGOSA",
-     "pts": 6,
-     "j": 6,
-     "g": 2,
+     "pts": 9,
+     "j": 7,
+     "g": 3,
      "e": 0,
      "p": 4,
      "i": 0,
-     "gf": 9,
-     "ga": 27,
-     "dg": -18,
+     "gf": 20,
+     "ga": 31,
+     "dg": -11,
      "sanc": 0,
      "prog": 0
     },
@@ -6214,14 +6214,14 @@
      "pos": 13,
      "team": "LEONES DE MONTEPINAR",
      "pts": 0,
-     "j": 6,
+     "j": 7,
      "g": 1,
      "e": 0,
-     "p": 4,
+     "p": 5,
      "i": 1,
-     "gf": 13,
-     "ga": 25,
-     "dg": -12,
+     "gf": 17,
+     "ga": 36,
+     "dg": -19,
      "sanc": 0,
      "prog": -2
     },
@@ -6510,12 +6510,12 @@
      "jornada": 4,
      "home": "REAL SARAGOSA",
      "away": "LEONES DE MONTEPINAR",
-     "homeGoals": null,
-     "awayGoals": null,
+     "homeGoals": 11,
+     "awayGoals": 4,
      "date": "2026-12-20",
      "time": "09:30",
      "field": "VC ATLETISMO -F7A",
-     "status": "Reprogramado"
+     "status": ""
     },
     {
      "jornada": 4,
