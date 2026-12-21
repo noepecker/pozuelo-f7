@@ -41,10 +41,24 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if git diff --quiet -- data.json; then
             echo 'Sin cambios en los datos'
+          elif diff <(git show HEAD:data.json | jq -S 'del(.updatedAt)') <(jq -S 'del(.updatedAt)' data.json) >/dev/null; then
+            echo 'Solo cambió la hora de actualización; no se commitea nada'
+            git checkout -- data.json
           else
             git add data.json
             git commit -m 'Datos actualizados desde la web municipal'
-            git push
+            for intento in 1 2 3; do
+              if git pull --rebase origin main && git push; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$intento" -eq 3 ]; then
+                echo 'No se pudo pushear tras 3 intentos'
+                exit 1
+              fi
+              echo "Push falló en el intento $intento de 3; reintentando en 5 segundos"
+              sleep 5
+            done
           fi
       - name: Guardar diagnóstico si la extracción falla
         if: failure()
