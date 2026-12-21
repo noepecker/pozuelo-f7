@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.12.2 — 21 de diciembre de 2026
+
+- Scroll nativo dentro de la tabla avanzada, en los dos ejes.
+
 ## 1.12.1 — 21 de diciembre de 2026
 
 - Clasificación con la misma altura exacta al entrar que Equipo, sin salto al aterrizar.

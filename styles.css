@@ -1503,3 +1503,4 @@ body.route-equipo, body.route-clasificacion { touch-action: pan-y; }
 .team-sanciones .section-title { margin-top: 0; }
 .pager-real { position: fixed; left: 20px; right: 20px; z-index: 4; pointer-events: none; overflow: visible; }
 .pager-real .pager-page { position: absolute; left: 0; right: 0; top: 0; }
+body.route-clasificacion .table-wide.avanzada { touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
