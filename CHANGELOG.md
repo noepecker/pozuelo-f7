@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.11 — 21 de diciembre de 2026
+
+- Tests de las alturas finales del pager en Equipo.
+
 ## 1.10.10 — 21 de diciembre de 2026
 
 - La vista entrante llega exactamente a su altura final: stats con su hueco bajo la cabecera y calendario con la tarjeta anterior cortada, sin mini salto al aterrizar.

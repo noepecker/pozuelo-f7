@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.10';
+const VERSION = '1.10.11';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1553,7 +1553,7 @@ document.addEventListener('pointercancel', event => endPagerDrag(event, true));
 let viewDrag = null;
 function viewSwipeTargets() {
   return [...$app.children].filter(el =>
-    !el.classList.contains('division-row') && !el.classList.contains('team-sticky'));
+    !el.classList.contains('division-row') && !el.classList.contains('team-sticky') && !el.classList.contains('nav') && !el.classList.contains('top'));
 }
 function setSwitchDrag(dx) {
   const sw = document.querySelector('.view-switch');
@@ -1610,18 +1610,18 @@ function makeViewGhost(dir) {
   window.scrollTo(0, scrollAntes);
   const html = viewSwipeTargets().map(el => el.outerHTML).join('');
   let ghostShiftY = 0;
+  let ghostTopEquipo = null;
   if (state.route === 'equipo') {
-    const sticky = $app.querySelector('.team-sticky');
-    const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : top;
+    const first = viewSwipeTargets()[0];
+    const firstTop = first ? first.getBoundingClientRect().top : top;
+    ghostTopEquipo = 0;
     if (next === 'partidos') {
       const anchor = $app.querySelector('[data-team-anchor]');
-      if (anchor) ghostShiftY = 250 - anchor.getBoundingClientRect().top;
-    } else {
-      const first = viewSwipeTargets()[0];
-      if (first) {
-        const docTop = first.getBoundingClientRect().top + window.scrollY;
-        ghostShiftY = (docTop - 70) - first.getBoundingClientRect().top;
-      }
+      if (anchor) ghostShiftY = 240.375 - (anchor.getBoundingClientRect().top - firstTop);
+    } else if (first) {
+      const docTop = firstTop + window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      ghostShiftY = docTop - Math.max(0, Math.min(70, maxScroll)) - 4;
     }
   }
   state[key] = current;
@@ -1631,11 +1631,7 @@ function makeViewGhost(dir) {
   viewGhost.className = 'view-ghost';
   viewGhost.innerHTML = html;
   viewGhost.style.setProperty('--ghost-shift-y', ghostShiftY + 'px');
-  let ghostTop = top;
-  if (state.route === 'equipo') {
-    const sticky = $app.querySelector('.team-sticky');
-    if (sticky) ghostTop = sticky.getBoundingClientRect().bottom;
-  }
+  let ghostTop = ghostTopEquipo !== null ? ghostTopEquipo : top;
   viewGhost.style.top = ghostTop + 'px';
   viewGhost.dataset.dir = dir;
   document.body.appendChild(viewGhost);
