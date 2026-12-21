@@ -1485,3 +1485,6 @@ body.route-clasificacion .table-wide.avanzada { touch-action: pan-y; }
   .view-ghost { left: 50%; right: auto; width: 448px; margin-left: -224px; }
 }
 .view-ghost { background: var(--bg, #F6F8F4); }
+body.route-equipo, body.route-clasificacion { touch-action: pan-y; }
+.view-switch button { transition: transform .45s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease; will-change: transform; }
+.view-switch button[aria-pressed="true"] { transform: scale(1.06); }

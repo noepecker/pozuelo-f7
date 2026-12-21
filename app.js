@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.9';
+const VERSION = '1.10.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1554,6 +1554,20 @@ function viewSwipeTargets() {
   return [...$app.children].filter(el =>
     !el.classList.contains('division-row') && !el.classList.contains('team-sticky'));
 }
+function setSwitchDrag(dx) {
+  const sw = document.querySelector('.view-switch');
+  if (!sw) return;
+  const active = sw.querySelector('button[aria-pressed="true"]');
+  if (!active) return;
+  const stretch = 1.06 + Math.min(.22, Math.abs(dx) / 600);
+  active.style.transition = 'none';
+  active.style.transform = `translateX(${dx * .12}px) scaleX(${stretch}) scaleY(${2 - stretch > .92 ? 1 - (stretch - 1.06) * .35 : .92})`;
+}
+function clearSwitchDrag() {
+  const sw = document.querySelector('.view-switch');
+  if (!sw) return;
+  sw.querySelectorAll('button').forEach(b => { b.style.transition = ''; b.style.transform = ''; });
+}
 function setViewDragOffset(dx) {
   setViewGhostOffset(dx);
   viewSwipeTargets().forEach(el => {
@@ -1590,11 +1604,24 @@ function makeViewGhost(dir) {
   state[key] = next;
   render(true);
   const html = viewSwipeTargets().map(el => el.outerHTML).join('');
+  let ghostShiftY = 0;
+  if (state.route === 'equipo') {
+    const sticky = $app.querySelector('.team-sticky');
+    const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom + 12 : top;
+    if (next === 'partidos') {
+      const anchor = $app.querySelector('[data-team-anchor]');
+      if (anchor) ghostShiftY = stickyBottom - anchor.getBoundingClientRect().top;
+    } else {
+      const first = viewSwipeTargets()[0];
+      if (first) ghostShiftY = stickyBottom - first.getBoundingClientRect().top;
+    }
+  }
   state[key] = current;
   render(true);
   viewGhost = document.createElement('div');
   viewGhost.className = 'view-ghost';
   viewGhost.innerHTML = html;
+  viewGhost.style.setProperty('--ghost-shift-y', ghostShiftY + 'px');
   let ghostTop = top;
   if (state.route === 'equipo') {
     const sticky = $app.querySelector('.team-sticky');
@@ -1608,7 +1635,7 @@ function makeViewGhost(dir) {
 function setViewGhostOffset(dx) {
   if (!viewGhost) return;
   const dir = Number(viewGhost.dataset.dir);
-  viewGhost.style.transform = `translateX(calc(${dir * 100}% + ${dir * 16 + dx}px))`;
+  viewGhost.style.transform = `translate(calc(${dir * 100}% + ${dir * 16 + dx}px), var(--ghost-shift-y, 0px))`;
 }
 function removeViewGhost() {
   if (viewGhost) viewGhost.remove();
@@ -1663,7 +1690,7 @@ document.addEventListener('pointerup', event => {
   viewDrag = null;
   const velocity = samples.length > 1
     ? (samples[samples.length-1].x - samples[0].x) / Math.max(1, samples[samples.length-1].t - samples[0].t) : 0;
-  const projected = dx + velocity * 160;
+  const projected = fromTable ? dx : dx + velocity * 160;
   const umbral = fromTable ? 120 : 56;
   if (locked !== 'x' || Math.abs(projected) < umbral) {
     clearViewDragOffset();
@@ -1703,7 +1730,7 @@ document.addEventListener('pointerup', event => {
   });
   if (viewGhost) {
     viewGhost.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1)`;
-    viewGhost.style.transform = 'translateX(0)';
+    viewGhost.style.transform = 'translate(0, var(--ghost-shift-y, 0px))';
   }
   setTimeout(() => {
   document.body.classList.add('switching-view');
