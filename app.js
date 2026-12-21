@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.11.0';
+const VERSION = '1.11.1';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1555,6 +1555,24 @@ function viewSwipeTargets() {
   return [...$app.children].filter(el =>
     !el.classList.contains('division-row') && !el.classList.contains('team-sticky') && !el.classList.contains('nav') && !el.classList.contains('top'));
 }
+function animarEntradaVista(dir) {
+  if (!dir) return;
+  const pill = document.querySelector('.view-switch .view-pill');
+  if (pill) {
+    pill.style.transition = 'none';
+    pill.style.setProperty('--pill-progress', -dir);
+    requestAnimationFrame(() => {
+      pill.style.transition = 'transform .38s cubic-bezier(.34,1.18,.64,1)';
+      pill.style.setProperty('--pill-progress', 0);
+    });
+  }
+  viewSwipeTargets().forEach(el => {
+    el.animate([
+      { transform: `translateX(${dir * 60}px)`, opacity: .4 },
+      { transform: 'translateX(0)', opacity: 1 }
+    ], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+  });
+}
 function setSwitchDrag(dx) {
   const sw = document.querySelector('.view-switch');
   const pill = sw?.querySelector('.view-pill');
@@ -1664,7 +1682,7 @@ document.addEventListener('pointermove', event => {
   const dy = event.clientY - viewDrag.y0;
   if (!viewDrag.locked) {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-    if (Math.abs(dx) <= Math.abs(dy) * 1.4) { viewDrag = null; return; }
+    if (Math.abs(dx) <= Math.abs(dy) * .8) { viewDrag = null; return; }
     viewDrag.locked = 'x';
     makeViewGhost(dx < 0 ? 1 : -1);
   }
@@ -1728,7 +1746,7 @@ document.addEventListener('pointerup', event => {
     if (next) { state.clasifView = next; changed = true; }
   }
   if (!changed) { clearViewDragOffset(); return; }
-  suppressClickUntil = performance.now() + 60;
+  suppressClickUntil = 0;
   saveVistas();
   const pill = document.querySelector('.view-switch .view-pill');
   if (pill) {
@@ -1741,7 +1759,7 @@ document.addEventListener('pointerup', event => {
       { transform: pos(dir * 1.08), offset: .45 },
       { transform: pos(dir * .97), offset: .68 },
       { transform: pos(dir * 1.02), offset: .84 },
-      { transform: pos(dir) }
+      { transform: pos(dir).replace(/scaleX\([\d.]+\)/, 'scaleX(1)') }
     ], { duration: Math.max(220, 380 - Math.abs(velocity) * 90), easing: 'ease-out', fill: 'forwards' });
     pill.style.setProperty('--pill-progress', dir);
   }
@@ -1903,16 +1921,22 @@ document.addEventListener('click', event => {
   }
   const clasifViewBtn = event.target.closest('[data-clasif-view]');
   if (clasifViewBtn) {
+    const vistas = ['simple', 'avanzada', 'evolucion'];
+    const dir = vistas.indexOf(clasifViewBtn.dataset.clasifView) - vistas.indexOf(state.clasifView);
     state.clasifView = clasifViewBtn.dataset.clasifView;
     saveVistas();
     render(true);
+    animarEntradaVista(dir);
     return;
   }
   const teamViewBtn = event.target.closest('[data-team-view]');
   if (teamViewBtn) {
+    const vistas = ['partidos', 'stats'];
+    const dir = vistas.indexOf(teamViewBtn.dataset.teamView) - vistas.indexOf(state.teamView);
     state.teamView = teamViewBtn.dataset.teamView;
     saveVistas();
     render(true);
+    animarEntradaVista(dir);
     // La cabecera queda en el mismo sitio: si la vista nueva es corta y el
     // scroll se recorta, se baja lo justo para que siga pegada arriba.
     if (window.scrollY < 70) window.scrollTo(0, 70);

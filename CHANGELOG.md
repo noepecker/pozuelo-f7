@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.11.1 — 21 de diciembre de 2026
+
+- Toque tras swipe siempre funciona, tocar una pestaña mueve contenido y pastilla con fluidez, y la tabla avanzada responde al arrastre lateral.
+
 ## 1.11.0 — 21 de diciembre de 2026
 
 - Pager rehecho como un solo sistema: un reloj para contenido y pastilla, sin fundidos, extremos con resistencia elástica y multitáctil limpio.
