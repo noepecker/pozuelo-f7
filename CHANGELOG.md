@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.6 — 21 de diciembre de 2026
+
+- La tira de jornadas ya no tiembla al cambiar: solo se desplaza si la jornada elegida queda fuera de la vista.
+
 ## 1.8.5 — 21 de diciembre de 2026
 
 - La animación de entrada escalonada ya no se repite al cambiar de jornada, solo al llegar a Partidos.

@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.8.5';
+const VERSION = '1.8.6';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1050,10 +1050,16 @@ function setJornadaInPlace(target, animatePanel = true) {
     if (on) active = btn;
   });
   if (box && active) {
-    const left = Math.max(0, Math.min(
-      active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2,
-      box.scrollWidth - box.clientWidth));
-    box.scrollTo({ left, behavior: 'smooth' });
+    // Solo desplazar si la elegida queda fuera de la vista: recentrar en
+    // cada cambio hace temblar la tira.
+    const viewLeft = box.scrollLeft;
+    const viewRight = viewLeft + box.clientWidth;
+    if (active.offsetLeft < viewLeft + 8 || active.offsetLeft + active.offsetWidth > viewRight - 8) {
+      const left = Math.max(0, Math.min(
+        active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2,
+        box.scrollWidth - box.clientWidth));
+      box.scrollTo({ left, behavior: 'smooth' });
+    }
   }
   const els = pagerEls();
   if (els) {
