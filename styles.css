@@ -1478,7 +1478,7 @@ body:not(.first-load) .top { animation: none !important; }
 body.route-clasificacion .table-wide.avanzada { touch-action: pan-y; }
 .table-wide.avanzada { max-height: calc(100dvh - 330px); }
 .view-ghost {
-  position: fixed; left: 16px; right: 16px; z-index: 4;
+  position: fixed; left: 20px; right: 20px; z-index: 4;
   pointer-events: none; will-change: transform;
 }
 @media (min-width: 512px) {

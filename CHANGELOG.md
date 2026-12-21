@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.1 — 21 de diciembre de 2026
+
+- Sin salto al aterrizar: la vista entrante tiene exactamente el mismo ancho que la final. La pastilla del selector se mueve con el dedo en proporción al arrastre.
+
 ## 1.10.0 — 21 de diciembre de 2026
 
 - Selector de vistas fluido: la pastilla activa sigue el arrastre, se estira y asienta con rebote. La tabla avanzada se explora sin saltar de vista y el swipe funciona también desde debajo de la tabla.

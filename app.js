@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.0';
+const VERSION = '1.10.1';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1559,9 +1559,11 @@ function setSwitchDrag(dx) {
   if (!sw) return;
   const active = sw.querySelector('button[aria-pressed="true"]');
   if (!active) return;
-  const stretch = 1.06 + Math.min(.22, Math.abs(dx) / 600);
+  const progress = Math.max(-1, Math.min(1, -dx / innerWidth));
+  const paso = active.offsetWidth + 4;
+  const stretch = 1.06 + Math.min(.18, Math.abs(progress) * .5);
   active.style.transition = 'none';
-  active.style.transform = `translateX(${dx * .12}px) scaleX(${stretch}) scaleY(${2 - stretch > .92 ? 1 - (stretch - 1.06) * .35 : .92})`;
+  active.style.transform = `translateX(${progress * paso}px) scaleX(${stretch}) scaleY(${1 - Math.abs(progress) * .08})`;
 }
 function clearSwitchDrag() {
   const sw = document.querySelector('.view-switch');
