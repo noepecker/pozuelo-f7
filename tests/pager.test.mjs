@@ -97,8 +97,13 @@ test('jornadas: pastilla detrás de los chips, mismo sistema que vistas', () => 
   assert.match(app, /class="jornada-pill"/);
   assert.match(css, /\.jornada-pill \{[^}]*position: absolute;/);
   assert.match(css, /\.jchips button\[aria-pressed="true"\] \{ background: transparent;/);
-  // Viaje de tap más rápido en jornadas que el smooth de vistas.
-  assert.match(app, /Math\.min\(420, 210 \+ dist \* 30\)/);
+  // Mismo viaje que en vistas: scroll nativo suave, sin animación
+  // manual con el snap apagado ni ritmo distinto.
+  assert.doesNotMatch(app, /animRaf|210 \+ dist/);
+  assert.match(app, /pager\.scrollTo\(\{ left: ctx\.positions\[target\], behavior: reducedMotion\(\) \? 'auto' : 'smooth' \}\);/);
+  // Las flechas encadenan desde el destino en curso, no desde un
+  // índice que va por detrás del viaje.
+  assert.match(app, /pager\._snap\.programmatic \? pager\._snap\.targetIndex/);
 });
 
 test('tirar para actualizar: el panel encadena el overscroll vertical', () => {
@@ -109,8 +114,9 @@ test('tirar para actualizar: el panel encadena el overscroll vertical', () => {
   assert.doesNotMatch(ultimo, /overscroll-behavior-y: contain/);
 });
 
-test('entrada solo la primera vez que se llega a cada pantalla', () => {
-  assert.match(app, /visitedRoutes/);
+test('entrada en cada cambio de página del navbar, nunca entre pestañas', () => {
+  assert.match(app, /state\.route !== lastRoute/);
+  assert.doesNotMatch(app, /visitedRoutes/);
   assert.doesNotMatch(app, /first-load/);
   const css = leer('styles.css');
   assert.match(css, /body:not\(\.page-enter\) main > \*/);

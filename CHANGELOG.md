@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.16.0 — 21 de diciembre de 2026
+
+- Jornadas con el mismo sistema que el resto de pestañas: mismo viaje nativo suave, pastilla solo con transform, tira que acompaña sin saltos y flechas que encadenan rápido.
+- La animación de entrada sale en cada cambio de página del navbar, nunca entre pestañas internas ni jornadas.
+
 ## 1.15.0 — 21 de diciembre de 2026
 
 - Jornadas con el mismo selector de pastilla que Equipo y Clasificación: el fondo se mueve fluido detrás de los chips siguiendo el swipe y el toque, con viaje más rápido al tocar. Rebote interior de la pastilla más suave en todo. Tirar para actualizar funciona también en Clasificación y Equipo. La animación de entrada vuelve solo la primera vez que se llega a cada pantalla, nunca entre pestañas, vistas o jornadas.

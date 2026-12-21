@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.15.0';
+const VERSION = '1.16.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1283,17 +1283,20 @@ function renderError() {
 
 const PAGE_TITLES = { partidos: 'Partidos', clasificacion: 'Clasificación',
   equipo: 'Equipo', sanciones: 'Sanciones', ajustes: 'Ajustes' };
-const visitedRoutes = new Set();
+let lastRoute = null;
 let pageEnterTimer = 0;
 function render(preserveScroll = false) {
   if (!state.data) return;
   const snapBefore = captureSnapState();
   document.body.className = 'route-' + state.route;
-  // Animación de carga solo la primera vez que se llega a cada
-  // pantalla: ni al volver a ella ni entre pestañas/vistas/jornadas
-  // (esos cambios ni siquiera re-renderizan).
-  if (!visitedRoutes.has(state.route)) {
-    visitedRoutes.add(state.route);
+  // Animación de carga cada vez que se cambia de página del navbar
+  // (incluida la primera llegada). Nunca entre pestañas internas ni
+  // jornadas: esos cambios ni siquiera re-renderizan, y un re-render
+  // de la misma ruta tampoco la repite.
+  if (state.route !== lastRoute) {
+    lastRoute = state.route;
+    document.body.classList.remove('page-enter');
+    void document.body.offsetWidth;
     document.body.classList.add('page-enter');
     clearTimeout(pageEnterTimer);
     pageEnterTimer = setTimeout(() =>
@@ -1464,9 +1467,9 @@ function setPill(ctx, s) {
 // en los extremos se aplasta contra su pared (rebota el interior).
 // La tira acompaña solo cuando la pastilla va a salirse de la vista.
 function setJornadaPill(ctx, s) {
-  const box = $app.querySelector('.jchips');
-  const pill = box && box.querySelector('.jornada-pill');
-  const chips = box ? [...box.querySelectorAll('[data-jornada]')] : [];
+  const box = ctx.chipsBox || $app.querySelector('.jchips');
+  const pill = ctx.jornadaPill || (box && box.querySelector('.jornada-pill'));
+  const chips = ctx.chips || (box ? [...box.querySelectorAll('[data-jornada]')] : []);
   if (!pill || !chips.length) return;
   const n = chips.length;
   const i = Math.max(0, Math.min(n - 1, Math.floor(s)));
@@ -1486,16 +1489,24 @@ function setJornadaPill(ctx, s) {
     width = Math.max(a.offsetWidth * 0.78, width - (left + width - maxRight) * 1.15);
     left = maxRight - width;
   }
-  pill.style.width = width + 'px';
-  pill.style.transform = `translateX(${left}px)`;
-  const margen = 26;
-  if (left - box.scrollLeft < margen)
-    box.scrollLeft = Math.max(0, left - margen);
-  else if (left + width - box.scrollLeft > box.clientWidth - margen)
-    box.scrollLeft = Math.min(box.scrollWidth - box.clientWidth,
-      left + width - box.clientWidth + margen);
+  // Solo transform, como la pastilla de vistas: nada de mutar el
+  // ancho en cada fotograma (eso repinta y en el Pixel se nota).
+  const baseW = ctx.jornadaPillBaseW || pill.offsetWidth || width;
+  pill.style.transform = `translateX(${left}px) scaleX(${width / baseW})`;
+  // La tira no se mueve durante el gesto: la pastilla viaja sobre
+  // los chips como en el selector de vistas. La tira acompaña con
+  // su propio scroll suave al asentarse o al tocar un chip, nunca
+  // a tirones fotograma a fotograma.
 }
 
+function centrarTiraJornadas(ctx, index, suave = true) {
+  const box = ctx.chipsBox, chip = ctx.chips && ctx.chips[index];
+  if (!box || !chip) return;
+  const maxScroll = Math.max(0, box.scrollWidth - box.clientWidth);
+  const desired = Math.max(0, Math.min(maxScroll,
+    chip.offsetLeft + chip.offsetWidth / 2 - box.clientWidth / 2));
+  box.scrollTo({ left: desired, behavior: suave && !reducedMotion() ? 'smooth' : 'auto' });
+}
 function snapPositions(panels) {
   return panels.map(panel => panel.offsetLeft - panels[0].offsetLeft);
 }
@@ -1559,7 +1570,9 @@ function onSnapSettle(ctx) {
   if (ctx.programmatic || ctx.index !== ctx.startIndex) {
     bouncePill(ctx, ctx.travelDir || Math.sign(ctx.index - ctx.startIndex), ctx.speed);
   }
+  if (ctx.kind === 'jornada') centrarTiraJornadas(ctx, ctx.index);
   ctx.startIndex = ctx.index;
+  ctx.targetIndex = ctx.index;
   ctx.programmatic = false;
   ctx.travelDir = 0;
 }
@@ -1582,13 +1595,22 @@ function initSnapPager(preserve) {
     positions: snapPositions(panels),
     step: panels.length > 1 ? panels[1].offsetLeft - panels[0].offsetLeft
       : panels[0].offsetWidth + 20,
-    index: snapIndex(kind), startIndex: snapIndex(kind),
+    index: snapIndex(kind), startIndex: snapIndex(kind), targetIndex: snapIndex(kind),
     lastLeft: 0, lastT: performance.now(), speed: 0,
-    bounceRaf: 0, animRaf: 0, overscroll: false, touch: null, tableTouch: null,
+    bounceRaf: 0, overscroll: false, touch: null, tableTouch: null,
     programmatic: false, travelDir: 0, settleTimer: 0, settledAt: 0, settledIndex: -1,
     syncQueued: false,
   };
   pager._snap = ctx;
+  if (kind === 'jornada') {
+    ctx.chipsBox = $app.querySelector('.jchips');
+    ctx.jornadaPill = ctx.chipsBox?.querySelector('.jornada-pill');
+    ctx.chips = ctx.chipsBox ? [...ctx.chipsBox.querySelectorAll('[data-jornada]')] : [];
+    if (ctx.jornadaPill && ctx.chips[ctx.index]) {
+      ctx.jornadaPillBaseW = ctx.chips[ctx.index].offsetWidth;
+      ctx.jornadaPill.style.width = ctx.jornadaPillBaseW + 'px';
+    }
+  }
   panels.forEach((panel, i) => {
     if (preserve && preserve.panelScrolls[i] != null) panel.scrollTop = preserve.panelScrolls[i];
     else landingPanelScroll(ctx, i);
@@ -1624,8 +1646,9 @@ function initSnapPager(preserve) {
     if (event.touches.length !== 1) return;
     cancelAnimationFrame(ctx.bounceRaf);
     ctx.bounceRaf = 0;
-    cancelAnimationFrame(ctx.animRaf);
-    ctx.animRaf = 0;
+    pager.style.scrollSnapType = '';
+    ctx.programmatic = false;
+    ctx.targetIndex = ctx.index;
     const t = event.touches[0];
     ctx.touch = {
       x: t.clientX, y: t.clientY, startLeft: pager.scrollLeft,
@@ -1726,6 +1749,7 @@ function initSnapPager(preserve) {
       ctx.travelDir = Math.sign(tt.excess);
       ctx.programmatic = true;
       pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
+  if (ctx.kind === 'jornada') centrarTiraJornadas(ctx, target);
     };
     table.addEventListener('touchend', endTableTouch, { passive: true });
     table.addEventListener('touchcancel', endTableTouch, { passive: true });
@@ -1745,28 +1769,16 @@ function goSnapIndex(index) {
     });
   }
   ctx.startIndex = ctx.index;
-  ctx.travelDir = Math.sign(target - ctx.index);
+  ctx.travelDir = Math.sign(target - (ctx.programmatic ? ctx.targetIndex : ctx.index)) ||
+    Math.sign(target - ctx.index);
+  ctx.targetIndex = target;
   ctx.programmatic = true;
-  if (ctx.kind === 'jornada' && !reducedMotion()) {
-    // Jornadas se toca más y más rápido: viaje corto y directo, la
-    // pastilla sigue el scroll real igual que en el swipe.
-    cancelAnimationFrame(ctx.animRaf);
-    const from = pager.scrollLeft;
-    const to = ctx.positions[target];
-    const dist = Math.abs(target - ctx.index);
-    const dur = Math.min(420, 210 + dist * 30);
-    const t0 = performance.now();
-    pager.style.scrollSnapType = 'none';
-    const step = now => {
-      const u = Math.min(1, (now - t0) / dur);
-      pager.scrollLeft = from + (to - from) * (1 - Math.pow(1 - u, 3));
-      if (u < 1) ctx.animRaf = requestAnimationFrame(step);
-      else { ctx.animRaf = 0; pager.style.scrollSnapType = ''; onSnapSettle(ctx); }
-    };
-    ctx.animRaf = requestAnimationFrame(step);
-  } else {
-    pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }
+  // Mismo viaje en jornadas que en Equipo/Clasificación: scroll
+  // nativo suave con snap activo. Nada de animación manual con el
+  // snap apagado: al tocar a mitad quedaba apagado y el pager
+  // dejaba de asentar, y el ritmo no era el del resto de pestañas.
+  pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
+  if (ctx.kind === 'jornada') centrarTiraJornadas(ctx, target);
   if (target === ctx.index && Math.abs(pager.scrollLeft - ctx.positions[target]) < 1) {
     ctx.programmatic = false;
   }
@@ -1776,7 +1788,7 @@ function goView(kind, view) {
 }
 function goJornadaStep(dir) {
   const pager = $app.querySelector('[data-snap-pager="jornada"]');
-  if (pager && pager._snap) goSnapIndex(pager._snap.index + dir);
+  if (pager && pager._snap) goSnapIndex((pager._snap.programmatic ? pager._snap.targetIndex : pager._snap.index) + dir);
 }
 function goJornadaValue(jornada) {
   const pager = $app.querySelector('[data-snap-pager="jornada"]');

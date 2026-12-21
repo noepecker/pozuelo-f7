@@ -1614,7 +1614,7 @@ body.route-clasificacion .view-panel[data-view="evolucion"] { margin-left: -8px;
 .jornada-pill {
   position: absolute; top: 2px; bottom: 2px; left: 0; width: 44px;
   background: var(--accent); border-radius: 999px;
-  pointer-events: none; will-change: transform, width;
+  pointer-events: none; will-change: transform; transform-origin: left center;
 }
 .jchips button {
   position: relative; z-index: 1;
@@ -1635,7 +1635,7 @@ body.route-clasificacion .table-wide.avanzada {
   overscroll-behavior-x: contain; overscroll-behavior-y: auto;
 }
 
-/* ---------- Entrada solo la primera vez que se llega a la pantalla -- */
+/* ---------- Entrada al cambiar de página del navbar, nunca entre pestañas -- */
 body.page-enter .jornada-panel .match, body.page-enter .team-match {
   animation: entra .5s cubic-bezier(.22,.8,.3,1) both;
 }

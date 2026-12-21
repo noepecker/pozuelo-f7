@@ -535,7 +535,7 @@ for (const espera of [0, 3000]) {
   await page.waitForTimeout(500);
   const trasTap = await pillInfo();
   await foto(page, 'jornadas-tap-aterrizado');
-  check('tap jornada rápido y pastilla exacta', tapMs < 450 &&
+  check('tap jornada mismo viaje que vistas y pastilla exacta', tapMs < 900 &&
     cerca(trasTap.pill.left, trasTap.activoRect.left, 1), `tapMs=${tapMs} ${JSON.stringify(trasTap)}`);
   medidas['jornadas-pastilla'] = { salida, mitad, aterrizado, tapMs, trasTap };
   await ctx.close();
@@ -573,7 +573,7 @@ for (const [hash, vistas, panelSel] of [
   await ctx.close();
 }
 
-/* Animación de entrada: primera llegada sí, entre pestañas y al volver no */
+/* Animación de entrada: cada cambio de página del navbar sí, entre pestañas no */
 {
   const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
     vistas: { clasifView: 'simple', groupId: '2' } });
@@ -586,7 +586,7 @@ for (const [hash, vistas, panelSel] of [
     animMatch: getComputedStyle(document.querySelector('.jornada-panel .match')).animationName,
     animPager: getComputedStyle(document.querySelector('[data-snap-pager]')).animationName }));
   await foto(page, 'entrada-partidos-primera-vez');
-  check('entrada al llegar a Partidos por primera vez',
+  check('entrada al llegar a Partidos',
     llegada.clase.includes('page-enter') && llegada.animMatch === 'entra', JSON.stringify(llegada));
   await page.waitForTimeout(1100);
   // Swipe de jornada: sin animación de carga
@@ -605,8 +605,8 @@ for (const [hash, vistas, panelSel] of [
     clase: document.body.className,
     animTabla: getComputedStyle(document.querySelector('[data-view="simple"] .table')).animationName,
     animFila: getComputedStyle(document.querySelector('[data-view="simple"] .trow:not(.thead)')).animationName }));
-  check('sin entrada al volver a Clasificación',
-    !vuelta.clase.includes('page-enter') && vuelta.animFila === 'none', JSON.stringify(vuelta));
+  check('entrada al volver a Clasificación por el navbar',
+    vuelta.clase.includes('page-enter') && vuelta.animFila === 'entra', JSON.stringify(vuelta));
   // Equipo primera vez: con entrada; swipe a stats: sin ella
   await page.evaluate(() => { location.hash = '#equipo'; });
   await page.waitForTimeout(120);
@@ -614,7 +614,7 @@ for (const [hash, vistas, panelSel] of [
     clase: document.body.className,
     animMatch: getComputedStyle(document.querySelector('[data-view="partidos"] .match')).animationName }));
   await foto(page, 'entrada-equipo-primera-vez');
-  check('entrada al llegar a Equipo por primera vez',
+  check('entrada al llegar a Equipo',
     equipo.clase.includes('page-enter') && equipo.animMatch === 'entra', JSON.stringify(equipo));
   await page.waitForTimeout(1100);
   await drag(cdp, page, 340, 520, 80, 520, { steps: 10, stepMs: 12 });
@@ -626,6 +626,94 @@ for (const [hash, vistas, panelSel] of [
     !trasStats.clase.includes('page-enter') && trasStats.animGlance === 'none',
     JSON.stringify(trasStats));
   medidas['entrada'] = { llegada, trasJornada, vuelta, equipo, trasStats };
+  await ctx.close();
+}
+
+
+/* Jornadas = vistas: encadenar flechas rápido, extremos y tira continua */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'partidos', vistas: { groupId: '2' } });
+  const estado = () => page.evaluate(() => {
+    const pager = document.querySelector('[data-snap-pager]');
+    const pill = document.querySelector('.jornada-pill').getBoundingClientRect();
+    const activo = document.querySelector('[data-jornada][aria-pressed="true"]');
+    const ar = activo.getBoundingClientRect();
+    return { activo: activo.dataset.jornada, pagerLeft: pager.scrollLeft,
+      snap: getComputedStyle(pager).scrollSnapType,
+      pill: { left: +pill.left.toFixed(2), width: +pill.width.toFixed(2) },
+      chip: { left: +ar.left.toFixed(2), width: +ar.width.toFixed(2) },
+      chipTxt: document.querySelector('.jchip-jornada')?.textContent };
+  });
+  const salida = await estado();
+  // Tres flechas seguidas sin esperar a que asiente: deben encadenar
+  // tres jornadas, no repetir la misma por leer un índice atrasado.
+  const flecha = await page.evaluate(() => {
+    const r = document.querySelector('[data-jornada-step="1"]').getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  });
+  const t0 = Date.now();
+  for (let k = 0; k < 3; k++) { await tap(cdp, page, flecha[0], flecha[1]); await page.waitForTimeout(90); }
+  await page.waitForTimeout(1400);
+  const trasFlechas = await estado();
+  check('flechas rápidas encadenan 3 jornadas',
+    Number(trasFlechas.activo) === Number(salida.activo) + 3 &&
+    cerca(trasFlechas.pill.left, trasFlechas.chip.left, 1),
+    JSON.stringify({ salida: salida.activo, trasFlechas, ms: Date.now() - t0 }));
+  await foto(page, 'jornadas-flechas-encadenadas');
+  // Tocar a mitad de un viaje de tap: el snap sigue activo y asienta.
+  const chipLejos = await page.evaluate(() => {
+    const chips = [...document.querySelectorAll('[data-jornada]')];
+    const r = chips[chips.length - 2].getBoundingClientRect();
+    return [Math.min(r.left + r.width / 2, 380), r.top + r.height / 2];
+  });
+  await tap(cdp, page, chipLejos[0], chipLejos[1]);
+  await page.waitForTimeout(120);
+  await drag(cdp, page, 340, 520, 200, 520, { steps: 8, stepMs: 14 });
+  await page.waitForTimeout(1200);
+  const trasInterrumpir = await estado();
+  const step = await page.evaluate(() => {
+    const panels = document.querySelectorAll('.jornada-panel');
+    return panels[1].offsetLeft - panels[0].offsetLeft;
+  });
+  check('interrumpir viaje deja snap activo y asentado',
+    trasInterrumpir.snap.includes('mandatory') &&
+    Math.abs(trasInterrumpir.pagerLeft % step) < 2 &&
+    cerca(trasInterrumpir.pill.left, trasInterrumpir.chip.left, 1),
+    JSON.stringify({ trasInterrumpir, step }));
+  // Extremo izquierdo: swipe más allá, pastilla aplastada sin pasar pared
+  await page.evaluate(() => document.querySelector('[data-jornada="1"]').click());
+  await page.waitForTimeout(1500);
+  const enJ1 = await estado();
+  await drag(cdp, page, 80, 520, 300, 520, { steps: 12, stepMs: 14, holdMs: 80, release: false });
+  const extremo = await estado();
+  await touch(cdp, 'touchEnd', []); await page.waitForTimeout(900);
+  const extremoFin = await estado();
+  check('extremo jornada: no pasa de J1 y pastilla exacta al volver',
+    enJ1.activo === '1' && extremoFin.activo === '1' &&
+    cerca(extremoFin.pill.left, extremoFin.chip.left, 1) &&
+    extremo.pill.width <= extremo.chip.width + 1,
+    JSON.stringify({ enJ1, extremo, extremoFin }));
+  await foto(page, 'jornadas-extremo-j1');
+  medidas['jornadas-equivalencia'] = { salida, trasFlechas, trasInterrumpir, enJ1, extremo, extremoFin };
+  await ctx.close();
+}
+
+/* Entrada en cada página del navbar, también Sanciones y Ajustes */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion', vistas: { groupId: '2' } });
+  const resultados = {};
+  for (const ruta of ['partidos', 'sanciones', 'equipo', 'clasificacion', 'partidos']) {
+    await page.evaluate(r => { location.hash = '#' + r; }, ruta);
+    await page.waitForTimeout(130);
+    resultados[ruta + '-' + Object.keys(resultados).length] = await page.evaluate(() => ({
+      clase: document.body.className,
+      anim: getComputedStyle(document.querySelector('main > *')).animationName }));
+    await page.waitForTimeout(1000);
+  }
+  check('entrada en cada cambio de navbar',
+    Object.values(resultados).every(r => r.clase.includes('page-enter') && r.anim === 'entra'),
+    JSON.stringify(resultados));
+  medidas['entrada-navbar'] = resultados;
   await ctx.close();
 }
 
