@@ -1477,3 +1477,10 @@ body:not(.first-load) .match, body:not(.first-load) .sancion,
 body:not(.first-load) .top { animation: none !important; }
 body.route-clasificacion .table-wide.avanzada { touch-action: pan-y; }
 .table-wide.avanzada { max-height: calc(100dvh - 330px); }
+.view-ghost {
+  position: fixed; left: 16px; right: 16px; z-index: 4;
+  pointer-events: none; will-change: transform;
+}
+@media (min-width: 512px) {
+  .view-ghost { left: 50%; right: auto; width: 448px; margin-left: -224px; }
+}

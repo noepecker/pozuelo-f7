@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.3';
+const VERSION = '1.9.4';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1555,6 +1555,7 @@ function viewSwipeTargets() {
     !el.classList.contains('division-row') && !el.classList.contains('team-sticky'));
 }
 function setViewDragOffset(dx) {
+  setViewGhostOffset(dx);
   viewSwipeTargets().forEach(el => {
     el.style.transition = 'none';
     el.style.transform = dx ? `translateX(${dx}px)` : '';
@@ -1562,11 +1563,51 @@ function setViewDragOffset(dx) {
   });
 }
 function clearViewDragOffset(animate = true) {
+  if (viewGhost) {
+    const ghost = viewGhost;
+    ghost.style.transition = animate ? 'transform .28s cubic-bezier(.22,1,.36,1)' : 'none';
+    setViewGhostOffset(0);
+    setTimeout(() => { ghost.remove(); if (viewGhost === ghost) viewGhost = null; }, 300);
+  }
   viewSwipeTargets().forEach(el => {
     el.style.transition = animate ? 'transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease' : 'none';
     el.style.transform = '';
     el.style.opacity = '';
   });
+}
+
+let viewGhost = null;
+function makeViewGhost(dir) {
+  removeViewGhost();
+  const vistas = state.route === 'equipo' ? ['partidos', 'stats'] : ['simple', 'avanzada', 'evolucion'];
+  const key = state.route === 'equipo' ? 'teamView' : 'clasifView';
+  const next = vistas[vistas.indexOf(state[key]) + dir];
+  if (!next) return;
+  const targets = viewSwipeTargets();
+  if (!targets.length) return;
+  const top = targets[0].getBoundingClientRect().top;
+  const current = state[key];
+  state[key] = next;
+  render(true);
+  const html = viewSwipeTargets().map(el => el.outerHTML).join('');
+  state[key] = current;
+  render(true);
+  viewGhost = document.createElement('div');
+  viewGhost.className = 'view-ghost';
+  viewGhost.innerHTML = html;
+  viewGhost.style.top = top + 'px';
+  viewGhost.dataset.dir = dir;
+  document.body.appendChild(viewGhost);
+  setViewGhostOffset(0);
+}
+function setViewGhostOffset(dx) {
+  if (!viewGhost) return;
+  const dir = Number(viewGhost.dataset.dir);
+  viewGhost.style.transform = `translateX(calc(${dir * 100}% + ${dx}px))`;
+}
+function removeViewGhost() {
+  if (viewGhost) viewGhost.remove();
+  viewGhost = null;
 }
 document.addEventListener('pointerdown', event => {
   if (!['equipo', 'clasificacion'].includes(state.route)) return;
@@ -1587,6 +1628,7 @@ document.addEventListener('pointermove', event => {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
     if (Math.abs(dx) <= Math.abs(dy) * 1.4) { viewDrag = null; return; }
     viewDrag.locked = 'x';
+    makeViewGhost(dx < 0 ? 1 : -1);
   }
   if (viewDrag.table) {
     const t = viewDrag.table;
@@ -1621,6 +1663,7 @@ document.addEventListener('pointerup', event => {
   }
   if (!changed) { clearViewDragOffset(); return; }
   suppressClickUntil = performance.now() + 350;
+  removeViewGhost();
   saveVistas();
   document.body.classList.add('switching-view');
   render(true);
