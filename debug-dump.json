@@ -1,0 +1,987 @@
+{
+ "steps": [
+  {
+   "label": "home",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Home",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [],
+   "tables": []
+  },
+  {
+   "label": "Consulta de encuentros",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarEncuentros",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "Filtros",
+    "Buscar",
+    "×",
+    "Aceptar",
+    "Cancelar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlDeporte",
+     "options": 6,
+     "value": "0",
+     "sample": [
+      "0 = ",
+      "6 = BALONCESTO",
+      "7 = FUTBOL",
+      "8 = FUTBOL 7",
+      "1 = FUTBOL SALA"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlCategoria",
+     "options": 14,
+     "value": "0",
+     "sample": [
+      "0 = ",
+      "6 = ALEVIN MIXTO",
+      "3 = BENJAMIN MIXTO",
+      "9 = CADETE FEMENINO",
+      "10 = CADETE MASCULINO"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlGrupos",
+     "options": 29,
+     "value": "",
+     "sample": [
+      " = ",
+      "31,6,3951,6,League,1 = BC ALEVIN GRUPO UNICO",
+      "31,6,3946,3,League,1 = BC BENJAMIN GRUPO A",
+      "31,6,3947,3,League,1 = BC BENJAMIN GRUPO B",
+      "31,6,4008,21,League,2 = BC INFANTIL GRUPO UNICO"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaDesde",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaDesde",
+     "options": 0,
+     "value": "",
+     "sample": []
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaHasta",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaHasta",
+     "options": 0,
+     "value": "",
+     "sample": []
+    }
+   ],
+   "tables": []
+  },
+  {
+   "label": "encuentros 1ª",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarEncuentros",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "Filtros",
+    "Buscar",
+    "×",
+    "Aceptar",
+    "Cancelar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlDeporte",
+     "options": 2,
+     "value": "8",
+     "sample": [
+      "0 = ",
+      "8 = FUTBOL 7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlCategoria",
+     "options": 2,
+     "value": "29",
+     "sample": [
+      "0 = ",
+      "29 = SENIOR MASCULINO F7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlGrupos",
+     "options": 5,
+     "value": "31,8,3976,29,League,1",
+     "sample": [
+      " = ",
+      "31,8,3977,29,League,1 = F7 OPEN 2ª DIVISION",
+      "31,8,3978,29,League,1 = F7 3º DIV. GRUPO A",
+      "31,8,3979,29,League,1 = F7 3º DIV. GRUPO B",
+      "31,8,3976,29,League,1 = F7 OPEN 1ª DIVISIÓN"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaDesde",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaDesde",
+     "options": 19,
+     "value": "1",
+     "sample": [
+      "1 = 1 (18/10/2026)",
+      "2 = 2 (25/10/2026)",
+      "3 = 3 (08/11/2026)",
+      "4 = 4 (15/11/2026)",
+      "5 = 5 (22/11/2026)"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaHasta",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaHasta",
+     "options": 19,
+     "value": "19",
+     "sample": [
+      "1 = 1 (18/10/2026)",
+      "2 = 2 (25/10/2026)",
+      "3 = 3 (08/11/2026)",
+      "4 = 4 (15/11/2026)",
+      "5 = 5 (22/11/2026)"
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    }
+   ]
+  },
+  {
+   "label": "encuentros 2ª",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarEncuentros",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "Filtros",
+    "Buscar",
+    "×",
+    "Aceptar",
+    "Cancelar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlDeporte",
+     "options": 2,
+     "value": "8",
+     "sample": [
+      "0 = ",
+      "8 = FUTBOL 7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlCategoria",
+     "options": 2,
+     "value": "29",
+     "sample": [
+      "0 = ",
+      "29 = SENIOR MASCULINO F7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlGrupos",
+     "options": 5,
+     "value": "31,8,3977,29,League,1",
+     "sample": [
+      " = ",
+      "31,8,3977,29,League,1 = F7 OPEN 2ª DIVISION",
+      "31,8,3978,29,League,1 = F7 3º DIV. GRUPO A",
+      "31,8,3979,29,League,1 = F7 3º DIV. GRUPO B",
+      "31,8,3976,29,League,1 = F7 OPEN 1ª DIVISIÓN"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaDesde",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaDesde",
+     "options": 19,
+     "value": "1",
+     "sample": [
+      "1 = 1 (18/10/2026)",
+      "2 = 2 (25/10/2026)",
+      "3 = 3 (08/11/2026)",
+      "4 = 4 (15/11/2026)",
+      "5 = 5 (22/11/2026)"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaHasta",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaHasta",
+     "options": 19,
+     "value": "19",
+     "sample": [
+      "1 = 1 (18/10/2026)",
+      "2 = 2 (25/10/2026)",
+      "3 = 3 (08/11/2026)",
+      "4 = 4 (15/11/2026)",
+      "5 = 5 (22/11/2026)"
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 11
+    }
+   ]
+  },
+  {
+   "label": "encuentros 3ªA",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarEncuentros",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "Filtros",
+    "Buscar",
+    "×",
+    "Aceptar",
+    "Cancelar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlDeporte",
+     "options": 2,
+     "value": "8",
+     "sample": [
+      "0 = ",
+      "8 = FUTBOL 7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlCategoria",
+     "options": 2,
+     "value": "29",
+     "sample": [
+      "0 = ",
+      "29 = SENIOR MASCULINO F7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlGrupos",
+     "options": 5,
+     "value": "31,8,3978,29,League,1",
+     "sample": [
+      " = ",
+      "31,8,3977,29,League,1 = F7 OPEN 2ª DIVISION",
+      "31,8,3978,29,League,1 = F7 3º DIV. GRUPO A",
+      "31,8,3979,29,League,1 = F7 3º DIV. GRUPO B",
+      "31,8,3976,29,League,1 = F7 OPEN 1ª DIVISIÓN"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaDesde",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaDesde",
+     "options": 13,
+     "value": "1",
+     "sample": [
+      "1 = 1 (17/10/2026)",
+      "2 = 2 (24/10/2026)",
+      "3 = 3 (07/11/2026)",
+      "4 = 4 (14/11/2026)",
+      "5 = 5 (21/11/2026)"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaHasta",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaHasta",
+     "options": 13,
+     "value": "13",
+     "sample": [
+      "1 = 1 (17/10/2026)",
+      "2 = 2 (24/10/2026)",
+      "3 = 3 (07/11/2026)",
+      "4 = 4 (14/11/2026)",
+      "5 = 5 (21/11/2026)"
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    }
+   ]
+  },
+  {
+   "label": "encuentros 3ªB",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarEncuentros",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "Filtros",
+    "Buscar",
+    "×",
+    "Aceptar",
+    "Cancelar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlDeporte",
+     "options": 2,
+     "value": "8",
+     "sample": [
+      "0 = ",
+      "8 = FUTBOL 7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlCategoria",
+     "options": 7,
+     "value": "29",
+     "sample": [
+      "0 = ",
+      "6 = ALEVIN MIXTO",
+      "3 = BENJAMIN MIXTO",
+      "21 = INFANTIL MASC.",
+      "24 = PREBENJAMIN MIXTO"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlGrupos",
+     "options": 15,
+     "value": "31,8,3979,29,League,1",
+     "sample": [
+      " = ",
+      "31,8,3977,29,League,1 = F7 OPEN 2ª DIVISION",
+      "31,8,3978,29,League,1 = F7 3º DIV. GRUPO A",
+      "31,8,3979,29,League,1 = F7 3º DIV. GRUPO B",
+      "31,8,3929,6,League,1 = F7 ALEVIN GRUPO A"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaDesde",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaDesde",
+     "options": 13,
+     "value": "1",
+     "sample": [
+      "1 = 1 (17/10/2026)",
+      "2 = 2 (24/10/2026)",
+      "3 = 3 (07/11/2026)",
+      "4 = 4 (14/11/2026)",
+      "5 = 5 (21/11/2026)"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarEncuentros_uConsultarEncuentrosConsultar_ddlJornadaHasta",
+     "name": "ctl00$ContentFixedSection$uConsultarEncuentros$uConsultarEncuentrosConsultar$ddlJornadaHasta",
+     "options": 13,
+     "value": "13",
+     "sample": [
+      "1 = 1 (17/10/2026)",
+      "2 = 2 (24/10/2026)",
+      "3 = 3 (07/11/2026)",
+      "4 = 4 (14/11/2026)",
+      "5 = 5 (21/11/2026)"
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    },
+    {
+     "id": "",
+     "cls": "table",
+     "rows": 8
+    }
+   ]
+  },
+  {
+   "label": "home",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Home",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [],
+   "tables": []
+  },
+  {
+   "label": "Consulta de clasificaciones",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarClasificaciones",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "Filtros",
+    "Buscar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlDeporte",
+     "options": 6,
+     "value": "0",
+     "sample": [
+      "0 = ",
+      "6 = BALONCESTO",
+      "7 = FUTBOL",
+      "8 = FUTBOL 7",
+      "1 = FUTBOL SALA"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlCategoria",
+     "options": 14,
+     "value": "0",
+     "sample": [
+      "0 = ",
+      "6 = ALEVIN MIXTO",
+      "3 = BENJAMIN MIXTO",
+      "9 = CADETE FEMENINO",
+      "10 = CADETE MASCULINO"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlGrupos",
+     "options": 29,
+     "value": "",
+     "sample": [
+      " = ",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"6\",\"COD_GRUPO\":\"3951\",\"COD_CATEGORIA\":\"6\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = BC ALEVIN GRUPO UNICO",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"6\",\"COD_GRUPO\":\"3946\",\"COD_CATEGORIA\":\"3\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = BC BENJAMIN GRUPO A",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"6\",\"COD_GRUPO\":\"3947\",\"COD_CATEGORIA\":\"3\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = BC BENJAMIN GRUPO B",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"6\",\"COD_GRUPO\":\"4008\",\"COD_CATEGORIA\":\"21\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = BC INFANTIL GRUPO UNICO"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlJornada",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlJornada",
+     "options": 0,
+     "value": "",
+     "sample": []
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlTipoClasificacion",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlTipoClasificacion",
+     "options": 0,
+     "value": "",
+     "sample": []
+    }
+   ],
+   "tables": []
+  },
+  {
+   "label": "error",
+   "url": "https://deportes.pozuelodealarcon.org/reservas/Modulos/VentaServicios/Competiciones/ConsultarClasificaciones",
+   "title": "Pozuelo de Alarcón",
+   "buttons": [
+    "Toggle navigation",
+    "×",
+    "×",
+    "x",
+    "Filtros",
+    "Buscar",
+    "Aceptar",
+    "×",
+    "Cerrar sesión",
+    "Cancelar",
+    "×",
+    "Aceptar"
+   ],
+   "selects": [
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlTemporada",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlTemporada",
+     "options": 2,
+     "value": "31",
+     "sample": [
+      "30 = 2025-2026",
+      "31 = 2026-2027"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlDeporte",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlDeporte",
+     "options": 2,
+     "value": "8",
+     "sample": [
+      "0 = ",
+      "8 = FUTBOL 7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlCategoria",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlCategoria",
+     "options": 2,
+     "value": "29",
+     "sample": [
+      "0 = ",
+      "29 = SENIOR MASCULINO F7"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlGrupos",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlGrupos",
+     "options": 5,
+     "value": "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"8\",\"COD_GRUPO\":\"3976\",\"COD_CATEGORIA\":\"29\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"}",
+     "sample": [
+      " = ",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"8\",\"COD_GRUPO\":\"3977\",\"COD_CATEGORIA\":\"29\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = F7 OPEN 2ª DIVISION",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"8\",\"COD_GRUPO\":\"3978\",\"COD_CATEGORIA\":\"29\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = F7 3º DIV. GRUPO A",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"8\",\"COD_GRUPO\":\"3979\",\"COD_CATEGORIA\":\"29\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = F7 3º DIV. GRUPO B",
+      "{\"COD_TEMPORADA\":\"31\",\"COD_DEPORTE\":\"8\",\"COD_GRUPO\":\"3976\",\"COD_CATEGORIA\":\"29\",\"LIGA_ELIM\":\"League\",\"CLA_GENERAL\":\"Clasificación general\"} = F7 OPEN 1ª DIVISIÓN"
+     ]
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlJornada",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlJornada",
+     "options": 0,
+     "value": "",
+     "sample": []
+    },
+    {
+     "id": "ContentFixedSection_uConsultarClasificaciones_uConsultarClasificacionesConsultar_ddlTipoClasificacion",
+     "name": "ctl00$ContentFixedSection$uConsultarClasificaciones$uConsultarClasificacionesConsultar$ddlTipoClasificacion",
+     "options": 0,
+     "value": "",
+     "sample": []
+    }
+   ],
+   "tables": []
+  }
+ ]
+}
