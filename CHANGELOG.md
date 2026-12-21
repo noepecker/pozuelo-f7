@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.8 — 21 de diciembre de 2026
+
+- Pastilla con muelle real: se pasa, vuelve poco a poco y rebota dos veces cada vez más corto hasta asentarse.
+
 ## 1.10.7 — 21 de diciembre de 2026
 
 - Pastilla más fluida: rebote corto y suave, sin pasarse ni volver de golpe.

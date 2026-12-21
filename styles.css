@@ -1495,7 +1495,7 @@ body.route-equipo, body.route-clasificacion { touch-action: pan-y; }
   width: calc((100% - 6px - (var(--pill-n) - 1) * 2px) / var(--pill-n));
   background: var(--surface); border-radius: 8px;
   box-shadow: 0 1px 4px rgba(23, 32, 26, .10);
-  transform: translateX(calc((var(--pill-i) + var(--pill-progress, 0)) * (100% + 2px))) scaleX(calc(1 + var(--pill-progress, 0) * var(--pill-progress, 0) * .06));
+  transform: translateX(calc((var(--pill-i) + var(--pill-progress, 0)) * (100% + 2px))) scaleX(calc(1 + var(--pill-progress, 0) * var(--pill-progress, 0) * .12));
   transition: transform .38s cubic-bezier(.34,1.18,.64,1);
   pointer-events: none;
 }
