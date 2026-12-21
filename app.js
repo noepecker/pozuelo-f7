@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.13.1';
+const VERSION = '1.13.2';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1477,8 +1477,9 @@ function syncSnap(ctx, force = false) {
   if (force || nearest !== ctx.index) {
     ctx.index = nearest;
     ctx.panels.forEach((panel, i) => {
-      if (i === nearest) { panel.removeAttribute('inert'); panel.removeAttribute('aria-hidden'); }
-      else { panel.setAttribute('inert', ''); panel.setAttribute('aria-hidden', 'true'); }
+      panel.removeAttribute('inert');
+      if (i === nearest) panel.removeAttribute('aria-hidden');
+      else panel.setAttribute('aria-hidden', 'true');
     });
     if (ctx.kind === 'equipo' || ctx.kind === 'clasif') {
       const view = SNAP_VIEWS[ctx.kind][nearest];

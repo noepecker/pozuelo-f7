@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.13.2 — 21 de diciembre de 2026
+
+- Fuera el atributo inert de los paneles: bloqueaba el primer toque tras el swipe.
+
 ## 1.13.1 — 21 de diciembre de 2026
 
 - El snap se asienta al soltar el dedo: sin inercia residual que se coma el siguiente toque.
