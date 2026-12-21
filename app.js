@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.5';
+const VERSION = '1.9.6';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1616,7 +1616,7 @@ document.addEventListener('pointerdown', event => {
   const table = event.target.closest('.table-wide.avanzada');
   viewDrag = {
     id: event.pointerId, x0: event.clientX, y0: event.clientY, locked: null,
-    table, tableScroll0: table ? table.scrollLeft : 0,
+    table, tableScroll0: table ? table.scrollLeft : 0, samples: [{x:event.clientX,t:performance.now()}],
     fromFixed: !table,
   };
 });
@@ -1643,17 +1643,23 @@ document.addEventListener('pointermove', event => {
     return;
   }
   viewDrag.dx = dx;
-  setViewDragOffset(dx * .85);
+  viewDrag.samples.push({x:event.clientX,t:performance.now()});
+  viewDrag.samples = viewDrag.samples.filter(sm => performance.now()-sm.t < 110);
+  setViewDragOffset(dx);
 });
 document.addEventListener('pointerup', event => {
   if (!viewDrag || event.pointerId !== viewDrag.id) return;
   const dx = viewDrag.dx || 0;
   const locked = viewDrag.locked;
   const fromTable = viewDrag.fromTable;
+  const samples = viewDrag.samples || [];
   viewDrag = null;
+  const velocity = samples.length > 1
+    ? (samples[samples.length-1].x - samples[0].x) / Math.max(1, samples[samples.length-1].t - samples[0].t) : 0;
+  const projected = dx + velocity * 160;
   const umbral = fromTable ? 120 : 56;
-  if (locked !== 'x' || Math.abs(dx) < umbral) { clearViewDragOffset(); return; }
-  const dir = dx < 0 ? 1 : -1;
+  if (locked !== 'x' || Math.abs(projected) < umbral) { clearViewDragOffset(); return; }
+  const dir = projected < 0 ? 1 : -1;
   let changed = false;
   if (state.route === 'equipo') {
     const vistas = ['partidos', 'stats'];
@@ -1666,20 +1672,26 @@ document.addEventListener('pointerup', event => {
   }
   if (!changed) { clearViewDragOffset(); return; }
   suppressClickUntil = performance.now() + 350;
-  removeViewGhost();
   saveVistas();
+  const width = innerWidth;
+  const dur = Math.max(160, Math.min(320, 300 - Math.abs(velocity) * 70));
+  viewSwipeTargets().forEach(el => {
+    el.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1), opacity ${dur}ms ease`;
+    el.style.transform = `translateX(${-dir * width}px)`;
+    el.style.opacity = '.6';
+  });
+  if (viewGhost) {
+    viewGhost.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1)`;
+    viewGhost.style.transform = 'translateX(0)';
+  }
+  setTimeout(() => {
   document.body.classList.add('switching-view');
   render(true);
   setTimeout(() => document.body.classList.remove('switching-view'), 80);
   window.scrollTo(0, 0);
-  // La vista nueva entra desde el lado contrario, sin animación de carga.
-  viewSwipeTargets().forEach(el => {
-    el.style.transition = 'none';
-    el.style.transform = `translateX(${dir * 46}px)`;
-    el.style.opacity = '.35';
-  });
-  requestAnimationFrame(() => requestAnimationFrame(() => clearViewDragOffset()));
   if (state.route === 'equipo') window.scrollTo(0, 70);
+  removeViewGhost();
+  }, dur);
 });
 document.addEventListener('pointercancel', () => {
   if (viewDrag) clearViewDragOffset();

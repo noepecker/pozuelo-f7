@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.6 — 21 de diciembre de 2026
+
+- Pestañas como un pager nativo: seguimiento 1:1 con el dedo, decisión por velocidad al soltar y asentado continuo sin salto entre la vista que sale y la que entra.
+
 ## 1.9.5 — 21 de diciembre de 2026
 
 - En la tabla avanzada hace falta arrastrar más allá del límite para cambiar de vista, con resistencia, para no saltar de pestaña explorándola.
