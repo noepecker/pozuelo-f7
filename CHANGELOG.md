@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.4 — 21 de diciembre de 2026
+
+- Al pasar de jornada con swipe o flechas ya no se refresca toda la página, solo cambia el panel.
+
 ## 1.8.3 — 21 de diciembre de 2026
 
 - La cabecera enseña «Sync» con punto de estado en vez de la fecha en frase. Ámbar si los datos llevan más de una semana sin actualizarse.

@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.8.3';
+const VERSION = '1.8.4';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1022,7 +1022,7 @@ function jornadaPanelHTML(group, j) {
 // Cambio de jornada sin re-render: la tira se desplaza desde donde está
 // hasta centrar la elegida y el panel entra desde su lado. Vale igual
 // para saltos cortos y largos, y en los extremos se queda al borde.
-function setJornadaInPlace(target) {
+function setJornadaInPlace(target, animatePanel = true) {
   const group = groupById(state.groupId);
   const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
   const from = state.jornadaByGroup[group.id];
@@ -1064,8 +1064,10 @@ function setJornadaInPlace(target) {
     setPagerOffset(els, 0);
     const panel = els.panels[1];
     panel.classList.remove('panel-in-right', 'panel-in-left');
-    void panel.offsetWidth;
-    panel.classList.add(dir > 0 ? 'panel-in-right' : 'panel-in-left');
+    if (animatePanel) {
+      void panel.offsetWidth;
+      panel.classList.add(dir > 0 ? 'panel-in-right' : 'panel-in-left');
+    }
     sizePager();
   }
 }
@@ -1410,7 +1412,7 @@ function settlePager(dir) {
   const next = jornadas[idx + dir];
   if (dir !== 0 && next == null) dir = 0;
   if (reducedMotion()) {
-    if (dir !== 0) { state.jornadaByGroup[group.id] = next; render(true); }
+    if (dir !== 0) setJornadaInPlace(next, false);
     else setPagerOffset(els, 0);
     return;
   }
@@ -1423,7 +1425,7 @@ function settlePager(dir) {
   const finish = () => {
     if (done) return; done = true;
     els.track.removeEventListener('transitionend', finish);
-    if (dir !== 0) { state.jornadaByGroup[group.id] = next; render(true); }
+    if (dir !== 0) setJornadaInPlace(next, false);
   };
   els.track.addEventListener('transitionend', finish);
   setTimeout(finish, 420);
