@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.1 — 21 de diciembre de 2026
+
+- Arreglo del swipe entre vistas en móvil: el navegador se quedaba el gesto horizontal.
+
 ## 1.9.0 — 21 de diciembre de 2026
 
 - Swipe lateral para cambiar de vista en Equipo y en Clasificación. En la tabla avanzada el gesto vale desde los bordes, dentro manda el scroll de la tabla.

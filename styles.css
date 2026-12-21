@@ -1464,3 +1464,7 @@ main.view-in-right .match, main.view-in-left .match { animation: none; }
   from { opacity: .3; transform: translateX(-42px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Swipe entre vistas: el gesto horizontal lo lleva la app, el vertical la página */
+body.route-equipo main, body.route-clasificacion main { touch-action: pan-y; }
+body.route-clasificacion .table-wide.avanzada { touch-action: pan-x pan-y; }
