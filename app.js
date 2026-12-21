@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.3';
+const VERSION = '1.10.4';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -583,7 +583,8 @@ function viewSwitchHTML(kind, active) {
        ['evolucion', 'Evolución', '<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>']]
     : [['partidos', 'Partidos', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
        ['stats', 'Estadísticas', '<path d="M5 20V10M12 20V4M19 20v-7"/>']];
-  return `<div class="view-switch" role="group" aria-label="Vista">${opts.map(([id, label, icon]) => `
+  const activeIndex = Math.max(0, opts.findIndex(([id]) => id === active));
+  return `<div class="view-switch" role="group" aria-label="Vista" style="--pill-n:${opts.length};--pill-i:${activeIndex}"><span class="view-pill" aria-hidden="true"></span>${opts.map(([id, label, icon]) => `
     <button type="button" data-${kind}-view="${id}" aria-pressed="${active === id}" aria-label="${label}" title="${label}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
     </button>`).join('')}</div>`;
@@ -1556,19 +1557,17 @@ function viewSwipeTargets() {
 }
 function setSwitchDrag(dx) {
   const sw = document.querySelector('.view-switch');
-  if (!sw) return;
-  const active = sw.querySelector('button[aria-pressed="true"]');
-  if (!active) return;
+  const pill = sw?.querySelector('.view-pill');
+  if (!pill) return;
   const progress = Math.max(-1, Math.min(1, -dx / innerWidth));
-  const paso = active.offsetWidth + 4;
-  const stretch = 1.06 + Math.min(.18, Math.abs(progress) * .5);
-  active.style.transition = 'none';
-  active.style.transform = `translateX(${progress * paso}px) scaleX(${stretch}) scaleY(${1 - Math.abs(progress) * .08})`;
+  pill.style.transition = 'none';
+  pill.style.setProperty('--pill-progress', progress);
 }
 function clearSwitchDrag() {
-  const sw = document.querySelector('.view-switch');
-  if (!sw) return;
-  sw.querySelectorAll('button').forEach(b => { b.style.transition = ''; b.style.transform = ''; });
+  const pill = document.querySelector('.view-switch .view-pill');
+  if (!pill) return;
+  pill.style.transition = '';
+  pill.style.setProperty('--pill-progress', 0);
 }
 function setViewDragOffset(dx) {
   setViewGhostOffset(dx);
@@ -1728,11 +1727,10 @@ document.addEventListener('pointerup', event => {
   if (!changed) { clearViewDragOffset(); return; }
   suppressClickUntil = performance.now() + 350;
   saveVistas();
-  const swActive = document.querySelector('.view-switch button[aria-pressed="true"]');
-  if (swActive) {
-    const paso = swActive.offsetWidth + 4;
-    swActive.style.transition = 'transform .38s cubic-bezier(.34,1.56,.64,1)';
-    swActive.style.transform = `translateX(${dir * paso}px) scale(1.06)`;
+  const pill = document.querySelector('.view-switch .view-pill');
+  if (pill) {
+    pill.style.transition = 'transform .38s cubic-bezier(.34,1.56,.64,1)';
+    pill.style.setProperty('--pill-progress', dir);
   }
   const width = innerWidth;
   const dur = Math.max(160, Math.min(320, 300 - Math.abs(velocity) * 70));

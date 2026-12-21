@@ -27,3 +27,15 @@ test('build genera la PWA completa en dist', () => {
   const manifest = JSON.parse(leer('dist/manifest.webmanifest'));
   assert.ok(manifest.name && manifest.icons.length >= 2, 'manifest instalable');
 });
+
+test('pager sin saltos: anchos, pastilla y scroll preservado', () => {
+  const css = leer('styles.css');
+  const js = leer('app.js');
+  assert.match(css, /\.app \{[^}]*padding: 22px 20px/);
+  assert.match(css, /\.view-ghost \{\s*position: fixed; left: 20px; right: 20px;/);
+  assert.match(css, /\.view-switch \.view-pill \{/);
+  assert.match(js, /class="view-pill"/);
+  assert.match(js, /const scrollAntes = window\.scrollY;/);
+  assert.match(js, /window\.scrollTo\(0, scrollAntes\);/);
+  assert.doesNotMatch(js, /swActive\.style\.transform/);
+});

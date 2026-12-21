@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.4 — 21 de diciembre de 2026
+
+- Pastilla del selector como fondo blanco independiente: se mueve y estira con el dedo sin arrastrar el icono, con tests del pager.
+
 ## 1.10.3 — 21 de diciembre de 2026
 
 - La pastilla del selector completa el recorrido hasta el siguiente estado con rebote, sin salto al soltar.
