@@ -1448,3 +1448,19 @@ body.route-ajustes .set-row { padding: 10px 16px; }
 
 /* La entrada escalonada es al llegar a la pantalla, no al cambiar de jornada */
 .pager-panel .match { animation: none; }
+
+/* Swipe entre vistas: entra desde su lado, sin repetir la carga escalonada */
+main.view-in-right > *, main.view-in-left > * {
+  animation: view-in .3s cubic-bezier(.22,.8,.3,1) both;
+}
+main.view-in-left > * { animation-name: view-in-left; }
+main.view-in-right .trow, main.view-in-left .trow,
+main.view-in-right .match, main.view-in-left .match { animation: none; }
+@keyframes view-in {
+  from { opacity: .3; transform: translateX(42px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes view-in-left {
+  from { opacity: .3; transform: translateX(-42px); }
+  to { opacity: 1; transform: none; }
+}

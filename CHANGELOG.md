@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.0 — 21 de diciembre de 2026
+
+- Swipe lateral para cambiar de vista en Equipo y en Clasificación. En la tabla avanzada el gesto vale desde los bordes, dentro manda el scroll de la tabla.
+
 ## 1.8.8 — 21 de diciembre de 2026
 
 - Contenido y selector de jornada cambian a la vez y se puede encadenar swipe rápido sin que se atasque ni vuelva atrás.
