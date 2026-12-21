@@ -27,27 +27,3 @@ test('build genera la PWA completa en dist', () => {
   const manifest = JSON.parse(leer('dist/manifest.webmanifest'));
   assert.ok(manifest.name && manifest.icons.length >= 2, 'manifest instalable');
 });
-
-test('pager sin saltos: anchos, pastilla y scroll preservado', () => {
-  const css = leer('styles.css');
-  const js = leer('app.js');
-  assert.match(css, /\.app \{[^}]*padding: 22px 20px/);
-  assert.match(css, /\.view-ghost \{\s*position: fixed; left: 20px; right: 20px;/);
-  assert.match(css, /\.view-switch \.view-pill \{/);
-  assert.match(js, /class="view-pill"/);
-  assert.match(js, /const scrollAntes = window\.scrollY;/);
-  assert.match(js, /window\.scrollTo\(0, scrollAntes\);/);
-  assert.doesNotMatch(js, /swActive\.style\.transform/);
-  assert.doesNotMatch(css, /abs\(var\(--pill-progress/);
-});
-
-test('alturas finales del pager: stats y calendario sin mini salto', () => {
-  const css = leer('styles.css');
-  const js = leer('app.js');
-  // Calendario aterriza con el ancla a 250px y la vista entrante ya entra ahí.
-  assert.match(css, /body\.route-equipo \.team-match \{ scroll-margin-top: 250px; \}/);
-  assert.match(js, /ghostShiftY = 240.375 - \(anchor\.getBoundingClientRect\(\)\.top - firstTop\);/);
-  // Stats aterriza con scroll 70 y la vista entrante entra a esa altura final.
-  assert.match(js, /ghostShiftY = docTop - Math\.max\(0, Math\.min\(70, maxScroll\)\) - 4;/);
-  assert.match(js, /window\.scrollTo\(0, 70\);/);
-});

@@ -1,0 +1,402 @@
+// Verificación del pager nativo con gestos táctiles reales (CDP
+// Input.dispatchTouchEvent) y mediciones de geometría en píxeles.
+// Uso: node scripts/verificar-pager.mjs [--capturas]
+// Sale con código 1 si alguna aserción falla. No forma parte de
+// `npm test` porque necesita el Chromium de Playwright; en CI lo
+// ejecuta el workflow de tests tras instalarlo.
+import { chromium } from 'playwright';
+import http from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CAPTURAS = process.argv.includes('--capturas');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const server = http.createServer(async (req, res) => {
+  try {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p === '/') p = '/index.html';
+    const data = await readFile(path.join(ROOT, p));
+    res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream',
+      'cache-control': 'no-store' });
+    res.end(data);
+  } catch { res.writeHead(404); res.end('nf'); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch();
+if (CAPTURAS) await mkdir(path.join(ROOT, 'previews'), { recursive: true });
+
+const fallos = [];
+const medidas = {};
+function check(nombre, ok, detalle) {
+  if (!ok) fallos.push(`${nombre}: ${detalle}`);
+  return ok;
+}
+const cerca = (a, b, tol = 1.5) => Math.abs(a - b) <= tol;
+
+async function newPage({ width = 412, height = 915, hash = 'clasificacion', vistas = {} } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height },
+    hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await ctx.addInitScript(v => {
+    localStorage.setItem('pozuelo-f7-favorito', JSON.stringify({ groupId: '2', team: 'ACHUCHALE' }));
+    localStorage.setItem('pozuelo-f7-vistas', JSON.stringify(v));
+  }, vistas);
+  const page = await ctx.newPage();
+  page.on('pageerror', e => fallos.push('pageerror: ' + e.message));
+  await page.goto(`${BASE}/#${hash}`, { waitUntil: 'load' });
+  await page.waitForFunction(() =>
+    document.querySelector('[data-snap-pager], main .table, main .matches'));
+  await page.waitForTimeout(650);
+  const cdp = await ctx.newCDPSession(page);
+  return { ctx, page, cdp };
+}
+const touch = (cdp, type, pts) =>
+  cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y]) => ({ x, y, id: 1 })) });
+async function drag(cdp, page, x0, y0, x1, y1, { steps = 16, stepMs = 16, holdMs = 0, release = true } = {}) {
+  await touch(cdp, 'touchStart', [[x0, y0]]);
+  for (let i = 1; i <= steps; i++) {
+    await touch(cdp, 'touchMove', [[x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps]]);
+    if (stepMs) await page.waitForTimeout(stepMs);
+  }
+  if (holdMs) await page.waitForTimeout(holdMs);
+  if (release) await touch(cdp, 'touchEnd', []);
+}
+// Un solo gesto con pausa a mitad para medir y fotografiar sin soltar.
+async function dragConMitad(cdp, page, x0, y, xmid, x1, enMitad) {
+  await touch(cdp, 'touchStart', [[x0, y]]);
+  const pasos = 14;
+  for (let i = 1; i <= pasos; i++) {
+    await touch(cdp, 'touchMove', [[x0 + (xmid - x0) * i / pasos, y]]);
+    await page.waitForTimeout(16);
+  }
+  await page.waitForTimeout(120);
+  await enMitad();
+  for (let i = 1; i <= 10; i++) {
+    await touch(cdp, 'touchMove', [[xmid + (x1 - xmid) * i / 10, y]]);
+    await page.waitForTimeout(14);
+  }
+  await touch(cdp, 'touchEnd', []);
+}
+async function tap(cdp, page, x, y) {
+  await touch(cdp, 'touchStart', [[x, y]]);
+  await page.waitForTimeout(60);
+  await touch(cdp, 'touchEnd', []);
+}
+const rects = (page, sels) => page.evaluate(sels => {
+  const o = { scrollY, hash: location.hash,
+    title: document.getElementById('page-title').textContent,
+    teamHead: document.querySelector('.team-head h1')?.textContent || null };
+  for (const [k, s] of Object.entries(sels)) {
+    const el = document.querySelector(s);
+    if (!el) { o[k] = null; continue; }
+    const r = el.getBoundingClientRect();
+    o[k] = { left: +r.left.toFixed(2), right: +r.right.toFixed(2), top: +r.top.toFixed(2),
+      bottom: +r.bottom.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) };
+    if (el.classList.contains('avanzada'))
+      o[k].scroll = { left: el.scrollLeft, max: el.scrollWidth - el.clientWidth, top: el.scrollTop };
+    if (el.hasAttribute('data-snap-pager')) o[k].scrollLeft = el.scrollLeft;
+  }
+  o.pressed = [...document.querySelectorAll('.view-switch button')]
+    .map(b => b.getAttribute('aria-pressed'));
+  return o;
+}, sels);
+async function startRec(page) {
+  await page.evaluate(() => {
+    window.__rec = [];
+    const step = () => {
+      const q = s => document.querySelector(s);
+      const R = el => { if (!el) return null; const r = el.getBoundingClientRect();
+        return { l: +r.left.toFixed(2), r: +r.right.toFixed(2), t: +r.top.toFixed(2),
+          w: +r.width.toFixed(2), h: +r.height.toFixed(2) }; };
+      window.__rec.push({ nav: R(q('.nav')), pill: R(q('.view-pill')), sw: R(q('.view-switch')),
+        pagerLeft: q('[data-snap-pager]')?.scrollLeft ?? null, scrollY });
+      if (window.__recOn) requestAnimationFrame(step);
+    };
+    window.__recOn = true; requestAnimationFrame(step);
+  });
+}
+async function stopRec(page) {
+  const rec = await page.evaluate(() => { window.__recOn = false; return window.__rec; });
+  const navTops = [...new Set(rec.map(s => s.nav?.t).filter(v => v != null))];
+  const pill = rec.map(s => s.pill).filter(Boolean);
+  const sw = rec.map(s => s.sw).filter(Boolean);
+  let maxJump = 0;
+  for (let i = 1; i < pill.length; i++)
+    maxJump = Math.max(maxJump, Math.abs(pill[i].l - pill[i - 1].l), Math.abs(pill[i].r - pill[i - 1].r));
+  return { frames: rec.length, navTops,
+    pillLeftMin: pill.length ? Math.min(...pill.map(r => r.l)) : null,
+    pillRightMax: pill.length ? Math.max(...pill.map(r => r.r)) : null,
+    swLeft: sw[0]?.l, swRight: sw[0]?.r, pillMaxFrameJump: +maxJump.toFixed(2),
+    pagerLefts: rec.map(s => s.pagerLeft).filter(v => v != null) };
+}
+const foto = async (page, nombre) => {
+  if (CAPTURAS) await page.screenshot({ path: path.join(ROOT, 'previews', nombre + '.png') });
+};
+
+/* Equipo: swipe rápido stats->calendario, navbar quieto y toque siguiente */
+for (const destino of ['nav', 'gear', 'equipo']) {
+  const { ctx, page, cdp } = await newPage({ hash: 'equipo',
+    vistas: { teamView: 'stats', clasifView: 'simple', groupId: '2' } });
+  const antes = await rects(page, { nav: '.nav' });
+  await startRec(page);
+  await drag(cdp, page, 70, 520, 330, 520, { steps: 7, stepMs: 11 });
+  if (destino === 'nav') await tap(cdp, page, 60, 865);
+  else if (destino === 'gear') await tap(cdp, page, 372, 44);
+  else { await page.waitForTimeout(700); await tap(cdp, page, 120, 300); }
+  await page.waitForTimeout(900);
+  const rec = await stopRec(page);
+  const despues = await rects(page, { nav: '.nav', anchor: '[data-team-anchor]' });
+  medidas[`equipo-rapido+toque-${destino}`] = { antes, rec, despues };
+  check(`navbar quieto (${destino})`, rec.navTops.length === 1 && cerca(rec.navTops[0], antes.nav.top),
+    `navTop=${rec.navTops}`);
+  if (destino === 'nav') check('toque navbar tras swipe', despues.hash === '#partidos', despues.hash);
+  if (destino === 'gear') check('toque ajustes tras swipe', despues.hash === '#ajustes', despues.hash);
+  if (destino === 'equipo') check('toque equipo tras swipe', despues.teamHead && despues.teamHead !== 'ACHUCHALE',
+    `teamHead=${despues.teamHead}`);
+  await ctx.close();
+}
+
+/* Equipo: mitad (hueco 20) y aterrizaje exacto en ambos sentidos */
+for (const [nombre, vista, x0, xmid, x1] of [
+  ['cal-a-stats', 'partidos', 340, 200, 40], ['stats-a-cal', 'stats', 70, 210, 370]]) {
+  const { ctx, page, cdp } = await newPage({ hash: 'equipo', vistas: { teamView: vista, groupId: '2' } });
+  await foto(page, `pager-equipo-${nombre}-salida`);
+  let mitad;
+  await dragConMitad(cdp, page, x0, 520, xmid, x1, async () => {
+    mitad = await rects(page, {
+      cal: '[data-view="partidos"] .team-matches', stats: '[data-view="stats"] .glance',
+      pill: '.view-pill', sw: '.view-switch', nav: '.nav' });
+    await foto(page, `pager-equipo-${nombre}-mitad`);
+  });
+  const hueco = mitad.stats.left - mitad.cal.right;
+  check(`hueco equipo ${nombre}`, cerca(hueco, 20), `hueco=${hueco}`);
+  check(`pastilla dentro equipo ${nombre}`,
+    mitad.pill.left >= mitad.sw.left + 2.5 && mitad.pill.right <= mitad.sw.right - 2.5,
+    JSON.stringify(mitad.pill));
+  await page.waitForTimeout(900);
+  const aterrizado = await rects(page, {
+    cal: '[data-view="partidos"] .team-matches', anchor: '[data-team-anchor]',
+    sanciones: '.team-sanciones', stats: '[data-view="stats"] .glance',
+    pill: '.view-pill', nav: '.nav' });
+  await foto(page, `pager-equipo-${nombre}-aterrizado`);
+  medidas[`equipo-${nombre}`] = { mitad, hueco, aterrizado };
+  if (nombre === 'stats-a-cal') {
+    check('ancla calendario a 250', cerca(aterrizado.anchor.top, 250), `top=${aterrizado.anchor.top}`);
+    check('calendario ancho 372', cerca(aterrizado.cal.width, 372), `w=${aterrizado.cal.width}`);
+  } else {
+    check('stats arriba del todo', cerca(aterrizado.sanciones.top, 180.38, 2),
+      `top=${aterrizado.sanciones.top}`);
+    check('glance a su altura', cerca(aterrizado.stats.top, 339.64, 2), `top=${aterrizado.stats.top}`);
+  }
+  await ctx.close();
+}
+
+/* Clasificación: mitad (hueco 20 igual que Equipo) y aterrizaje */
+for (const [nombre, vista, x0, xmid, x1, y] of [
+  ['simple-a-avanzada', 'simple', 340, 200, 40, 520],
+  ['avanzada-a-simple', 'avanzada', 200, 300, 390, 35],
+  ['avanzada-a-evolucion', 'avanzada', 200, 110, 30, 35],
+  ['evolucion-a-avanzada', 'evolucion', 60, 200, 370, 520]]) {
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: vista, groupId: '2' } });
+  await foto(page, `pager-clasif-${nombre}-salida`);
+  let mitad;
+  await dragConMitad(cdp, page, x0, y, xmid, x1, async () => {
+    mitad = await rects(page, {
+      simple: '[data-view="simple"] .table', avanzada: '[data-view="avanzada"] .table',
+      evo: '[data-view="evolucion"] .evo', pill: '.view-pill', sw: '.view-switch' });
+    await foto(page, `pager-clasif-${nombre}-mitad`);
+  });
+  const pares = { 'simple-a-avanzada': mitad.avanzada.left - mitad.simple.right,
+    'avanzada-a-simple': mitad.avanzada.left - mitad.simple.right,
+    'avanzada-a-evolucion': mitad.evo.left - mitad.avanzada.right,
+    'evolucion-a-avanzada': mitad.evo.left - mitad.avanzada.right };
+  check(`hueco clasif ${nombre}`, cerca(pares[nombre], 20), `hueco=${pares[nombre]}`);
+  await page.waitForTimeout(900);
+  const aterrizado = await rects(page, {
+    simple: '[data-view="simple"] .table', avanzada: '[data-view="avanzada"] .table',
+    evo: '[data-view="evolucion"] .evo', pill: '.view-pill', nav: '.nav' });
+  await foto(page, `pager-clasif-${nombre}-aterrizado`);
+  medidas[`clasif-${nombre}`] = { mitad, hueco: pares[nombre], aterrizado };
+  const destino = { 'simple-a-avanzada': 'avanzada', 'avanzada-a-simple': 'simple',
+    'avanzada-a-evolucion': 'evo', 'evolucion-a-avanzada': 'avanzada' }[nombre];
+  const el = aterrizado[destino];
+  check(`aterrizaje clasif ${nombre}`, cerca(el.left, destino === 'evo' ? 20 : 12) &&
+    cerca(el.top, destino === 'evo' ? 134.38 : 136.38, 2) &&
+    cerca(el.width, destino === 'evo' ? 372 : 388), JSON.stringify(el));
+  await ctx.close();
+}
+
+/* Avanzada: scroll lateral nativo y paso al pager solo tras el límite */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'avanzada', groupId: '2' } });
+  await drag(cdp, page, 320, 420, 170, 420, { steps: 15, holdMs: 80, release: false });
+  const sMid = await rects(page, { table: '.table.avanzada', pager: '[data-snap-pager]' });
+  await touch(cdp, 'touchEnd', []); await page.waitForTimeout(700);
+  const s1 = await rects(page, { table: '.table.avanzada' });
+  check('scroll lateral tabla', sMid.table.scroll.left > 120 && sMid.table.scroll.left < 155 && s1.pressed[1] === 'true',
+    JSON.stringify({ sMid: sMid.table.scroll, pressed: s1.pressed }));
+  // En el límite derecho: exceso corto vuelve, exceso largo cambia
+  await page.evaluate(() => { const t = document.querySelector('.table.avanzada'); t.scrollLeft = 9999; });
+  await page.waitForTimeout(80);
+  await drag(cdp, page, 340, 420, 260, 420, { steps: 12, holdMs: 80, release: false });
+  const corto = await rects(page, { pager: '[data-snap-pager]' });
+  await touch(cdp, 'touchEnd', []); await page.waitForTimeout(800);
+  const cortoFin = await rects(page, { table: '.table.avanzada' });
+  check('exceso corto con resistencia y vuelta',
+    corto.pager.scrollLeft > 408 && corto.pager.scrollLeft < 408 + 40 &&
+    cortoFin.pressed[1] === 'true',
+    JSON.stringify({ pager: corto.pager.scrollLeft, pressed: cortoFin.pressed }));
+  await drag(cdp, page, 360, 420, 160, 420, { steps: 16, holdMs: 80, release: false });
+  const largo = await rects(page, { pager: '[data-snap-pager]' });
+  await touch(cdp, 'touchEnd', []); await page.waitForTimeout(900);
+  const largoFin = await rects(page, { evo: '[data-view="evolucion"] .evo' });
+  check('exceso largo cambia a evolución',
+    largo.pager.scrollLeft > 408 + 50 && largoFin.pressed[2] === 'true',
+    JSON.stringify({ pager: largo.pager.scrollLeft, pressed: largoFin.pressed }));
+  medidas['avanzada-scroll'] = { sMid, s1, corto, cortoFin, largo, largoFin };
+  await ctx.close();
+}
+
+/* Toque en pestaña: contenido y pastilla se mueven juntos, sin pasar la pared */
+for (const [nombre, hash, vistas, btnSel] of [
+  ['equipo-cal-tap-stats', 'equipo', { teamView: 'partidos', groupId: '2' }, '[data-team-view="stats"]'],
+  ['equipo-stats-tap-cal', 'equipo', { teamView: 'stats', groupId: '2' }, '[data-team-view="partidos"]'],
+  ['clasif-simple-tap-evolucion', 'clasificacion', { clasifView: 'simple', groupId: '2' }, '[data-clasif-view="evolucion"]'],
+  ['clasif-evolucion-tap-simple', 'clasificacion', { clasifView: 'evolucion', groupId: '2' }, '[data-clasif-view="simple"]'],
+]) {
+  const { ctx, page, cdp } = await newPage({ hash, vistas });
+  const btn = await page.evaluate(s => {
+    const r = document.querySelector(s).getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  }, btnSel);
+  await startRec(page);
+  await tap(cdp, page, btn[0], btn[1]);
+  await page.waitForTimeout(1300);
+  const rec = await stopRec(page);
+  const aterrizado = await rects(page, {
+    anchor: '[data-team-anchor]', stats: '[data-view="stats"] .glance',
+    simple: '[data-view="simple"] .table', evo: '[data-view="evolucion"] .evo', pill: '.view-pill' });
+  medidas[`tap-${nombre}`] = { rec, aterrizado };
+  check(`pastilla no pasa la pared (${nombre})`,
+    rec.pillLeftMin >= rec.swLeft + 2.5 && rec.pillRightMax <= rec.swRight - 2.5,
+    `pill=[${rec.pillLeftMin},${rec.pillRightMax}] sw=[${rec.swLeft},${rec.swRight}]`);
+  check(`navbar quieto tap (${nombre})`, rec.navTops.length === 1, `navTop=${rec.navTops}`);
+  if (nombre === 'equipo-stats-tap-cal')
+    check('tap a calendario aterriza en ancla', cerca(aterrizado.anchor.top, 250),
+      `top=${aterrizado.anchor.top}`);
+  if (nombre === 'clasif-simple-tap-evolucion') {
+    const pasoPorAvanzada = rec.pagerLefts.some(v => v > 300 && v < 520);
+    check('tap simple->evolución pasa por avanzada', pasoPorAvanzada,
+      `pagerLefts=${rec.pagerLefts.filter((_, i) => i % 6 === 0)}`);
+    check('tap a evolución aterriza', cerca(aterrizado.evo.left, 20), `left=${aterrizado.evo.left}`);
+  }
+  await ctx.close();
+}
+
+/* Pastilla contra la pared al arrastrar más allá del extremo */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'equipo', vistas: { teamView: 'stats', groupId: '2' } });
+  await drag(cdp, page, 300, 520, 120, 520, { steps: 14, holdMs: 100, release: false });
+  const pared = await rects(page, { pill: '.view-pill', sw: '.view-switch' });
+  await startRec(page);
+  await touch(cdp, 'touchEnd', []);
+  await page.waitForTimeout(800);
+  const rec = await stopRec(page);
+  medidas['pastilla-pared'] = { pared, rec };
+  check('borde exterior no pasa su límite', pared.pill.right <= pared.sw.right - 2.5,
+    JSON.stringify(pared));
+  check('se aplasta contra la pared (interior rebota)',
+    pared.pill.width < 43 && pared.pill.left > 346, JSON.stringify(pared.pill));
+  check('rebote sin pasar la pared', rec.pillRightMax <= rec.swRight - 2.5,
+    `max=${rec.pillRightMax} swRight=${rec.swRight}`);
+  await ctx.close();
+}
+
+/* Sin clic fantasma tras swipe sobre una fila */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'simple', groupId: '2' } });
+  await drag(cdp, page, 340, 520, 90, 520, { steps: 12, stepMs: 14 });
+  await page.waitForTimeout(900);
+  const fin = await rects(page, { table: '.table.avanzada' });
+  medidas['click-fantasma'] = fin;
+  check('sin clic fantasma', fin.hash === '#clasificacion' && fin.pressed[1] === 'true',
+    JSON.stringify(fin));
+  await ctx.close();
+}
+
+/* Partidos: jornadas con el mismo pager */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'partidos', vistas: { groupId: '2' } });
+  const salida = await page.evaluate(() => ({
+    chip: document.querySelector('.jchip-jornada')?.textContent,
+    pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft }));
+  await drag(cdp, page, 340, 520, 80, 520, { steps: 12, stepMs: 14 });
+  await page.waitForTimeout(900);
+  const trasSwipe = await page.evaluate(() => ({
+    chip: document.querySelector('.jchip-jornada')?.textContent,
+    pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft }));
+  check('swipe de jornada cambia el chip', trasSwipe.chip !== salida.chip &&
+    Math.abs(trasSwipe.pagerLeft - salida.pagerLeft) > 300,
+    JSON.stringify({ salida, trasSwipe }));
+  // Toque en un equipo tras el swipe
+  const equipoBtn = await page.evaluate(() => {
+    const panel = document.querySelectorAll('.jornada-panel')[
+      Math.round(document.querySelector('[data-snap-pager]').scrollLeft / 392)];
+    const btn = [...panel.querySelectorAll('[data-goto-team]')]
+      .find(b => !b.dataset.gotoTeam.endsWith('ACHUCHALE'));
+    const r = btn.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  });
+  await tap(cdp, page, equipoBtn[0], equipoBtn[1]);
+  await page.waitForTimeout(700);
+  const fin = await rects(page, { anchor: '[data-team-anchor]' });
+  check('toque equipo tras swipe de jornada', fin.hash === '#equipo' && fin.teamHead !== 'ACHUCHALE',
+    JSON.stringify(fin));
+  medidas['partidos-jornada'] = { salida, trasSwipe, fin };
+  await ctx.close();
+}
+
+/* 360px: hueco, tabla y aterrizaje */
+{
+  const { ctx, page, cdp } = await newPage({ width: 360, height: 800, hash: 'clasificacion',
+    vistas: { clasifView: 'simple', groupId: '2' } });
+  let mitad;
+  await dragConMitad(cdp, page, 300, 520, 170, 40, async () => {
+    mitad = await rects(page, { simple: '[data-view="simple"] .table',
+      avanzada: '[data-view="avanzada"] .table', pill: '.view-pill', sw: '.view-switch' });
+  });
+  const hueco = mitad.avanzada.left - mitad.simple.right;
+  check('hueco clasif 360', cerca(hueco, 20), `hueco=${hueco}`);
+  await page.waitForTimeout(900);
+  const aterrizado = await rects(page, { avanzada: '.table.avanzada', nav: '.nav' });
+  check('aterrizaje avanzada 360', cerca(aterrizado.avanzada.left, 12) &&
+    cerca(aterrizado.avanzada.width, 336), JSON.stringify(aterrizado.avanzada));
+  medidas['360-clasif'] = { mitad, hueco, aterrizado };
+  await ctx.close();
+}
+{
+  const { ctx, page, cdp } = await newPage({ width: 360, height: 800, hash: 'equipo',
+    vistas: { teamView: 'stats', groupId: '2' } });
+  await drag(cdp, page, 60, 520, 330, 520, { steps: 12, stepMs: 14 });
+  await page.waitForTimeout(900);
+  const aterrizado = await rects(page, { anchor: '[data-team-anchor]', nav: '.nav', pill: '.view-pill' });
+  check('ancla calendario 360', cerca(aterrizado.anchor.top, 250), `top=${aterrizado.anchor.top}`);
+  medidas['360-equipo'] = aterrizado;
+  await ctx.close();
+}
+
+console.log(JSON.stringify(medidas, null, 1));
+if (fallos.length) {
+  console.error('\nFALLOS:\n- ' + fallos.join('\n- '));
+  process.exitCode = 1;
+} else {
+  console.error('\nOK: todas las aserciones del pager pasan');
+}
+await browser.close();
+server.close();

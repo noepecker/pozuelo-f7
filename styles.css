@@ -1504,3 +1504,101 @@ body.route-equipo, body.route-clasificacion { touch-action: pan-y; }
 .pager-real { position: fixed; left: 20px; right: 20px; z-index: 4; pointer-events: none; overflow: visible; }
 .pager-real .pager-page { position: absolute; left: 0; right: 0; top: 0; }
 body.route-clasificacion .table-wide.avanzada { touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+
+/* ---------- Pager nativo (scroll-snap) ----------
+   Equipo, Clasificación y las jornadas son paneles reales en un
+   contenedor con scroll-snap: el navegador pone el seguimiento del
+   dedo, la inercia, el snap y el encadenado de scrolls. Sin ghost,
+   sin transforms de contenido y sin re-render al cambiar de vista,
+   así que el navbar fijo y el siguiente toque no dependen de timers. */
+.snap-pager {
+  display: flex; gap: 20px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.snap-pager::-webkit-scrollbar { display: none; }
+.snap-panel {
+  flex: 0 0 100%; min-width: 0;
+  scroll-snap-align: start; scroll-snap-stop: always;
+}
+
+/* Equipo y Clasificación: pantalla completa sin scroll de página.
+   El pager va por debajo de la cabecera fija (que deja pasar el toque
+   salvo en sus botones), cada panel tiene su scroll vertical y el
+   contenido pasa por debajo de la cabecera, como antes con sticky. */
+body.route-equipo .app, body.route-clasificacion .app {
+  height: 100dvh; min-height: 0; overflow: hidden; position: relative;
+  padding-bottom: 0;
+}
+body.route-equipo, body.route-clasificacion,
+body.route-equipo main, body.route-clasificacion main { touch-action: auto; }
+body.route-equipo main, body.route-clasificacion main { position: static; }
+body.route-equipo .top, body.route-clasificacion .top {
+  position: relative; z-index: 6; pointer-events: none;
+  background: var(--bg);
+  margin: calc(-22px - env(safe-area-inset-top)) -20px 0;
+  padding: calc(22px + env(safe-area-inset-top)) 20px 0;
+}
+body.route-equipo .top { padding-bottom: 10px; }
+body.route-equipo .top a, body.route-clasificacion .top a,
+body.route-equipo .team-sticky button,
+body.route-clasificacion .division-row button { pointer-events: auto; }
+body.route-equipo .team-sticky {
+  position: relative; top: auto; z-index: 6; pointer-events: none;
+}
+body.route-clasificacion .division-row {
+  position: relative; z-index: 6; pointer-events: none;
+  background: var(--bg);
+  margin-inline: -20px; padding-inline: 20px;
+}
+.view-pager {
+  position: absolute; inset: 0; z-index: 1;
+  padding-inline: 20px; scroll-padding-left: 20px;
+}
+body.route-clasificacion .view-pager {
+  padding-inline: 12px; scroll-padding-left: 12px;
+}
+.view-panel {
+  overflow-y: auto; overflow-x: hidden;
+  /* Solo Y contenido: en X el gesto tiene que encadenar al pager. */
+  overscroll-behavior-y: contain; overscroll-behavior-x: auto;
+  scrollbar-width: none; position: relative;
+  padding-top: var(--view-pad-top, 176px);
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+.view-panel::-webkit-scrollbar { display: none; }
+/* En Clasificación el panel mide lo que la tabla (con su margen de
+   -8px de antes ya dentro), así el hueco entre vistas es 20px igual
+   que en Equipo; evolución conserva su ancho con 8px a cada lado. */
+body.route-clasificacion .view-panel .table-wide { margin-inline: 0; }
+body.route-clasificacion .view-panel .evo { margin-inline: 8px; }
+
+/* Jornadas de Partidos: mismo pager, en el flujo de la página. */
+.jornada-pager {
+  margin: 12px -20px 0;
+  padding-inline: 20px; scroll-padding-left: 20px;
+  align-items: flex-start;
+}
+.jornada-panel { margin-top: 0; }
+
+/* La pastilla la mueve el scroll real del pager (sin transición CSS
+   que la retrase); solo se arrastra ella, nunca el icono. */
+.view-switch .view-pill {
+  transform: translateX(calc(var(--pill-i) * (100% + 2px)));
+  transform-origin: left center;
+  transition: none;
+}
+.view-switch button { transition: color .2s ease; }
+
+/* Tabla avanzada: scroll nativo en los dos ejes, sin encadenar al
+   pager por su cuenta (el paso al límite lo regula el JS con margen). */
+body.route-clasificacion .table-wide.avanzada {
+  touch-action: pan-x pan-y; overscroll-behavior: contain;
+}
+.evo-chips { overscroll-behavior-x: contain; }
+.nav { z-index: 30; }
+/* Evolución va inset 8px dentro de su panel; se compensa el hueco
+   para que entre contenidos haya 20px como en el resto de vistas. */
+body.route-clasificacion .view-panel[data-view="evolucion"] { margin-left: -8px; }

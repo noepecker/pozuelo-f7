@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.12.2';
+const VERSION = '1.13.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -931,14 +931,8 @@ function teamSancionesHTML(group, team) {
 
 /* ---------------- pantallas ---------------- */
 
-function renderClasificacion() {
-  const group = groupById(state.groupId);
-  const jornadaSel = Math.min(state.clasifJornada[group.id] || group.currentJornada,
-    group.currentJornada);
-  const rows = standingsAt(group, jornadaSel);
-
-  const avanzada = state.clasifView === 'avanzada';
-  const table = rows.length ? `
+function clasifTableHTML(group, rows, avanzada) {
+  return rows.length ? `
     <div class="table table-wide ${avanzada ? 'avanzada' : 'simple'}" role="table" aria-label="Clasificación de ${esc(group.label)}">
       <div class="trow thead" role="row">
         <span>#</span><span>Equipo</span><span class="pts">Pts</span><span class="num">J</span>
@@ -966,8 +960,13 @@ function renderClasificacion() {
       </button>`).join('')}
     </div>`
     : '<div class="empty">Todavía no hay clasificación de esta división.</div>';
+}
 
-
+function renderClasificacion() {
+  const group = groupById(state.groupId);
+  const jornadaSel = Math.min(state.clasifJornada[group.id] || group.currentJornada,
+    group.currentJornada);
+  const rows = standingsAt(group, jornadaSel);
   $app.innerHTML = `
     ${segHTML(group.id, `
       <button type="button" class="jchip jchip-btn" data-clasif-jornada
@@ -978,8 +977,11 @@ function renderClasificacion() {
         <span aria-hidden="true">i</span>
       </button>
       ${viewSwitchHTML('clasif', state.clasifView)}`)}
-    ${state.clasifView === 'evolucion' ? groupEvolutionHTML(group) : table}
-`;
+    <div class="snap-pager view-pager" data-snap-pager="clasif" aria-label="Vista de clasificación">
+      <section class="snap-panel view-panel" data-view="simple" aria-label="Tabla simple">${clasifTableHTML(group, rows, false)}</section>
+      <section class="snap-panel view-panel" data-view="avanzada" aria-label="Tabla avanzada">${clasifTableHTML(group, rows, true)}</section>
+      <section class="snap-panel view-panel" data-view="evolucion" aria-label="Evolución">${groupEvolutionHTML(group)}</section>
+    </div>`;
 }
 
 function defaultJornada(group) {
@@ -1020,8 +1022,6 @@ function jornadaPanelHTML(group, j) {
     .map(m => matchHTML(group, m, { highlightFav: true })).join('');
 }
 
-let pagerSettleToken = 0;
-let pagerPending = null;
 // Cambio de jornada sin re-render: la tira se desplaza desde donde está
 // hasta centrar la elegida y el panel entra desde su lado. Vale igual
 // para saltos cortos y largos, y en los extremos se queda al borde.
@@ -1060,32 +1060,6 @@ function updateJornadaChrome(target) {
     }
   }
   return { group, jornadas, idx };
-}
-
-function setJornadaInPlace(target, animatePanel = true) {
-  pagerSettleToken++;
-  pagerPending = null;
-  const group0 = groupById(state.groupId);
-  const jornadas0 = [...new Set(sortedMatches(group0).map(m => m.jornada))].sort((a, b) => a - b);
-  const from = state.jornadaByGroup[group0.id];
-  if (target === from || !jornadas0.includes(target)) return;
-  const dir = Math.sign(jornadas0.indexOf(target) - jornadas0.indexOf(from));
-  const { group, jornadas, idx } = updateJornadaChrome(target);
-  const els = pagerEls();
-  if (els) {
-    els.panels[0].innerHTML = jornadaPanelHTML(group, jornadas[idx - 1]);
-    els.panels[1].innerHTML = jornadaPanelHTML(group, target);
-    els.panels[2].innerHTML = jornadaPanelHTML(group, jornadas[idx + 1]);
-    els.track.style.transition = 'none';
-    setPagerOffset(els, 0);
-    const panel = els.panels[1];
-    panel.classList.remove('panel-in-right', 'panel-in-left');
-    if (animatePanel) {
-      void panel.offsetWidth;
-      panel.classList.add(dir > 0 ? 'panel-in-right' : 'panel-in-left');
-    }
-    sizePager();
-  }
 }
 
 function renderSanciones() {
@@ -1135,12 +1109,8 @@ function renderPartidos() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
-    <div class="pager" data-swipe-jornada>
-      <div class="pager-track">
-        <section class="pager-panel matches" aria-hidden="true" inert>${panelHTML(jornadas[idx - 1])}</section>
-        <section class="pager-panel matches">${panelHTML(jornada)}</section>
-        <section class="pager-panel matches" aria-hidden="true" inert>${panelHTML(jornadas[idx + 1])}</section>
-      </div>
+    <div class="snap-pager jornada-pager" data-snap-pager="jornada" aria-label="Jornadas">
+      ${jornadas.map(j => `<section class="snap-panel jornada-panel matches" data-jornada-panel="${j}" aria-label="Jornada ${j}">${panelHTML(j)}</section>`).join('')}
     </div>
     ${disclaimerHTML()}`;
 
@@ -1151,7 +1121,6 @@ function renderPartidos() {
       activeChip.offsetLeft - (chipsBox.clientWidth - activeChip.offsetWidth) / 2,
       chipsBox.scrollWidth - chipsBox.clientWidth));
   }
-  sizePager();
 }
 
 function renderEquipo() {
@@ -1192,19 +1161,24 @@ function renderEquipo() {
       ${viewSwitchHTML('team', state.teamView)}
     </div>
     </div>
-    ${state.teamView === 'stats' ? teamSancionesHTML(group, team) : ''}
-    ${state.teamView === 'stats'
-      ? teamGlanceHTML(group, team)
-      : teamMatches.length
-        ? `<div class="team-matches">${teamMatches.map((m, i) =>
-            matchHTML(group, m, {
-              showJornada: true,
-              cls: 'team-match',
-              anchor: i === anchorIndex,
-              badge: i === nextIndex ? 'Próximo'
-                : i === anchorIndex && nextIndex > 0 ? 'Último' : '',
-            })).join('')}</div>`
-        : '<div class="empty">Todavía no hay partidos de este equipo.</div>'}`;
+    <div class="snap-pager view-pager" data-snap-pager="equipo" aria-label="Vista del equipo">
+      <section class="snap-panel view-panel" data-view="partidos" aria-label="Partidos">
+        ${teamMatches.length
+          ? `<div class="team-matches">${teamMatches.map((m, i) =>
+              matchHTML(group, m, {
+                showJornada: true,
+                cls: 'team-match',
+                anchor: i === anchorIndex,
+                badge: i === nextIndex ? 'Próximo'
+                  : i === anchorIndex && nextIndex > 0 ? 'Último' : '',
+              })).join('')}</div>`
+          : '<div class="empty">Todavía no hay partidos de este equipo.</div>'}
+      </section>
+      <section class="snap-panel view-panel" data-view="stats" aria-label="Estadísticas">
+        ${teamSancionesHTML(group, team)}
+        ${teamGlanceHTML(group, team)}
+      </section>
+    </div>`;
 }
 
 const NOTIF_KEY = 'pozuelo-f7-notificaciones';
@@ -1322,6 +1296,7 @@ const PAGE_TITLES = { partidos: 'Partidos', clasificacion: 'Clasificación',
   equipo: 'Equipo', sanciones: 'Sanciones', ajustes: 'Ajustes' };
 function render(preserveScroll = false) {
   if (!state.data) return;
+  const snapBefore = captureSnapState();
   document.body.className = 'route-' + state.route;
   document.getElementById('page-title').textContent =
     PAGE_TITLES[state.route] || 'Clasificación';
@@ -1348,16 +1323,10 @@ function render(preserveScroll = false) {
   else if (state.route === 'partidos') renderPartidos();
   else if (state.route === 'equipo') renderEquipo();
   else renderClasificacion();
-  if (preserveScroll) {
-    window.scrollTo(0, scrollY);
-  } else if (state.route === 'equipo' && state.teamView === 'partidos') {
-    const anchor = $app.querySelector('[data-team-anchor]');
-    if (anchor) requestAnimationFrame(() =>
-      anchor.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    else window.scrollTo(0, 0);
-  } else {
-    window.scrollTo(0, 0);
-  }
+  const pager = $app.querySelector('[data-snap-pager]');
+  initSnapPager(preserveScroll && snapBefore && pager &&
+    snapBefore.kind === pager.dataset.snapPager ? snapBefore : null);
+  window.scrollTo(0, preserveScroll ? scrollY : 0);
 }
 
 function routeFromHash() {
@@ -1389,410 +1358,393 @@ function saveVistas() {
 
 window.addEventListener('hashchange', routeFromHash);
 
-/* Pager de jornadas en Partidos: el contenido sigue al dedo 1:1,
-   se ve entrar la jornada vecina y al soltar hace snap suave. */
+/* Pager nativo (scroll-snap del navegador) compartido por Equipo,
+   Clasificación y las jornadas de Partidos: el dedo, la inercia, el
+   snap y la supresión del clic tras arrastrar los pone el navegador,
+   no una simulación a mano. Aquí solo se sincroniza el estado (vista,
+   jornada, pastilla) con la posición real del scroll, y se resuelven
+   dos bordes que el snap no cubre: el rebote de la pastilla contra su
+   pared y el paso de la tabla avanzada al pager al llegar a su límite
+   con margen y resistencia. */
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let pagerDrag = null;
-let suppressClickUntil = 0;
+const SNAP_VIEWS = { equipo: ['partidos', 'stats'], clasif: ['simple', 'avanzada', 'evolucion'] };
 
-function pagerEls() {
-  const pager = $app.querySelector('[data-swipe-jornada]');
+/* pager-math:start */
+// Bordes de la pastilla para una posición continua s (en huecos).
+// Se estira un poco a mitad de camino (nada en los huecos, para que
+// aterrizar no dé salto) y su borde exterior nunca pasa la pared del
+// selector: al pasarse, se aplasta contra ella y rebota el interior.
+function pillEdges(s, n, slotW, gap = 2, pad = 3) {
+  const frac = s - Math.floor(s);
+  const stretch = 0.10 * slotW * Math.sin(Math.PI * frac);
+  let width = slotW + stretch;
+  let left = pad + s * (slotW + gap) - stretch / 2;
+  let right = left + width;
+  const minLeft = pad;
+  const maxRight = pad + (n - 1) * (slotW + gap) + slotW;
+  if (left < minLeft) {
+    width = Math.max(slotW * 0.72, width - (minLeft - left) * 1.6);
+    left = minLeft;
+    right = left + width;
+  } else if (right > maxRight) {
+    width = Math.max(slotW * 0.72, width - (right - maxRight) * 1.6);
+    right = maxRight;
+    left = right - width;
+  }
+  return { left, right, width };
+}
+// Cuánto se ha arrastrado la tabla más allá de su límite (con signo:
+// positivo al pasar el derecho, negativo al pasar el izquierdo).
+function tableExcess(startScroll, dx, max) {
+  const wanted = startScroll - dx;
+  if (wanted < 0) return wanted;
+  if (wanted > max) return wanted - max;
+  return 0;
+}
+// Del exceso al desplazamiento del pager: primero un margen muerto y
+// después resistencia, para no saltar de vista explorando la tabla.
+function resistedExcess(excess, margin = 28, resistance = 0.45) {
+  const abs = Math.abs(excess);
+  return abs <= margin ? 0 : Math.sign(excess) * (abs - margin) * resistance;
+}
+/* pager-math:end */
+
+function snapIndex(kind) {
+  if (kind === 'equipo') return Math.max(0, SNAP_VIEWS.equipo.indexOf(state.teamView));
+  if (kind === 'clasif') return Math.max(0, SNAP_VIEWS.clasif.indexOf(state.clasifView));
+  const group = groupById(state.groupId);
+  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+  return Math.max(0, jornadas.indexOf(state.jornadaByGroup[group.id]));
+}
+
+function captureSnapState() {
+  const pager = $app.querySelector('[data-snap-pager]');
   if (!pager) return null;
-  return { pager, track: pager.querySelector('.pager-track'), panels: [...pager.querySelectorAll('.pager-panel')] };
-}
-function sizePager() {
-  const els = pagerEls();
-  if (!els) return;
-  els.pager.style.height = els.panels[1].offsetHeight + 'px';
-}
-function pagerStep(els) { return els.panels[1].offsetWidth + 14; }
-function setPagerOffset(els, dx) {
-  const w = pagerStep(els);
-  els.track.style.transform = `translate3d(${-w + dx}px, 0, 0)`;
-  const p = Math.min(1, Math.abs(dx) / w);
-  els.panels[1].style.opacity = String(1 - p * 0.35);
-  const vecino = dx < 0 ? els.panels[2] : els.panels[0];
-  vecino.style.opacity = String(0.65 + p * 0.35);
-  const h0 = els.panels[1].offsetHeight;
-  const h1 = vecino.offsetHeight || h0;
-  els.pager.style.height = (h0 + (h1 - h0) * p) + 'px';
-}
-function finishPagerSettle() {
-  if (!pagerPending) return;
-  const { dir, next } = pagerPending;
-  pagerPending = null;
-  pagerSettleToken++;
-  const els = pagerEls();
-  if (!els || dir === 0) return;
-  const group = groupById(state.groupId);
-  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-  const idx = jornadas.indexOf(next);
-  // Rotar los paneles existentes en vez de reescribirlos: el que se ve
-  // no se toca, solo se rellena el nuevo vecino.
-  if (dir > 0) {
-    const recycled = els.panels[0];
-    els.track.appendChild(recycled);
-    recycled.innerHTML = jornadaPanelHTML(group, jornadas[idx + 1]);
-  } else {
-    const recycled = els.panels[2];
-    els.track.insertBefore(recycled, els.panels[0]);
-    recycled.innerHTML = jornadaPanelHTML(group, jornadas[idx - 1]);
-  }
-  const els2 = pagerEls();
-  els2.panels.forEach((panel, i) => {
-    panel.style.transition = 'none';
-    panel.style.opacity = '';
-    if (i === 1) { panel.removeAttribute('aria-hidden'); panel.removeAttribute('inert'); }
-    else { panel.setAttribute('aria-hidden', 'true'); panel.setAttribute('inert', ''); }
-  });
-  els2.track.style.transition = 'none';
-  els2.pager.style.transition = 'none';
-  setPagerOffset(els2, 0);
-  sizePager();
-}
-function settlePager(dir) {
-  const els = pagerEls();
-  if (!els) return;
-  finishPagerSettle();
-  const group = groupById(state.groupId);
-  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-  const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
-  const next = jornadas[idx + dir];
-  if (dir !== 0 && next == null) dir = 0;
-  if (reducedMotion()) {
-    if (dir !== 0) setJornadaInPlace(next, false);
-    else setPagerOffset(els, 0);
-    return;
-  }
-  // Estado, chip y tira cambian ya, a la vez que el panel se desliza.
-  if (dir !== 0) updateJornadaChrome(next);
-  pagerPending = { dir, next };
-  const token = ++pagerSettleToken;
-  const w = pagerStep(els);
-  els.track.style.transition = 'transform .3s cubic-bezier(.22,1,.36,1)';
-  els.pager.style.transition = 'height .3s cubic-bezier(.22,1,.36,1)';
-  els.panels.forEach(p => { p.style.transition = 'opacity .3s ease'; });
-  setPagerOffset(els, dir === 0 ? 0 : -dir * w);
-  const finish = () => { if (token === pagerSettleToken) finishPagerSettle(); };
-  els.track.addEventListener('transitionend', finish, { once: true });
-  setTimeout(finish, 380);
-}
-function goJornada(dir) {
-  const group = groupById(state.groupId);
-  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-  const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
-  if (jornadas[idx + dir] == null) return;
-  settlePager(dir);
-}
-
-document.addEventListener('pointerdown', event => {
-  if (state.route !== 'partidos' || event.pointerType === 'mouse' && event.button !== 0) return;
-  const pager = event.target.closest('[data-swipe-jornada]');
-  if (!pager) return;
-  finishPagerSettle(); // encadenar rápido: el anterior se completa al instante
-  const els = pagerEls();
-  // Agarrar a mitad de animación: se congela donde va y sigue al dedo.
-  const matrix = new DOMMatrixReadOnly(getComputedStyle(els.track).transform);
-  const w = pagerStep(els);
-  els.track.style.transition = 'none';
-  els.pager.style.transition = 'none';
-  els.panels.forEach(p => { p.style.transition = 'none'; });
-  pagerDrag = {
-    id: event.pointerId, x0: event.clientX, y0: event.clientY,
-    base: matrix.m41 + w, dx: matrix.m41 + w, locked: null,
-    samples: [{ x: event.clientX, t: performance.now() }],
+  const table = pager.querySelector('.table.avanzada');
+  return {
+    kind: pager.dataset.snapPager,
+    scrollLeft: pager.scrollLeft,
+    panelScrolls: [...pager.querySelectorAll('.snap-panel')].map(p => p.scrollTop),
+    tableScroll: table ? table.scrollLeft : 0,
+    tableScrollTop: table ? table.scrollTop : 0,
   };
-  setPagerOffset(els, pagerDrag.dx);
-});
-document.addEventListener('pointermove', event => {
-  if (!pagerDrag || event.pointerId !== pagerDrag.id) return;
-  const dx = event.clientX - pagerDrag.x0;
-  const dy = event.clientY - pagerDrag.y0;
-  if (!pagerDrag.locked) {
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-    pagerDrag.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    if (pagerDrag.locked === 'y') { pagerDrag = null; return; }
-  }
-  const els = pagerEls();
-  if (!els) { pagerDrag = null; return; }
-  const group = groupById(state.groupId);
-  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-  const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
-  let total = pagerDrag.base + dx;
-  // Resistencia en los extremos: no hay jornada más allá.
-  if ((total > 0 && idx <= 0) || (total < 0 && idx >= jornadas.length - 1)) total *= 0.35;
-  pagerDrag.dx = total;
-  pagerDrag.samples.push({ x: event.clientX, t: performance.now() });
-  pagerDrag.samples = pagerDrag.samples.filter(s => performance.now() - s.t < 120);
-  setPagerOffset(els, total);
-});
-function endPagerDrag(event, cancelled = false) {
-  if (!pagerDrag || event.pointerId !== pagerDrag.id) return;
-  const drag = pagerDrag;
-  pagerDrag = null;
-  if (drag.locked !== 'x') { if (drag.base) settlePager(0); return; }
-  suppressClickUntil = performance.now() + 350;
-  const els = pagerEls();
-  const w = els ? els.pager.clientWidth : 360;
-  const s = drag.samples;
-  const velocity = s.length > 1 ? (s[s.length - 1].x - s[0].x) / Math.max(1, s[s.length - 1].t - s[0].t) : 0;
-  let dir = 0;
-  if (!cancelled) {
-    if (drag.dx < -w * 0.18 || velocity < -0.45) dir = 1;
-    else if (drag.dx > w * 0.18 || velocity > 0.45) dir = -1;
-  }
-  settlePager(dir);
 }
-document.addEventListener('pointerup', event => endPagerDrag(event));
-document.addEventListener('pointercancel', event => endPagerDrag(event, true));
 
-
-// Swipe entre vistas en Equipo y Clasificación: el contenido sigue al
-// dedo y la cabecera fija no se mueve. En la tabla avanzada manda su
-// scroll; solo al llegar al límite, seguir arrastrando cambia de vista.
-let viewDrag = null;
-function viewSwipeTargets() {
-  return [...$app.children].filter(el =>
-    !el.classList.contains('division-row') && !el.classList.contains('team-sticky') && !el.classList.contains('nav') && !el.classList.contains('top'));
+// Posición de aterrizaje de un panel: calendario en el último/próximo
+// (ancla a 250px del borde superior), el resto arriba del todo.
+function landingScrollTop(ctx, i) {
+  const panel = ctx.panels[i];
+  if (ctx.kind === 'equipo' && panel && panel.dataset.view === 'partidos') {
+    const anchor = panel.querySelector('[data-team-anchor]');
+    return anchor ? Math.max(0, anchor.offsetTop - 250) : 0;
+  }
+  return 0;
 }
-function animarEntradaVista(dir) {
-  if (!dir) return;
+function landingPanelScroll(ctx, i) {
+  const panel = ctx.panels[i];
+  if (!panel || ctx.kind === 'jornada') return;
+  panel.scrollTop = landingScrollTop(ctx, i);
+  const table = panel.querySelector('.table.avanzada');
+  if (table) { table.scrollLeft = 0; table.scrollTop = 0; }
+}
+
+function setPill(ctx, s) {
   const pill = document.querySelector('.view-switch .view-pill');
-  if (pill) {
-    pill.style.transition = 'none';
-    pill.style.setProperty('--pill-progress', -dir);
-    requestAnimationFrame(() => {
-      pill.style.transition = 'transform .38s cubic-bezier(.34,1.18,.64,1)';
-      pill.style.setProperty('--pill-progress', 0);
+  if (!pill) return;
+  const n = SNAP_VIEWS[ctx.kind].length;
+  const slotW = pill.offsetWidth;
+  if (!slotW) return;
+  const edges = pillEdges(s, n, slotW);
+  pill.style.transform = `translateX(${edges.left - 3}px) scaleX(${edges.width / slotW})`;
+}
+
+function snapPositions(panels) {
+  return panels.map(panel => panel.offsetLeft - panels[0].offsetLeft);
+}
+function snapS(ctx, scrollLeft) {
+  const pos = ctx.positions;
+  if (scrollLeft <= 0) return pos[1] ? scrollLeft / pos[1] : 0;
+  for (let i = 1; i < pos.length; i++) {
+    if (scrollLeft <= pos[i]) return i - 1 + (scrollLeft - pos[i - 1]) / (pos[i] - pos[i - 1]);
+  }
+  const last = pos.length - 1;
+  return last + (scrollLeft - pos[last]) / (pos[last] - pos[last - 1] || 1);
+}
+function syncSnap(ctx, force = false) {
+  const pager = ctx.pager;
+  const s = snapS(ctx, pager.scrollLeft);
+  const nearest = Math.max(0, Math.min(ctx.panels.length - 1, Math.round(s)));
+  if (force || nearest !== ctx.index) {
+    ctx.index = nearest;
+    ctx.panels.forEach((panel, i) => {
+      if (i === nearest) { panel.removeAttribute('inert'); panel.removeAttribute('aria-hidden'); }
+      else { panel.setAttribute('inert', ''); panel.setAttribute('aria-hidden', 'true'); }
+    });
+    if (ctx.kind === 'equipo' || ctx.kind === 'clasif') {
+      const view = SNAP_VIEWS[ctx.kind][nearest];
+      if (ctx.kind === 'equipo') state.teamView = view; else state.clasifView = view;
+      saveVistas();
+      document.querySelectorAll(ctx.kind === 'equipo' ? '[data-team-view]' : '[data-clasif-view]')
+        .forEach(btn => btn.setAttribute('aria-pressed',
+          String(btn.dataset.teamView === view || btn.dataset.clasifView === view)));
+    } else {
+      const target = Number(ctx.panels[nearest].dataset.jornadaPanel);
+      const group = groupById(state.groupId);
+      if (state.jornadaByGroup[group.id] !== target) updateJornadaChrome(target);
+    }
+  }
+  if ((ctx.kind === 'equipo' || ctx.kind === 'clasif') && !ctx.bounceRaf && !ctx.overscroll) {
+    setPill(ctx, s);
+  }
+}
+
+function bouncePill(ctx, dir, speed) {
+  if (reducedMotion() || !dir) return;
+  cancelAnimationFrame(ctx.bounceRaf);
+  const amp = Math.max(0.04, Math.min(0.15, 0.04 + Math.abs(speed) * 0.06));
+  const t0 = performance.now();
+  const dur = 380;
+  const frame = now => {
+    const u = Math.min(1, (now - t0) / dur);
+    // Muelle amortiguado: se pasa, vuelve y se asienta exacto en el hueco.
+    const offset = dir * amp * Math.sin(2 * Math.PI * u) * Math.exp(-2.2 * u) / 0.62;
+    setPill(ctx, ctx.index + offset);
+    if (u < 1) ctx.bounceRaf = requestAnimationFrame(frame);
+    else { ctx.bounceRaf = 0; setPill(ctx, ctx.index); }
+  };
+  ctx.bounceRaf = requestAnimationFrame(frame);
+}
+
+function onSnapSettle(ctx) {
+  const now = performance.now();
+  if (now - ctx.settledAt < 250 && ctx.settledIndex === ctx.index) return;
+  syncSnap(ctx, true);
+  ctx.settledAt = now;
+  ctx.settledIndex = ctx.index;
+  if ((ctx.kind === 'equipo' || ctx.kind === 'clasif') &&
+      (ctx.programmatic || ctx.index !== ctx.startIndex)) {
+    bouncePill(ctx, ctx.travelDir || Math.sign(ctx.index - ctx.startIndex), ctx.speed);
+  }
+  ctx.startIndex = ctx.index;
+  ctx.programmatic = false;
+  ctx.travelDir = 0;
+}
+
+function initSnapPager(preserve) {
+  const pager = $app.querySelector('[data-snap-pager]');
+  if (!pager) return;
+  const kind = pager.dataset.snapPager;
+  const panels = [...pager.querySelectorAll('.snap-panel')];
+  if (!panels.length) return;
+  if (kind === 'equipo' || kind === 'clasif') {
+    // El pager ocupa toda la pantalla por debajo de la cabecera fija:
+    // cada panel deja ese hueco arriba y su contenido pasa por debajo.
+    const chrome = $app.querySelector(kind === 'equipo' ? '.team-sticky' : '.division-row');
+    if (chrome) pager.style.setProperty('--view-pad-top',
+      Math.round(chrome.getBoundingClientRect().bottom) + 'px');
+  }
+  const ctx = {
+    pager, kind, panels,
+    positions: snapPositions(panels),
+    step: panels.length > 1 ? panels[1].offsetLeft - panels[0].offsetLeft
+      : panels[0].offsetWidth + 20,
+    index: snapIndex(kind), startIndex: snapIndex(kind),
+    lastLeft: 0, lastT: performance.now(), speed: 0,
+    bounceRaf: 0, overscroll: false, touch: null, tableTouch: null,
+    programmatic: false, travelDir: 0, settleTimer: 0, settledAt: 0, settledIndex: -1,
+    syncQueued: false,
+  };
+  pager._snap = ctx;
+  panels.forEach((panel, i) => {
+    if (preserve && preserve.panelScrolls[i] != null) panel.scrollTop = preserve.panelScrolls[i];
+    else landingPanelScroll(ctx, i);
+  });
+  if (preserve) {
+    const table = pager.querySelector('.table.avanzada');
+    if (table) { table.scrollLeft = preserve.tableScroll; table.scrollTop = preserve.tableScrollTop; }
+  }
+  pager.scrollLeft = preserve ? preserve.scrollLeft : ctx.positions[ctx.index];
+  ctx.lastLeft = pager.scrollLeft;
+  syncSnap(ctx, true);
+
+  pager.addEventListener('scroll', () => {
+    const now = performance.now();
+    const dt = now - ctx.lastT;
+    const dx = pager.scrollLeft - ctx.lastLeft;
+    if (dt > 0 && dx) {
+      ctx.speed = ctx.speed * 0.7 + Math.abs(dx / dt) * 0.3;
+      if (!ctx.programmatic && !ctx.touch) ctx.travelDir = Math.sign(dx);
+    }
+    ctx.lastLeft = pager.scrollLeft;
+    ctx.lastT = now;
+    if (!ctx.syncQueued) {
+      ctx.syncQueued = true;
+      requestAnimationFrame(() => { ctx.syncQueued = false; syncSnap(ctx); });
+    }
+    clearTimeout(ctx.settleTimer);
+    ctx.settleTimer = setTimeout(() => onSnapSettle(ctx), 140);
+  }, { passive: true });
+  pager.addEventListener('scrollend', () => onSnapSettle(ctx), { passive: true });
+
+  pager.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1) return;
+    cancelAnimationFrame(ctx.bounceRaf);
+    ctx.bounceRaf = 0;
+    const t = event.touches[0];
+    ctx.touch = {
+      x: t.clientX, y: t.clientY, startLeft: pager.scrollLeft,
+      fromTable: !!event.target.closest('.table.avanzada'),
+      samples: [{ x: t.clientX, t: performance.now() }],
+    };
+    ctx.startIndex = ctx.index;
+    // Las vistas vecinas entran ya en su posición de aterrizaje.
+    if (kind !== 'jornada') panels.forEach((_, i) => { if (i !== ctx.index) landingPanelScroll(ctx, i); });
+  }, { passive: true });
+  pager.addEventListener('touchmove', event => {
+    if (!ctx.touch || event.touches.length !== 1) return;
+    const t = event.touches[0];
+    ctx.touch.samples.push({ x: t.clientX, t: performance.now() });
+    ctx.touch.samples = ctx.touch.samples.filter(sm => performance.now() - sm.t < 120);
+    if (ctx.touch.fromTable || kind === 'jornada') return;
+    // Arrastrar más allá del extremo: el snap no deja pasar el scroll,
+    // así que la pastilla se aplasta contra su pared con resistencia.
+    const dx = t.clientX - ctx.touch.x;
+    const wanted = ctx.touch.startLeft - dx;
+    const max = ctx.positions[panels.length - 1];
+    const excess = wanted < 0 ? wanted : wanted > max ? wanted - max : 0;
+    if (excess) {
+      ctx.overscroll = true;
+      const end = excess < 0 ? 0 : panels.length - 1;
+      const offset = Math.sign(excess) * 18 * (1 - Math.exp(-Math.abs(excess) / 70)) / ctx.step;
+      setPill(ctx, end + offset);
+    } else if (ctx.overscroll) {
+      ctx.overscroll = false;
+      syncSnap(ctx);
+    }
+  }, { passive: true });
+  const endTouch = () => {
+    if (!ctx.touch) return;
+    const samples = ctx.touch.samples;
+    if (samples.length > 1) {
+      ctx.travelDir = Math.sign(samples[0].x - samples[samples.length - 1].x) || ctx.travelDir;
+    }
+    ctx.touch = null;
+    if (ctx.overscroll) {
+      ctx.overscroll = false;
+      bouncePill(ctx, ctx.travelDir, ctx.speed);
+    }
+  };
+  pager.addEventListener('touchend', endTouch, { passive: true });
+  pager.addEventListener('touchcancel', endTouch, { passive: true });
+
+  // Tabla avanzada: manda su scroll nativo en los dos ejes. Solo al
+  // pasar su límite con margen el gesto empieza a mover el pager, con
+  // resistencia; al soltar, snap a la vista vecina o de vuelta.
+  const table = kind === 'clasif' ? pager.querySelector('.table.avanzada') : null;
+  if (table) {
+    table.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1) return;
+      ctx.tableTouch = {
+        x: event.touches[0].clientX, startScroll: table.scrollLeft,
+        baseLeft: pager.scrollLeft, baseIndex: ctx.index, excess: 0,
+        samples: [{ x: event.touches[0].clientX, t: performance.now() }],
+      };
+    }, { passive: true });
+    table.addEventListener('touchmove', event => {
+      const tt = ctx.tableTouch;
+      if (!tt || event.touches.length !== 1) return;
+      const t = event.touches[0];
+      tt.samples.push({ x: t.clientX, t: performance.now() });
+      tt.samples = tt.samples.filter(sm => performance.now() - sm.t < 120);
+      const max = table.scrollWidth - table.clientWidth;
+      tt.excess = tableExcess(tt.startScroll, t.clientX - tt.x, max);
+      const offset = resistedExcess(tt.excess);
+      if (offset) {
+        // Con snap activo el navegador devuelve el pager a su hueco;
+        // se apaga solo mientras este gesto lo está moviendo.
+        pager.style.scrollSnapType = 'none';
+        pager.scrollLeft = tt.baseLeft + offset;
+      } else if (pager.scrollLeft !== tt.baseLeft) {
+        pager.scrollLeft = tt.baseLeft;
+      }
+    }, { passive: true });
+    const endTableTouch = () => {
+      const tt = ctx.tableTouch;
+      if (!tt) return;
+      ctx.tableTouch = null;
+      pager.style.scrollSnapType = '';
+      if (!resistedExcess(tt.excess)) return;
+      const s = tt.samples;
+      const velocity = s.length > 1
+        ? (s[s.length - 1].x - s[0].x) / Math.max(1, s[s.length - 1].t - s[0].t) : 0;
+      const haciaFuera = -Math.sign(tt.excess) * velocity;
+      const commit = Math.abs(tt.excess) > 110 || (haciaFuera > 0.55 && Math.abs(tt.excess) > 56);
+      const target = commit
+        ? Math.max(0, Math.min(panels.length - 1, tt.baseIndex + Math.sign(tt.excess)))
+        : tt.baseIndex;
+      ctx.startIndex = tt.baseIndex;
+      ctx.travelDir = Math.sign(tt.excess);
+      ctx.programmatic = true;
+      pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
+    };
+    table.addEventListener('touchend', endTableTouch, { passive: true });
+    table.addEventListener('touchcancel', endTableTouch, { passive: true });
+  }
+}
+
+function goSnapIndex(index) {
+  const pager = $app.querySelector('[data-snap-pager]');
+  const ctx = pager && pager._snap;
+  if (!ctx) return;
+  const target = Math.max(0, Math.min(ctx.panels.length - 1, index));
+  if (ctx.kind !== 'jornada') {
+    ctx.panels.forEach((panel, i) => {
+      if (i !== ctx.index) landingPanelScroll(ctx, i);
+      else if (i === target) panel.scrollTo({
+        top: landingScrollTop(ctx, i), behavior: reducedMotion() ? 'auto' : 'smooth' });
     });
   }
-  viewSwipeTargets().forEach(el => {
-    el.animate([
-      { transform: `translateX(${dir * 60}px)`, opacity: .4 },
-      { transform: 'translateX(0)', opacity: 1 }
-    ], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
-  });
-}
-function setSwitchDrag(dx) {
-  const sw = document.querySelector('.view-switch');
-  const pill = sw?.querySelector('.view-pill');
-  if (!pill) return;
-  const progress = Math.max(-1, Math.min(1, -dx / innerWidth));
-  pill.style.transition = 'none';
-  pill.style.setProperty('--pill-progress', progress);
-}
-function clearSwitchDrag() {
-  const pill = document.querySelector('.view-switch .view-pill');
-  if (!pill) return;
-  pill.style.transition = '';
-  pill.style.setProperty('--pill-progress', 0);
-}
-function setViewDragOffset(dx) {
-  setViewGhostOffset(dx);
-  setSwitchDrag(dx);
-  viewSwipeTargets().forEach(el => {
-    el.style.transition = 'none';
-    el.style.transform = dx ? `translateX(${dx}px)` : '';
-    el.style.opacity = '';
-  });
-}
-function clearViewDragOffset(animate = true) {
-  clearSwitchDrag();
-  if (viewGhost) {
-    const ghost = viewGhost;
-    ghost.style.transition = animate ? 'transform .28s cubic-bezier(.22,1,.36,1)' : 'none';
-    setViewGhostOffset(0);
-    setTimeout(() => { ghost.remove(); if (viewGhost === ghost) viewGhost = null; }, 300);
+  ctx.startIndex = ctx.index;
+  ctx.travelDir = Math.sign(target - ctx.index);
+  ctx.programmatic = true;
+  pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
+  if (target === ctx.index && Math.abs(pager.scrollLeft - ctx.positions[target]) < 1) {
+    ctx.programmatic = false;
   }
-  viewSwipeTargets().forEach(el => {
-    el.style.transition = animate ? 'transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease' : 'none';
-    el.style.transform = '';
-    el.style.opacity = '';
-  });
+}
+function goView(kind, view) {
+  goSnapIndex(SNAP_VIEWS[kind].indexOf(view));
+}
+function goJornadaStep(dir) {
+  const pager = $app.querySelector('[data-snap-pager="jornada"]');
+  if (pager && pager._snap) goSnapIndex(pager._snap.index + dir);
+}
+function goJornadaValue(jornada) {
+  const pager = $app.querySelector('[data-snap-pager="jornada"]');
+  if (!pager || !pager._snap) return;
+  const idx = pager._snap.panels.findIndex(p => Number(p.dataset.jornadaPanel) === jornada);
+  if (idx >= 0) goSnapIndex(idx);
 }
 
-let viewGhost = null;
-function makeViewGhost(dir) {
-  removeViewGhost();
-  const vistas = state.route === 'equipo' ? ['partidos', 'stats'] : ['simple', 'avanzada', 'evolucion'];
-  const key = state.route === 'equipo' ? 'teamView' : 'clasifView';
-  const next = vistas[vistas.indexOf(state[key]) + dir];
-  if (!next) return;
-  const targets = viewSwipeTargets();
-  if (!targets.length) return;
-  const top = targets[0].getBoundingClientRect().top;
-  const current = state[key];
-  const scrollAntes = window.scrollY;
-  state[key] = next;
-  render(true);
-  window.scrollTo(0, scrollAntes);
-  const html = viewSwipeTargets().map(el => el.outerHTML).join('');
-  let ghostShiftY = 0;
-  let ghostTopEquipo = null;
-  if (state.route === 'equipo') {
-    const first = viewSwipeTargets()[0];
-    const firstTop = first ? first.getBoundingClientRect().top : top;
-    ghostTopEquipo = 0;
-    if (next === 'partidos') {
-      const anchor = $app.querySelector('[data-team-anchor]');
-      if (anchor) ghostShiftY = 240.375 - (anchor.getBoundingClientRect().top - firstTop);
-    } else if (first) {
-      const docTop = firstTop + window.scrollY;
-      const maxScroll = document.documentElement.scrollHeight - innerHeight;
-      ghostShiftY = docTop - Math.max(0, Math.min(70, maxScroll)) - 4;
+let snapResizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(snapResizeTimer);
+  snapResizeTimer = setTimeout(() => {
+    const pager = $app.querySelector('[data-snap-pager]');
+    const ctx = pager && pager._snap;
+    if (!ctx) return;
+    if (ctx.kind === 'equipo' || ctx.kind === 'clasif') {
+      const chrome = $app.querySelector(ctx.kind === 'equipo' ? '.team-sticky' : '.division-row');
+      if (chrome) pager.style.setProperty('--view-pad-top',
+        Math.round(chrome.getBoundingClientRect().bottom) + 'px');
     }
-  }
-  state[key] = current;
-  render(true);
-  window.scrollTo(0, scrollAntes);
-  viewGhost = document.createElement('div');
-  viewGhost.className = 'view-ghost pager-real';
-  viewGhost.innerHTML = html;
-  viewGhost.style.setProperty('--ghost-shift-y', ghostShiftY + 'px');
-  let ghostTop = ghostTopEquipo !== null ? ghostTopEquipo : top;
-  if (state.route === 'clasificacion') ghostTop = top - 4;
-  viewGhost.style.top = ghostTop + 'px';
-  viewGhost.dataset.dir = dir;
-  document.body.appendChild(viewGhost);
-  setViewGhostOffset(0);
-}
-function setViewGhostOffset(dx) {
-  if (!viewGhost) return;
-  const dir = Number(viewGhost.dataset.dir);
-  viewGhost.style.transform = `translate(calc(${dir * 100}% + ${dir * 16 + dx}px), var(--ghost-shift-y, 0px))`;
-}
-function removeViewGhost() {
-  if (viewGhost) viewGhost.remove();
-  viewGhost = null;
-}
-document.addEventListener('pointerdown', event => {
-  if (viewDrag && event.pointerId !== viewDrag.id) { clearViewDragOffset(); viewDrag = null; return; }
-  if (!['equipo', 'clasificacion'].includes(state.route)) return;
-  if (event.pointerType === 'mouse' && event.button !== 0) return;
-  if (event.target.closest('dialog, input, select, textarea, .view-switch')) return;
-  const table = event.target.closest('.table-wide.avanzada');
-  viewDrag = {
-    id: event.pointerId, x0: event.clientX, y0: event.clientY, locked: null,
-    table, tableScroll0: table ? table.scrollLeft : 0, samples: [{x:event.clientX,t:performance.now()}],
-    fromFixed: !table,
-  };
-});
-document.addEventListener('pointermove', event => {
-  if (!viewDrag || event.pointerId !== viewDrag.id) return;
-  const dx = event.clientX - viewDrag.x0;
-  const dy = event.clientY - viewDrag.y0;
-  if (!viewDrag.locked) {
-    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-    if (Math.abs(dx) <= Math.abs(dy) * .8) { viewDrag = null; return; }
-    viewDrag.locked = 'x';
-    makeViewGhost(dx < 0 ? 1 : -1);
-  }
-  if (viewDrag.table) {
-    const t = viewDrag.table;
-    const max = t.scrollWidth - t.clientWidth;
-    const wanted = viewDrag.tableScroll0 - dx;
-    const clamped = Math.max(0, Math.min(max, wanted));
-    t.scrollLeft = clamped;
-    const over = clamped - wanted; // arrastre más allá del límite
-    viewDrag.dx = over;
-    viewDrag.fromTable = true;
-    viewDrag.samples.push({x:event.clientX,t:performance.now()});
-    viewDrag.samples = viewDrag.samples.filter(sm => performance.now()-sm.t < 110);
-    setViewDragOffset(over * .5);
-    return;
-  }
-  const vistas = state.route === 'equipo' ? ['partidos', 'stats'] : ['simple', 'avanzada', 'evolucion'];
-  const key = state.route === 'equipo' ? 'teamView' : 'clasifView';
-  const hayVecina = vistas[vistas.indexOf(state[key]) + (dx < 0 ? 1 : -1)];
-  viewDrag.dx = hayVecina ? dx : dx * .32;
-  viewDrag.samples.push({x:event.clientX,t:performance.now()});
-  viewDrag.samples = viewDrag.samples.filter(sm => performance.now()-sm.t < 110);
-  setViewDragOffset(viewDrag.dx);
-});
-document.addEventListener('pointerup', event => {
-  if (!viewDrag || event.pointerId !== viewDrag.id) return;
-  const dx = viewDrag.dx || 0;
-  const locked = viewDrag.locked;
-  const fromTable = viewDrag.fromTable;
-  const samples = viewDrag.samples || [];
-  viewDrag = null;
-  const velocity = samples.length > 1
-    ? (samples[samples.length-1].x - samples[0].x) / Math.max(1, samples[samples.length-1].t - samples[0].t) : 0;
-  const projected = fromTable ? dx : dx + velocity * 160;
-  const umbral = fromTable ? 120 : 56;
-  if (locked !== 'x' || Math.abs(projected) < umbral) {
-    clearViewDragOffset();
-    // Inercia del scroll de la tabla, como el nativo.
-    const table = document.querySelector('.table-wide.avanzada');
-    if (fromTable && table && Math.abs(velocity) > .08) {
-      let v = -velocity * 16;
-      const step = () => {
-        table.scrollLeft += v;
-        v *= .94;
-        if (Math.abs(v) > .4) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-    return;
-  }
-  const dir = projected < 0 ? 1 : -1;
-  let changed = false;
-  if (state.route === 'equipo') {
-    const vistas = ['partidos', 'stats'];
-    const next = vistas[vistas.indexOf(state.teamView) + dir];
-    if (next) { state.teamView = next; changed = true; }
-  } else {
-    const vistas = ['simple', 'avanzada', 'evolucion'];
-    const next = vistas[vistas.indexOf(state.clasifView) + dir];
-    if (next) { state.clasifView = next; changed = true; }
-  }
-  if (!changed) { clearViewDragOffset(); return; }
-  suppressClickUntil = 0;
-  saveVistas();
-  const pill = document.querySelector('.view-switch .view-pill');
-  if (pill) {
-    const desde = Number(pill.style.getPropertyValue('--pill-progress')) || 0;
-    pill.style.transition = 'none';
-    pill.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
-    const pos = v => `translateX(calc((${getComputedStyle(pill.parentElement).getPropertyValue('--pill-i')} + ${Math.max(-1, Math.min(1, v))}) * (100% + 2px))) scaleX(${1 + v * v * .12})`;
-    pill.animate([
-      { transform: pos(desde) },
-      { transform: pos(dir * 1.08), offset: .45 },
-      { transform: pos(dir * .97), offset: .68 },
-      { transform: pos(dir * 1.02), offset: .84 },
-      { transform: pos(dir).replace(/scaleX\([\d.]+\)/, 'scaleX(1)') }
-    ], { duration: Math.max(220, 380 - Math.abs(velocity) * 90), easing: 'ease-out', fill: 'forwards' });
-    pill.style.setProperty('--pill-progress', dir);
-  }
-  const width = innerWidth;
-  const dur = Math.max(220, Math.min(380, 380 - Math.abs(velocity) * 90));
-  viewSwipeTargets().forEach(el => {
-    el.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1), opacity ${dur}ms ease`;
-    el.style.transform = `translateX(${-dir * width}px)`;
-  });
-  if (viewGhost) {
-    viewGhost.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1)`;
-    viewGhost.style.transform = 'translate(0, var(--ghost-shift-y, 0px))';
-  }
-  setTimeout(() => {
-  document.body.classList.add('switching-view');
-  render(true);
-  setTimeout(() => document.body.classList.remove('switching-view'), 80);
-  if (state.route === 'equipo' && state.teamView === 'partidos') {
-    const anchor = $app.querySelector('[data-team-anchor]');
-    if (anchor) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
-    else window.scrollTo(0, 70);
-  } else if (state.route === 'equipo') {
-    window.scrollTo(0, 70);
-  } else {
-    window.scrollTo(0, 0);
-  }
-  removeViewGhost();
-  }, dur);
-});
-document.addEventListener('pointercancel', () => {
-  if (viewDrag) clearViewDragOffset();
-  viewDrag = null;
+    ctx.positions = snapPositions(ctx.panels);
+    ctx.step = ctx.panels.length > 1
+      ? ctx.panels[1].offsetLeft - ctx.panels[0].offsetLeft
+      : ctx.panels[0].offsetWidth + 20;
+    pager.scrollLeft = ctx.positions[ctx.index];
+    syncSnap(ctx, true);
+  }, 150);
 });
 
 document.addEventListener('click', event => {
@@ -1817,12 +1769,12 @@ document.addEventListener('click', event => {
   }
   const jornadaBtn = event.target.closest('[data-jornada]');
   if (jornadaBtn) {
-    setJornadaInPlace(Number(jornadaBtn.dataset.jornada));
+    goJornadaValue(Number(jornadaBtn.dataset.jornada));
     return;
   }
   const stepBtn = event.target.closest('[data-jornada-step]');
   if (stepBtn && !stepBtn.disabled) {
-    goJornada(Number(stepBtn.dataset.jornadaStep));
+    goJornadaStep(Number(stepBtn.dataset.jornadaStep));
     return;
   }
   if (event.target.closest('[data-clasif-jornada]')) {
@@ -1914,32 +1866,17 @@ document.addEventListener('click', event => {
     if (sel.includes(team)) { if (sel.length > 1) sel = sel.filter(t => t !== team); }
     else if (sel.length < 8) sel.push(team);
     state.evoSelected = sel;
-    const y = scrollY;
-    render();
-    scrollTo(0, y);
+    render(true);
     return;
   }
   const clasifViewBtn = event.target.closest('[data-clasif-view]');
   if (clasifViewBtn) {
-    const vistas = ['simple', 'avanzada', 'evolucion'];
-    const dir = vistas.indexOf(clasifViewBtn.dataset.clasifView) - vistas.indexOf(state.clasifView);
-    state.clasifView = clasifViewBtn.dataset.clasifView;
-    saveVistas();
-    render(true);
-    animarEntradaVista(dir);
+    goView('clasif', clasifViewBtn.dataset.clasifView);
     return;
   }
   const teamViewBtn = event.target.closest('[data-team-view]');
   if (teamViewBtn) {
-    const vistas = ['partidos', 'stats'];
-    const dir = vistas.indexOf(teamViewBtn.dataset.teamView) - vistas.indexOf(state.teamView);
-    state.teamView = teamViewBtn.dataset.teamView;
-    saveVistas();
-    render(true);
-    animarEntradaVista(dir);
-    // La cabecera queda en el mismo sitio: si la vista nueva es corta y el
-    // scroll se recorta, se baja lo justo para que siga pegada arriba.
-    if (window.scrollY < 70) window.scrollTo(0, 70);
+    goView('equipo', teamViewBtn.dataset.teamView);
     return;
   }
   const tipEl = event.target.closest('[data-tip]');
