@@ -1484,3 +1484,4 @@ body.route-clasificacion .table-wide.avanzada { touch-action: pan-y; }
 @media (min-width: 512px) {
   .view-ghost { left: 50%; right: auto; width: 448px; margin-left: -224px; }
 }
+.view-ghost { background: var(--bg, #F6F8F4); }

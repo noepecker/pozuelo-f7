@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.9 — 21 de diciembre de 2026
+
+- La vista que entra ya no se pone encima de la actual: va a su lado con su hueco, como en un pager nativo.
+
 ## 1.9.8 — 21 de diciembre de 2026
 
 - En Equipo el swipe aterriza sin salto: estadísticas arriba del todo y calendario en el último y próximo partido.

@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.8';
+const VERSION = '1.9.9';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1559,7 +1559,7 @@ function setViewDragOffset(dx) {
   viewSwipeTargets().forEach(el => {
     el.style.transition = 'none';
     el.style.transform = dx ? `translateX(${dx}px)` : '';
-    el.style.opacity = dx ? String(1 - Math.min(.45, Math.abs(dx) / 420)) : '';
+    el.style.opacity = '';
   });
 }
 function clearViewDragOffset(animate = true) {
@@ -1608,7 +1608,7 @@ function makeViewGhost(dir) {
 function setViewGhostOffset(dx) {
   if (!viewGhost) return;
   const dir = Number(viewGhost.dataset.dir);
-  viewGhost.style.transform = `translateX(calc(${dir * 100}% + ${dx}px))`;
+  viewGhost.style.transform = `translateX(calc(${dir * 100}% + ${dir * 16 + dx}px))`;
 }
 function removeViewGhost() {
   if (viewGhost) viewGhost.remove();
