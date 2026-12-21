@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.10 — 21 de diciembre de 2026
+
+- La vista entrante llega exactamente a su altura final: stats con su hueco bajo la cabecera y calendario con la tarjeta anterior cortada, sin mini salto al aterrizar.
+
 ## 1.10.9 — 21 de diciembre de 2026
 
 - El muelle de la pastilla responde a la velocidad: flick rápido, asentado rápido.

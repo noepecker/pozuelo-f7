@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.9';
+const VERSION = '1.10.10';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1615,10 +1615,13 @@ function makeViewGhost(dir) {
     const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : top;
     if (next === 'partidos') {
       const anchor = $app.querySelector('[data-team-anchor]');
-      if (anchor) ghostShiftY = stickyBottom - anchor.getBoundingClientRect().top;
+      if (anchor) ghostShiftY = 250 - anchor.getBoundingClientRect().top;
     } else {
       const first = viewSwipeTargets()[0];
-      if (first) ghostShiftY = stickyBottom - first.getBoundingClientRect().top;
+      if (first) {
+        const docTop = first.getBoundingClientRect().top + window.scrollY;
+        ghostShiftY = (docTop - 70) - first.getBoundingClientRect().top;
+      }
     }
   }
   state[key] = current;
