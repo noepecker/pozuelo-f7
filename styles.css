@@ -1647,3 +1647,8 @@ body.page-enter .jornada-panel .match:nth-child(n+6), body.page-enter .team-matc
 @media (prefers-reduced-motion: reduce) {
   body.page-enter .jornada-panel .match, body.page-enter .team-match { animation: none; }
 }
+
+/* Color progresivo del selector: lo interpola el JS con la posición
+   continua de la pastilla; sin transición CSS que lo retrase. */
+.view-switch button { transition: none; }
+.jchips button { transition: transform .15s; }

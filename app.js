@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.16.0';
+const VERSION = '1.17.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1452,6 +1452,22 @@ function landingPanelScroll(ctx, i) {
   if (table) { table.scrollLeft = 0; table.scrollTop = 0; }
 }
 
+// Color progresivo: el texto/icono interpola entre inactivo y activo
+// según la distancia a la posición continua de la pastilla. El que
+// entra gana el color activo y el que sale lo pierde en proporción,
+// sin salto al cruzar el punto medio ni transición CSS que lo retrase.
+const COLOR_INACTIVO = [92, 104, 94];    // #5C685E
+const COLOR_VISTA_ACTIVA = [20, 83, 46]; // --accent-dark
+const COLOR_CHIP_ACTIVO = [255, 255, 255];
+function colorProgresivo(botones, s, activo, inactivoDe) {
+  botones.forEach((btn, i) => {
+    const peso = Math.max(0, Math.min(1, 1 - Math.abs(s - i)));
+    const base = inactivoDe ? inactivoDe(btn) : COLOR_INACTIVO;
+    const c = base.map((v, k) => Math.round(v + (activo[k] - v) * peso));
+    btn.style.color = `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  });
+}
+
 function setPill(ctx, s) {
   if (ctx.kind === 'jornada') { setJornadaPill(ctx, s); return; }
   const pill = document.querySelector('.view-switch .view-pill');
@@ -1461,6 +1477,9 @@ function setPill(ctx, s) {
   if (!slotW) return;
   const edges = pillEdges(s, n, slotW);
   pill.style.transform = `translateX(${edges.left - 3}px) scaleX(${edges.width / slotW})`;
+  const botones = ctx.switchBtns ||
+    (ctx.switchBtns = [...document.querySelectorAll('.view-switch button')]);
+  colorProgresivo(botones, s, COLOR_VISTA_ACTIVA);
 }
 // Misma pastilla en jornadas: interpola entre chips siguiendo la
 // posición continua del pager, se estira un poco a mitad de camino y
@@ -1493,6 +1512,8 @@ function setJornadaPill(ctx, s) {
   // ancho en cada fotograma (eso repinta y en el Pixel se nota).
   const baseW = ctx.jornadaPillBaseW || pill.offsetWidth || width;
   pill.style.transform = `translateX(${left}px) scaleX(${width / baseW})`;
+  colorProgresivo(chips, s, COLOR_CHIP_ACTIVO,
+    chip => chip.classList.contains('is-next') ? COLOR_VISTA_ACTIVA : COLOR_INACTIVO);
   // La tira no se mueve durante el gesto: la pastilla viaja sobre
   // los chips como en el selector de vistas. La tira acompaña con
   // su propio scroll suave al asentarse o al tocar un chip, nunca

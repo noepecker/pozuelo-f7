@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.17.0 — 21 de diciembre de 2026
+
+- Color de texto e icono progresivo en los selectores de pestañas y en los chips de jornada: interpola con la posición de la pastilla, sin salto al cambiar de estado.
+
 ## 1.16.0 — 21 de diciembre de 2026
 
 - Jornadas con el mismo sistema que el resto de pestañas: mismo viaje nativo suave, pastilla solo con transform, tira que acompaña sin saltos y flechas que encadenan rápido.

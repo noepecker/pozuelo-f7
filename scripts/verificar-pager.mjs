@@ -718,6 +718,103 @@ for (const [hash, vistas, panelSel] of [
 }
 
 
+/* Color progresivo: a mitad de swipe/tap ambos lados van a mitad de
+   color, sin salto al cruzar el punto medio; aterrizado exacto. */
+{
+  const rgb = c => c.match(/\d+/g).map(Number);
+  const entre = (c, a, b) => { const v = rgb(c);
+    return v.every((x, k) => x > Math.min(a[k], b[k]) + 2 && x < Math.max(a[k], b[k]) - 2); };
+  const INACT = [92, 104, 94], VACT = [20, 83, 46], CACT = [255, 255, 255];
+  const colores = (page, sel) => page.evaluate(sel =>
+    [...document.querySelectorAll(sel)].map(b => getComputedStyle(b).color), sel);
+
+  for (const width of [412, 360]) {
+    // Equipo: swipe con pausa a mitad
+    const { ctx, page, cdp } = await newPage({ width, hash: 'equipo',
+      vistas: { teamView: 'partidos', clasifView: 'simple', groupId: '2' } });
+    let mitad, aterrizado;
+    await dragConMitad(cdp, page, width - 60, 520, width / 2, 60, async () => {
+      mitad = await colores(page, '.view-switch button');
+      await foto(page, `color-equipo-${width}-mitad`);
+    });
+    await page.waitForTimeout(900);
+    aterrizado = await colores(page, '.view-switch button');
+    check(`color equipo a mitad progresivo (${width})`,
+      entre(mitad[0], INACT, VACT) && entre(mitad[1], INACT, VACT),
+      JSON.stringify(mitad));
+    check(`color equipo aterrizado exacto (${width})`,
+      aterrizado[0] === 'rgb(92, 104, 94)' && aterrizado[1] === 'rgb(20, 83, 46)',
+      JSON.stringify(aterrizado));
+    medidas[`color-equipo-${width}`] = { mitad, aterrizado };
+    await ctx.close();
+  }
+
+  // Clasificación: tap simple->avanzada, muestreo durante el viaje
+  {
+    const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+      vistas: { clasifView: 'simple', groupId: '2' } });
+    const btn = await page.evaluate(() => {
+      const r = document.querySelector('[data-clasif-view="avanzada"]').getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2];
+    });
+    await page.evaluate(() => {
+      window.__colores = [];
+      const step = () => {
+        window.__colores.push([...document.querySelectorAll('.view-switch button')]
+          .map(b => getComputedStyle(b).color));
+        if (window.__coloresOn) requestAnimationFrame(step);
+      };
+      window.__coloresOn = true; requestAnimationFrame(step);
+    });
+    await tap(cdp, page, btn[0], btn[1]);
+    await page.waitForTimeout(350);
+    await foto(page, 'color-clasif-tap-mitad');
+    await page.waitForTimeout(900);
+    const muestras = await page.evaluate(() => { window.__coloresOn = false; return window.__colores; });
+    const fin = await colores(page, '.view-switch button');
+    const huboMitad = muestras.some(m => entre(m[0], INACT, VACT) && entre(m[1], INACT, VACT));
+    // Sin salto: ningún fotograma cambia un canal más de 40 de golpe.
+    let maxSalto = 0;
+    for (let i = 1; i < muestras.length; i++)
+      for (let b = 0; b < 3; b++)
+        for (let k = 0; k < 3; k++)
+          maxSalto = Math.max(maxSalto, Math.abs(rgb(muestras[i][b])[k] - rgb(muestras[i - 1][b])[k]));
+    check('color clasif tap progresivo sin salto', huboMitad && maxSalto <= 40,
+      JSON.stringify({ huboMitad, maxSalto, muestras: muestras.length }));
+    check('color clasif aterrizado exacto',
+      fin[0] === 'rgb(92, 104, 94)' && fin[1] === 'rgb(20, 83, 46)' && fin[2] === 'rgb(92, 104, 94)',
+      JSON.stringify(fin));
+    medidas['color-clasif-tap'] = { maxSalto, fin };
+    await ctx.close();
+  }
+
+  // Jornadas: swipe con pausa a mitad, chips a mitad de color
+  {
+    const { ctx, page, cdp } = await newPage({ hash: 'partidos', vistas: { groupId: '2' } });
+    const activoIdx = () => page.evaluate(() =>
+      [...document.querySelectorAll('[data-jornada]')]
+        .findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    const i0 = await activoIdx();
+    let mitad;
+    await dragConMitad(cdp, page, 340, 520, 206, 80, async () => {
+      mitad = await colores(page, '[data-jornada]');
+      await foto(page, 'color-jornadas-mitad');
+    });
+    await page.waitForTimeout(900);
+    const fin = await colores(page, '[data-jornada]');
+    const i1 = await activoIdx();
+    check('color jornadas a mitad progresivo',
+      entre(mitad[i0], INACT, CACT) && entre(mitad[i0 + 1], INACT, CACT),
+      JSON.stringify({ i0, saliente: mitad[i0], entrante: mitad[i0 + 1] }));
+    check('color jornadas aterrizado exacto',
+      i1 === i0 + 1 && fin[i1] === 'rgb(255, 255, 255)' && (fin[i0] === 'rgb(92, 104, 94)' || fin[i0] === 'rgb(20, 83, 46)'),
+      JSON.stringify({ i0, i1, saliente: fin[i0], entrante: fin[i1] }));
+    medidas['color-jornadas'] = { i0, i1, mitad: [mitad[i0], mitad[i0 + 1]], fin: [fin[i0], fin[i1]] };
+    await ctx.close();
+  }
+}
+
+
 console.log(JSON.stringify(medidas, null, 1));
 if (fallos.length) {
   console.error('\nFALLOS:\n- ' + fallos.join('\n- '));

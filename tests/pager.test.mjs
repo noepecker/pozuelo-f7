@@ -121,3 +121,14 @@ test('entrada en cada cambio de página del navbar, nunca entre pestañas', () =
   const css = leer('styles.css');
   assert.match(css, /body:not\(\.page-enter\) main > \*/);
 });
+
+test('color progresivo en pestañas y jornadas, sin transición CSS', () => {
+  assert.match(app, /function colorProgresivo\(botones, s, activo/);
+  assert.match(app, /1 - Math\.abs\(s - i\)/);
+  assert.match(app, /colorProgresivo\(botones, s, COLOR_VISTA_ACTIVA\)/);
+  assert.match(app, /colorProgresivo\(chips, s, COLOR_CHIP_ACTIVO/);
+  const css = leer('styles.css');
+  const ultimo = css.slice(css.lastIndexOf('Color progresivo'));
+  assert.match(ultimo, /\.view-switch button \{ transition: none; \}/);
+  assert.match(ultimo, /\.jchips button \{ transition: transform \.15s; \}/);
+});
