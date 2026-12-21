@@ -5,15 +5,15 @@
    servía la anterior y cada arreglo se probaba una versión tarde);
    sin red, la copia cacheada. data.json stale-while-revalidate. */
 
-const CACHE = 'pozuelo-f7-v2';
+const CACHE = 'pozuelo-f7-v3';
 const SHELL = [
   '.',
   'index.html',
   'styles.css',
   'app.js',
   'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
+  'icons/icon-192.png?v=2',
+  'icons/icon-512.png?v=2',
 ];
 
 self.addEventListener('install', event => {

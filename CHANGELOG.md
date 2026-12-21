@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.18.2 — 21 de diciembre de 2026
+
+- Iconos y pantalla de carga con el escudo F7 suave en todos los tamaños, con URL versionada para que Android refresque el splash.
+
 ## 1.18.1 — 21 de diciembre de 2026
 
 - Pull-to-refresh en Clasificación y Equipo: ningún ancestro del panel contiene el overscroll vertical.
