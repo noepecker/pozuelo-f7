@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.9 — 21 de diciembre de 2026
+
+- El muelle de la pastilla responde a la velocidad: flick rápido, asentado rápido.
+
 ## 1.10.8 — 21 de diciembre de 2026
 
 - Pastilla con muelle real: se pasa, vuelve poco a poco y rebota dos veces cada vez más corto hasta asentarse.
