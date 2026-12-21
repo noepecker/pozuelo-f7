@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.11.0 — 21 de diciembre de 2026
+
+- Pager rehecho como un solo sistema: un reloj para contenido y pastilla, sin fundidos, extremos con resistencia elástica y multitáctil limpio.
+
 ## 1.10.13 — 21 de diciembre de 2026
 
 - Tras un swipe el siguiente toque funciona siempre, sea navbar, ajustes o un equipo. Borde interior de la pastilla continuo, sin salto.

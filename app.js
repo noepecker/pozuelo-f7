@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.13';
+const VERSION = '1.11.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1647,6 +1647,7 @@ function removeViewGhost() {
   viewGhost = null;
 }
 document.addEventListener('pointerdown', event => {
+  if (viewDrag && event.pointerId !== viewDrag.id) { clearViewDragOffset(); viewDrag = null; return; }
   if (!['equipo', 'clasificacion'].includes(state.route)) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   if (event.target.closest('dialog, input, select, textarea, .view-switch')) return;
@@ -1681,10 +1682,13 @@ document.addEventListener('pointermove', event => {
     setViewDragOffset(over * .5);
     return;
   }
-  viewDrag.dx = dx;
+  const vistas = state.route === 'equipo' ? ['partidos', 'stats'] : ['simple', 'avanzada', 'evolucion'];
+  const key = state.route === 'equipo' ? 'teamView' : 'clasifView';
+  const hayVecina = vistas[vistas.indexOf(state[key]) + (dx < 0 ? 1 : -1)];
+  viewDrag.dx = hayVecina ? dx : dx * .32;
   viewDrag.samples.push({x:event.clientX,t:performance.now()});
   viewDrag.samples = viewDrag.samples.filter(sm => performance.now()-sm.t < 110);
-  setViewDragOffset(dx);
+  setViewDragOffset(viewDrag.dx);
 });
 document.addEventListener('pointerup', event => {
   if (!viewDrag || event.pointerId !== viewDrag.id) return;
@@ -1738,15 +1742,14 @@ document.addEventListener('pointerup', event => {
       { transform: pos(dir * .97), offset: .68 },
       { transform: pos(dir * 1.02), offset: .84 },
       { transform: pos(dir) }
-    ], { duration: Math.max(300, 520 - Math.abs(velocity) * 120), easing: 'ease-out', fill: 'forwards' });
+    ], { duration: Math.max(220, 380 - Math.abs(velocity) * 90), easing: 'ease-out', fill: 'forwards' });
     pill.style.setProperty('--pill-progress', dir);
   }
   const width = innerWidth;
-  const dur = Math.max(160, Math.min(320, 300 - Math.abs(velocity) * 70));
+  const dur = Math.max(220, Math.min(380, 380 - Math.abs(velocity) * 90));
   viewSwipeTargets().forEach(el => {
     el.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1), opacity ${dur}ms ease`;
     el.style.transform = `translateX(${-dir * width}px)`;
-    el.style.opacity = '.6';
   });
   if (viewGhost) {
     viewGhost.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1)`;
