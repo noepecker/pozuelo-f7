@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.7 — 21 de diciembre de 2026
+
+- Scroll de la tabla avanzada con inercia, como el nativo.
+
 ## 1.9.6 — 21 de diciembre de 2026
 
 - Pestañas como un pager nativo: seguimiento 1:1 con el dedo, decisión por velocidad al soltar y asentado continuo sin salto entre la vista que sale y la que entra.
