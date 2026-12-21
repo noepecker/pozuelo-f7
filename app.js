@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.11';
+const VERSION = '1.10.12';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1730,7 +1730,8 @@ document.addEventListener('pointerup', event => {
   if (pill) {
     const desde = Number(pill.style.getPropertyValue('--pill-progress')) || 0;
     pill.style.transition = 'none';
-    const pos = v => `translateX(calc((${getComputedStyle(pill.parentElement).getPropertyValue('--pill-i')} + ${v}) * (100% + 2px))) scaleX(${1 + v * v * .12})`;
+    pill.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
+    const pos = v => `translateX(calc((${getComputedStyle(pill.parentElement).getPropertyValue('--pill-i')} + ${Math.max(-1, Math.min(1, v))}) * (100% + 2px))) scaleX(${1 + Math.abs(v) * .12})`;
     pill.animate([
       { transform: pos(desde) },
       { transform: pos(dir * 1.08), offset: .45 },
@@ -1773,7 +1774,7 @@ document.addEventListener('pointercancel', () => {
 });
 
 document.addEventListener('click', event => {
-  if (performance.now() < suppressClickUntil && event.target.closest('[data-swipe-jornada], main')) return;
+  if (performance.now() < suppressClickUntil && !event.target.closest('.nav') && event.target.closest('[data-swipe-jornada], main')) return;
   if (event.target.closest('[data-division-picker]')) {
     const list = document.getElementById('division-list');
     list.innerHTML = state.data.groups.map(g => `

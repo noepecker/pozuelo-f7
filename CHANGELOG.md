@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.12 — 21 de diciembre de 2026
+
+- El navbar responde al primer toque tras un swipe. La pastilla se aplasta contra su borde exterior sin pasarse: rebota solo el borde interior.
+
 ## 1.10.11 — 21 de diciembre de 2026
 
 - Tests de las alturas finales del pager en Equipo.
