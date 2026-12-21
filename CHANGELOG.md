@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.2 — 21 de diciembre de 2026
+
+- Swipe entre vistas suave, siguiendo al dedo y sin recargar la cabecera. En la tabla avanzada, al llegar al límite del scroll seguir arrastrando cambia de vista. Fuera el aviso de sancionado del calendario de Equipo.
+
 ## 1.9.1 — 21 de diciembre de 2026
 
 - Arreglo del swipe entre vistas en móvil: el navegador se quedaba el gesto horizontal.

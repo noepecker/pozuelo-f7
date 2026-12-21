@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.1';
+const VERSION = '1.9.2';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1190,7 +1190,6 @@ function renderEquipo() {
       </div>
       ${viewSwitchHTML('team', state.teamView)}
     </div>
-    ${state.teamView === 'stats' ? '' : teamSancionesBanner(group, team)}
     </div>
     ${state.teamView === 'stats' ? teamSancionesHTML(group, team) : ''}
     ${state.teamView === 'stats'
@@ -1547,32 +1546,70 @@ document.addEventListener('pointerup', event => endPagerDrag(event));
 document.addEventListener('pointercancel', event => endPagerDrag(event, true));
 
 
-// Swipe entre vistas en Equipo y Clasificación. En la tabla avanzada el
-// gesto solo vale desde los bordes de la pantalla: dentro manda su scroll.
+// Swipe entre vistas en Equipo y Clasificación: el contenido sigue al
+// dedo y la cabecera fija no se mueve. En la tabla avanzada manda su
+// scroll; solo al llegar al límite, seguir arrastrando cambia de vista.
 let viewDrag = null;
+function viewSwipeTargets() {
+  return [...$app.children].filter(el =>
+    !el.classList.contains('division-row') && !el.classList.contains('team-sticky'));
+}
+function setViewDragOffset(dx) {
+  viewSwipeTargets().forEach(el => {
+    el.style.transition = 'none';
+    el.style.transform = dx ? `translateX(${dx}px)` : '';
+    el.style.opacity = dx ? String(1 - Math.min(.45, Math.abs(dx) / 420)) : '';
+  });
+}
+function clearViewDragOffset(animate = true) {
+  viewSwipeTargets().forEach(el => {
+    el.style.transition = animate ? 'transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease' : 'none';
+    el.style.transform = '';
+    el.style.opacity = '';
+  });
+}
 document.addEventListener('pointerdown', event => {
   if (!['equipo', 'clasificacion'].includes(state.route)) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
-  if (event.target.closest('dialog, input, select, textarea, .view-switch, .division-row')) return;
-  const avanzada = state.route === 'clasificacion' && state.clasifView === 'avanzada';
-  if (avanzada && event.target.closest('.table-wide.avanzada') &&
-      event.clientX > 28 && event.clientX < innerWidth - 28) return;
-  viewDrag = { id: event.pointerId, x0: event.clientX, y0: event.clientY, locked: null };
+  if (event.target.closest('dialog, input, select, textarea, .view-switch')) return;
+  const table = event.target.closest('.table-wide.avanzada');
+  viewDrag = {
+    id: event.pointerId, x0: event.clientX, y0: event.clientY, locked: null,
+    table, tableScroll0: table ? table.scrollLeft : 0,
+    fromFixed: !table,
+  };
 });
 document.addEventListener('pointermove', event => {
-  if (!viewDrag || event.pointerId !== viewDrag.id || viewDrag.locked) return;
+  if (!viewDrag || event.pointerId !== viewDrag.id) return;
   const dx = event.clientX - viewDrag.x0;
   const dy = event.clientY - viewDrag.y0;
-  if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-  viewDrag.locked = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'x' : 'y';
-  if (viewDrag.locked === 'y') viewDrag = null;
+  if (!viewDrag.locked) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.4) { viewDrag = null; return; }
+    viewDrag.locked = 'x';
+  }
+  if (viewDrag.table) {
+    const t = viewDrag.table;
+    const max = t.scrollWidth - t.clientWidth;
+    const atRight = t.scrollLeft >= max - 2;
+    const atLeft = t.scrollLeft <= 2;
+    // Dentro de la tabla manda su scroll hasta tocar el límite.
+    if (!((dx < 0 && atRight) || (dx > 0 && atLeft))) return;
+    if (!viewDrag.limitX) viewDrag.limitX = event.clientX;
+    const over = event.clientX - viewDrag.limitX;
+    viewDrag.dx = over;
+    setViewDragOffset(over * .85);
+    return;
+  }
+  viewDrag.dx = dx;
+  setViewDragOffset(dx * .85);
 });
 document.addEventListener('pointerup', event => {
   if (!viewDrag || event.pointerId !== viewDrag.id) return;
-  const dx = event.clientX - viewDrag.x0;
+  const dx = viewDrag.dx || 0;
   const locked = viewDrag.locked;
   viewDrag = null;
-  if (locked !== 'x' || Math.abs(dx) < 56) return;
+  if (locked !== 'x' || Math.abs(dx) < 56) { clearViewDragOffset(); return; }
   const dir = dx < 0 ? 1 : -1;
   let changed = false;
   if (state.route === 'equipo') {
@@ -1584,16 +1621,27 @@ document.addEventListener('pointerup', event => {
     const next = vistas[vistas.indexOf(state.clasifView) + dir];
     if (next) { state.clasifView = next; changed = true; }
   }
-  if (!changed) return;
+  if (!changed) { clearViewDragOffset(); return; }
   suppressClickUntil = performance.now() + 350;
   saveVistas();
+  const y = window.scrollY;
+  document.body.classList.add('switching-view');
   render(true);
-  $app.classList.remove('view-in-right', 'view-in-left');
-  void $app.offsetWidth;
-  $app.classList.add(dir > 0 ? 'view-in-right' : 'view-in-left');
+  setTimeout(() => document.body.classList.remove('switching-view'), 80);
+  window.scrollTo(0, y);
+  // La vista nueva entra desde el lado contrario, sin animación de carga.
+  viewSwipeTargets().forEach(el => {
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${dir * 46}px)`;
+    el.style.opacity = '.35';
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => clearViewDragOffset()));
   if (state.route === 'equipo' && window.scrollY < 70) window.scrollTo(0, 70);
 });
-document.addEventListener('pointercancel', () => { viewDrag = null; });
+document.addEventListener('pointercancel', () => {
+  if (viewDrag) clearViewDragOffset();
+  viewDrag = null;
+});
 
 document.addEventListener('click', event => {
   if (performance.now() < suppressClickUntil && event.target.closest('[data-swipe-jornada], main')) return;
