@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.8 — 21 de diciembre de 2026
+
+- En Equipo el swipe aterriza sin salto: estadísticas arriba del todo y calendario en el último y próximo partido.
+
 ## 1.9.7 — 21 de diciembre de 2026
 
 - Scroll de la tabla avanzada con inercia, como el nativo.

@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.7';
+const VERSION = '1.9.8';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1595,7 +1595,12 @@ function makeViewGhost(dir) {
   viewGhost = document.createElement('div');
   viewGhost.className = 'view-ghost';
   viewGhost.innerHTML = html;
-  viewGhost.style.top = top + 'px';
+  let ghostTop = top;
+  if (state.route === 'equipo') {
+    const sticky = $app.querySelector('.team-sticky');
+    if (sticky) ghostTop = sticky.getBoundingClientRect().bottom + 12;
+  }
+  viewGhost.style.top = ghostTop + 'px';
   viewGhost.dataset.dir = dir;
   document.body.appendChild(viewGhost);
   setViewGhostOffset(0);
@@ -1704,8 +1709,15 @@ document.addEventListener('pointerup', event => {
   document.body.classList.add('switching-view');
   render(true);
   setTimeout(() => document.body.classList.remove('switching-view'), 80);
-  window.scrollTo(0, 0);
-  if (state.route === 'equipo') window.scrollTo(0, 70);
+  if (state.route === 'equipo' && state.teamView === 'partidos') {
+    const anchor = $app.querySelector('[data-team-anchor]');
+    if (anchor) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else window.scrollTo(0, 70);
+  } else if (state.route === 'equipo') {
+    window.scrollTo(0, 70);
+  } else {
+    window.scrollTo(0, 0);
+  }
   removeViewGhost();
   }, dur);
 });
