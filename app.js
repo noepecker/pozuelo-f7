@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.13.0';
+const VERSION = '1.13.1';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1629,6 +1629,10 @@ function initSnapPager(preserve) {
       ctx.travelDir = Math.sign(samples[0].x - samples[samples.length - 1].x) || ctx.travelDir;
     }
     ctx.touch = null;
+    // Asentar el snap al soltar: sin inercia residual que se coma el
+    // siguiente toque en Android.
+    const target = ctx.positions[Math.round(pager.scrollLeft / ctx.step)] ?? pager.scrollLeft;
+    if (Math.abs(target - pager.scrollLeft) > 1) pager.scrollTo({ left: target, behavior: 'smooth' });
     if (ctx.overscroll) {
       ctx.overscroll = false;
       bouncePill(ctx, ctx.travelDir, ctx.speed);

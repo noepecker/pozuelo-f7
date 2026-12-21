@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.13.1 — 21 de diciembre de 2026
+
+- El snap se asienta al soltar el dedo: sin inercia residual que se coma el siguiente toque.
+
 ## 1.13.0 — 21 de diciembre de 2026
 
 - Pager nativo del navegador (scroll-snap) en Equipo, Clasificación y jornadas: paneles reales con su scroll, sin ghost ni gestos simulados. El navbar no se mueve, el toque tras el swipe funciona, la pastilla sigue el scroll real sin pasar su pared y la tabla avanzada manda con su scroll hasta el límite.
