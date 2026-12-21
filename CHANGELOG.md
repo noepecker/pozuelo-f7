@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.13 — 21 de diciembre de 2026
+
+- Tras un swipe el siguiente toque funciona siempre, sea navbar, ajustes o un equipo. Borde interior de la pastilla continuo, sin salto.
+
 ## 1.10.12 — 21 de diciembre de 2026
 
 - El navbar responde al primer toque tras un swipe. La pastilla se aplasta contra su borde exterior sin pasarse: rebota solo el borde interior.

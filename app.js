@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.12';
+const VERSION = '1.10.13';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1724,14 +1724,14 @@ document.addEventListener('pointerup', event => {
     if (next) { state.clasifView = next; changed = true; }
   }
   if (!changed) { clearViewDragOffset(); return; }
-  suppressClickUntil = performance.now() + 350;
+  suppressClickUntil = performance.now() + 60;
   saveVistas();
   const pill = document.querySelector('.view-switch .view-pill');
   if (pill) {
     const desde = Number(pill.style.getPropertyValue('--pill-progress')) || 0;
     pill.style.transition = 'none';
     pill.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
-    const pos = v => `translateX(calc((${getComputedStyle(pill.parentElement).getPropertyValue('--pill-i')} + ${Math.max(-1, Math.min(1, v))}) * (100% + 2px))) scaleX(${1 + Math.abs(v) * .12})`;
+    const pos = v => `translateX(calc((${getComputedStyle(pill.parentElement).getPropertyValue('--pill-i')} + ${Math.max(-1, Math.min(1, v))}) * (100% + 2px))) scaleX(${1 + v * v * .12})`;
     pill.animate([
       { transform: pos(desde) },
       { transform: pos(dir * 1.08), offset: .45 },
