@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.14.0 — 21 de diciembre de 2026
+
+- Pager limpio sobre el scroll-snap nativo: sin asentado programático al soltar (mataba la inercia, se comía el siguiente toque y pisaba el paso desde la tabla avanzada a la vista vecina) y sin inert ni aria-hidden en los paneles. La app se actualiza al momento: con red siempre la última versión, sin servir la anterior desde la caché.
+
 ## 1.13.2 — 21 de diciembre de 2026
 
 - Fuera el atributo inert de los paneles: bloqueaba el primer toque tras el swipe.

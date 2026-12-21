@@ -391,6 +391,97 @@ for (const [nombre, hash, vistas, btnSel] of [
   await ctx.close();
 }
 
+/* Arrastre 1:1 con el dedo, sin soltar */
+for (const [nombre, hash, vistas, x0, x1, y] of [
+  ['equipo', 'equipo', { teamView: 'partidos', groupId: '2' }, 340, 190, 520],
+  ['clasif', 'clasificacion', { clasifView: 'simple', groupId: '2' }, 340, 190, 520],
+  ['jornada', 'partidos', { groupId: '2' }, 340, 190, 520]]) {
+  const { ctx, page, cdp } = await newPage({ hash, vistas });
+  const antes = await page.evaluate(() =>
+    document.querySelector('[data-snap-pager]').scrollLeft);
+  // Primer tramo: el navegador se queda el touch-slop (~15px) antes
+  // de declarar scroll; a partir de ahí el seguimiento es 1:1 exacto.
+  await drag(cdp, page, x0, y, x1, y, { steps: 15, stepMs: 20, holdMs: 60, release: false });
+  const durante = await page.evaluate(() =>
+    document.querySelector('[data-snap-pager]').scrollLeft);
+  for (let i = 1; i <= 10; i++) {
+    await touch(cdp, 'touchMove', [[x1 - 6 * i, y]]);
+    await page.waitForTimeout(20);
+  }
+  await page.waitForTimeout(60);
+  const despues = await page.evaluate(() =>
+    document.querySelector('[data-snap-pager]').scrollLeft);
+  await touch(cdp, 'touchEnd', []); await page.waitForTimeout(800);
+  medidas[`uno-a-uno-${nombre}`] = { antes, durante, despues,
+    slop: (x0 - x1) - (durante - antes), tramo2: despues - durante };
+  check(`arrastre 1:1 ${nombre}`, cerca(despues - durante, 60, 3) &&
+    (x0 - x1) - (durante - antes) <= 20,
+    `slop=${(x0 - x1) - (durante - antes)} tramo2=${despues - durante}`);
+  await ctx.close();
+}
+
+/* Primer toque dentro del panel tras swipe: inmediato y tras esperar */
+for (const espera of [0, 3000]) {
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'simple', groupId: '2' } });
+  await drag(cdp, page, 340, 520, 80, 520, { steps: 10, stepMs: 12 });
+  await page.waitForTimeout(900 + espera);
+  const fila = await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('[data-view="avanzada"] [data-goto-team]')]
+      .find(b => !b.dataset.gotoTeam.endsWith('ACHUCHALE'));
+    const r = btn.getBoundingClientRect();
+    return [Math.min(r.left + 90, 380), r.top + r.height / 2, btn.dataset.gotoTeam];
+  });
+  await tap(cdp, page, fila[0], fila[1]);
+  await page.waitForTimeout(700);
+  const fin = await rects(page, { anchor: '[data-team-anchor]' });
+  medidas[`toque-panel-espera-${espera}`] = { fila, fin };
+  check(`toque dentro del panel tras swipe (espera ${espera}ms)`,
+    fin.hash === '#equipo' && fin.teamHead !== 'ACHUCHALE', JSON.stringify(fin));
+  await ctx.close();
+}
+
+/* Tabla avanzada: scroll vertical nativo sin cambiar de vista */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'avanzada', groupId: '2' } });
+  await drag(cdp, page, 200, 600, 200, 300, { steps: 14, holdMs: 60, release: false });
+  const durante = await rects(page, { table: '.table.avanzada' });
+  await touch(cdp, 'touchEnd', []); await page.waitForTimeout(700);
+  const fin = await rects(page, { table: '.table.avanzada' });
+  medidas['avanzada-vertical'] = { durante, fin };
+  check('scroll vertical tabla', durante.table.scroll.top > 200 && fin.pressed[1] === 'true',
+    JSON.stringify({ top: durante.table.scroll.top, pressed: fin.pressed }));
+  await ctx.close();
+}
+
+/* Sin animación de carga entre pestañas y pastilla a tamaño exacto */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'equipo',
+    vistas: { teamView: 'partidos', groupId: '2' } });
+  await drag(cdp, page, 340, 520, 80, 520, { steps: 10, stepMs: 12 });
+  await page.waitForTimeout(1100);
+  const estado = await page.evaluate(() => {
+    const pill = document.querySelector('.view-pill');
+    const btn = document.querySelector('[data-team-view="stats"]');
+    const panel = document.querySelector('[data-view="stats"]');
+    const pr = pill.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    return { pill: { left: pr.left, right: pr.right, width: pr.width },
+      btn: { left: br.left, right: br.right, width: br.width },
+      animPanel: getComputedStyle(panel).animationName,
+      animFila: getComputedStyle(panel.querySelector('.glance') || panel).animationName,
+      opacidad: getComputedStyle(panel).opacity };
+  });
+  medidas['sin-carga-y-pastilla-exacta'] = estado;
+  check('sin animación de carga entre pestañas',
+    estado.animPanel === 'none' && estado.opacidad === '1', JSON.stringify(estado));
+  check('pastilla aterriza exacta en su hueco',
+    cerca(estado.pill.left, estado.btn.left, 1) && cerca(estado.pill.width, estado.btn.width, 1),
+    JSON.stringify(estado));
+  await ctx.close();
+}
+
+
 console.log(JSON.stringify(medidas, null, 1));
 if (fallos.length) {
   console.error('\nFALLOS:\n- ' + fallos.join('\n- '));

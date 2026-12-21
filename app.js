@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.13.2';
+const VERSION = '1.14.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1476,11 +1476,9 @@ function syncSnap(ctx, force = false) {
   const nearest = Math.max(0, Math.min(ctx.panels.length - 1, Math.round(s)));
   if (force || nearest !== ctx.index) {
     ctx.index = nearest;
-    ctx.panels.forEach((panel, i) => {
-      panel.removeAttribute('inert');
-      if (i === nearest) panel.removeAttribute('aria-hidden');
-      else panel.setAttribute('aria-hidden', 'true');
-    });
+    // Paneles siempre tocables: ni inert ni aria-hidden. Un panel
+    // inerte no recibe el primer toque tras el swipe, ni un minuto
+    // después; el navegador ya gestiona lo que está fuera de vista.
     if (ctx.kind === 'equipo' || ctx.kind === 'clasif') {
       const view = SNAP_VIEWS[ctx.kind][nearest];
       if (ctx.kind === 'equipo') state.teamView = view; else state.clasifView = view;
@@ -1630,10 +1628,10 @@ function initSnapPager(preserve) {
       ctx.travelDir = Math.sign(samples[0].x - samples[samples.length - 1].x) || ctx.travelDir;
     }
     ctx.touch = null;
-    // Asentar el snap al soltar: sin inercia residual que se coma el
-    // siguiente toque en Android.
-    const target = ctx.positions[Math.round(pager.scrollLeft / ctx.step)] ?? pager.scrollLeft;
-    if (Math.abs(target - pager.scrollLeft) > 1) pager.scrollTo({ left: target, behavior: 'smooth' });
+    // Sin asentado programático: el snap nativo decide con la
+    // velocidad del dedo. Un scrollTo aquí mataría la inercia, su
+    // parada se comería el siguiente toque y, al burbujear desde la
+    // tabla avanzada, pisaría el paso a la vista vecina.
     if (ctx.overscroll) {
       ctx.overscroll = false;
       bouncePill(ctx, ctx.travelDir, ctx.speed);

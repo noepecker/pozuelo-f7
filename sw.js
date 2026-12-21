@@ -1,10 +1,11 @@
 'use strict';
 
 /* Pozuelo F7 — service worker.
-   Shell cache-first; data.json stale-while-revalidate para abrir sin cobertura
-   con la última copia y refrescar en segundo plano cuando haya red. */
+   Shell network-first: con red siempre la última versión (cache-first
+   servía la anterior y cada arreglo se probaba una versión tarde);
+   sin red, la copia cacheada. data.json stale-while-revalidate. */
 
-const CACHE = 'pozuelo-f7-v1';
+const CACHE = 'pozuelo-f7-v2';
 const SHELL = [
   '.',
   'index.html',
@@ -54,19 +55,16 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Shell: cache-first con refresco en segundo plano.
+  // Shell: network-first con copia de reserva sin cobertura.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(cached => {
-      const network = fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(request)
+      .then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });
