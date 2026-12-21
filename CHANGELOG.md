@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.12.0 — 21 de diciembre de 2026
+
+- Pager de páginas reales en un solo carril, fuera del flujo que arrastraba el navbar.
+
 ## 1.11.2 — 21 de diciembre de 2026
 
 - Fuera toda supresión de clics tras el swipe.
