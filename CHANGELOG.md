@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.7 — 21 de diciembre de 2026
+
+- Pastilla más fluida: rebote corto y suave, sin pasarse ni volver de golpe.
+
 ## 1.10.6 — 21 de diciembre de 2026
 
 - La pastilla blanca se mueve con el dedo: fuera una función CSS que invalidaba su transform en Android.
