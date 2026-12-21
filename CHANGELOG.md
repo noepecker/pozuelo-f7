@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.8 — 21 de diciembre de 2026
+
+- Contenido y selector de jornada cambian a la vez y se puede encadenar swipe rápido sin que se atasque ni vuelva atrás.
+
 ## 1.8.7 — 21 de diciembre de 2026
 
 - Swipe de jornadas estable al encadenar gestos: ya no avanza y vuelve atrás ni se acelera.

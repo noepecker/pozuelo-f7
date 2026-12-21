@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.8.7';
+const VERSION = '1.8.8';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1020,16 +1020,13 @@ function jornadaPanelHTML(group, j) {
 }
 
 let pagerSettleToken = 0;
+let pagerPending = null;
 // Cambio de jornada sin re-render: la tira se desplaza desde donde está
 // hasta centrar la elegida y el panel entra desde su lado. Vale igual
 // para saltos cortos y largos, y en los extremos se queda al borde.
-function setJornadaInPlace(target, animatePanel = true) {
-  pagerSettleToken++;
+function updateJornadaChrome(target) {
   const group = groupById(state.groupId);
   const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
-  const from = state.jornadaByGroup[group.id];
-  if (target === from || !jornadas.includes(target)) return;
-  const dir = Math.sign(jornadas.indexOf(target) - jornadas.indexOf(from));
   state.jornadaByGroup[group.id] = target;
   saveVistas();
   const idx = jornadas.indexOf(target);
@@ -1052,8 +1049,6 @@ function setJornadaInPlace(target, animatePanel = true) {
     if (on) active = btn;
   });
   if (box && active) {
-    // Solo desplazar si la elegida queda fuera de la vista: recentrar en
-    // cada cambio hace temblar la tira.
     const viewLeft = box.scrollLeft;
     const viewRight = viewLeft + box.clientWidth;
     if (active.offsetLeft < viewLeft + 8 || active.offsetLeft + active.offsetWidth > viewRight - 8) {
@@ -1063,6 +1058,18 @@ function setJornadaInPlace(target, animatePanel = true) {
       box.scrollTo({ left, behavior: 'smooth' });
     }
   }
+  return { group, jornadas, idx };
+}
+
+function setJornadaInPlace(target, animatePanel = true) {
+  pagerSettleToken++;
+  pagerPending = null;
+  const group0 = groupById(state.groupId);
+  const jornadas0 = [...new Set(sortedMatches(group0).map(m => m.jornada))].sort((a, b) => a - b);
+  const from = state.jornadaByGroup[group0.id];
+  if (target === from || !jornadas0.includes(target)) return;
+  const dir = Math.sign(jornadas0.indexOf(target) - jornadas0.indexOf(from));
+  const { group, jornadas, idx } = updateJornadaChrome(target);
   const els = pagerEls();
   if (els) {
     els.panels[0].innerHTML = jornadaPanelHTML(group, jornadas[idx - 1]);
@@ -1410,10 +1417,43 @@ function setPagerOffset(els, dx) {
   const h1 = vecino.offsetHeight || h0;
   els.pager.style.height = (h0 + (h1 - h0) * p) + 'px';
 }
+function finishPagerSettle() {
+  if (!pagerPending) return;
+  const { dir, next } = pagerPending;
+  pagerPending = null;
+  pagerSettleToken++;
+  const els = pagerEls();
+  if (!els || dir === 0) return;
+  const group = groupById(state.groupId);
+  const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
+  const idx = jornadas.indexOf(next);
+  // Rotar los paneles existentes en vez de reescribirlos: el que se ve
+  // no se toca, solo se rellena el nuevo vecino.
+  if (dir > 0) {
+    const recycled = els.panels[0];
+    els.track.appendChild(recycled);
+    recycled.innerHTML = jornadaPanelHTML(group, jornadas[idx + 1]);
+  } else {
+    const recycled = els.panels[2];
+    els.track.insertBefore(recycled, els.panels[0]);
+    recycled.innerHTML = jornadaPanelHTML(group, jornadas[idx - 1]);
+  }
+  const els2 = pagerEls();
+  els2.panels.forEach((panel, i) => {
+    panel.style.transition = 'none';
+    panel.style.opacity = '';
+    if (i === 1) { panel.removeAttribute('aria-hidden'); panel.removeAttribute('inert'); }
+    else { panel.setAttribute('aria-hidden', 'true'); panel.setAttribute('inert', ''); }
+  });
+  els2.track.style.transition = 'none';
+  els2.pager.style.transition = 'none';
+  setPagerOffset(els2, 0);
+  sizePager();
+}
 function settlePager(dir) {
-  // dir: 1 siguiente, -1 anterior, 0 quedarse
   const els = pagerEls();
   if (!els) return;
+  finishPagerSettle();
   const group = groupById(state.groupId);
   const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
   const idx = jornadas.indexOf(state.jornadaByGroup[group.id]);
@@ -1424,20 +1464,18 @@ function settlePager(dir) {
     else setPagerOffset(els, 0);
     return;
   }
+  // Estado, chip y tira cambian ya, a la vez que el panel se desliza.
+  if (dir !== 0) updateJornadaChrome(next);
+  pagerPending = { dir, next };
   const token = ++pagerSettleToken;
   const w = pagerStep(els);
-  els.track.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1)';
-  els.pager.style.transition = 'height .34s cubic-bezier(.22,1,.36,1)';
-  els.panels.forEach(p => { p.style.transition = 'opacity .34s ease'; });
+  els.track.style.transition = 'transform .3s cubic-bezier(.22,1,.36,1)';
+  els.pager.style.transition = 'height .3s cubic-bezier(.22,1,.36,1)';
+  els.panels.forEach(p => { p.style.transition = 'opacity .3s ease'; });
   setPagerOffset(els, dir === 0 ? 0 : -dir * w);
-  let done = false;
-  const finish = () => {
-    if (done || token !== pagerSettleToken) return; done = true;
-    els.track.removeEventListener('transitionend', finish);
-    if (dir !== 0) setJornadaInPlace(next, false);
-  };
-  els.track.addEventListener('transitionend', finish);
-  setTimeout(finish, 420);
+  const finish = () => { if (token === pagerSettleToken) finishPagerSettle(); };
+  els.track.addEventListener('transitionend', finish, { once: true });
+  setTimeout(finish, 380);
 }
 function goJornada(dir) {
   const group = groupById(state.groupId);
@@ -1451,8 +1489,8 @@ document.addEventListener('pointerdown', event => {
   if (state.route !== 'partidos' || event.pointerType === 'mouse' && event.button !== 0) return;
   const pager = event.target.closest('[data-swipe-jornada]');
   if (!pager) return;
+  finishPagerSettle(); // encadenar rápido: el anterior se completa al instante
   const els = pagerEls();
-  pagerSettleToken++; // cancela el asentado anterior si se agarra a mitad
   // Agarrar a mitad de animación: se congela donde va y sigue al dedo.
   const matrix = new DOMMatrixReadOnly(getComputedStyle(els.track).transform);
   const w = pagerStep(els);
