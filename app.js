@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.12.0';
+const VERSION = '1.12.1';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1650,6 +1650,7 @@ function makeViewGhost(dir) {
   viewGhost.innerHTML = html;
   viewGhost.style.setProperty('--ghost-shift-y', ghostShiftY + 'px');
   let ghostTop = ghostTopEquipo !== null ? ghostTopEquipo : top;
+  if (state.route === 'clasificacion') ghostTop = top - 4;
   viewGhost.style.top = ghostTop + 'px';
   viewGhost.dataset.dir = dir;
   document.body.appendChild(viewGhost);
