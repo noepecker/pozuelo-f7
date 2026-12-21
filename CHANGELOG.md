@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.5 — 21 de diciembre de 2026
+
+- Calendario y estadísticas entran a la misma altura exacta, pegadas a la cabecera fija, sin margen extra.
+
 ## 1.10.4 — 21 de diciembre de 2026
 
 - Pastilla del selector como fondo blanco independiente: se mueve y estira con el dedo sin arrastrar el icono, con tests del pager.

@@ -1500,3 +1500,4 @@ body.route-equipo, body.route-clasificacion { touch-action: pan-y; }
   pointer-events: none;
 }
 .view-switch button { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; transform: none !important; }
+.team-sanciones .section-title { margin-top: 0; }
