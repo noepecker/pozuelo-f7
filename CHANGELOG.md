@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.15.0 — 21 de diciembre de 2026
+
+- Jornadas con el mismo selector de pastilla que Equipo y Clasificación: el fondo se mueve fluido detrás de los chips siguiendo el swipe y el toque, con viaje más rápido al tocar. Rebote interior de la pastilla más suave en todo. Tirar para actualizar funciona también en Clasificación y Equipo. La animación de entrada vuelve solo la primera vez que se llega a cada pantalla, nunca entre pestañas, vistas o jornadas.
+
 ## 1.14.0 — 21 de diciembre de 2026
 
 - Pager limpio sobre el scroll-snap nativo: sin asentado programático al soltar (mataba la inercia, se comía el siguiente toque y pisaba el paso desde la tabla avanzada a la vista vecina) y sin inert ni aria-hidden en los paneles. La app se actualiza al momento: con red siempre la última versión, sin servir la anterior desde la caché.

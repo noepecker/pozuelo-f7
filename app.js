@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.14.0';
+const VERSION = '1.15.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1042,23 +1042,9 @@ function updateJornadaChrome(target) {
   $app.querySelectorAll('[data-jornada-step]').forEach(btn => {
     btn.disabled = Number(btn.dataset.jornadaStep) < 0 ? idx <= 0 : idx >= jornadas.length - 1;
   });
-  const box = $app.querySelector('.jchips');
-  let active = null;
   $app.querySelectorAll('[data-jornada]').forEach(btn => {
-    const on = Number(btn.dataset.jornada) === target;
-    btn.setAttribute('aria-pressed', String(on));
-    if (on) active = btn;
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.jornada) === target));
   });
-  if (box && active) {
-    const viewLeft = box.scrollLeft;
-    const viewRight = viewLeft + box.clientWidth;
-    if (active.offsetLeft < viewLeft + 8 || active.offsetLeft + active.offsetWidth > viewRight - 8) {
-      const left = Math.max(0, Math.min(
-        active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2,
-        box.scrollWidth - box.clientWidth));
-      box.scrollTo({ left, behavior: 'smooth' });
-    }
-  }
   return { group, jornadas, idx };
 }
 
@@ -1101,8 +1087,11 @@ function renderPartidos() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
       <div class="jchips" role="group" aria-label="Jornada">
-        ${jornadas.map(j => `<button type="button" data-jornada="${j}" class="${j === proxima ? 'is-next' : ''}"
-          aria-pressed="${j === jornada}" aria-label="Jornada ${j}${j === proxima ? ', próxima' : ''}">J${j}</button>`).join('')}
+        <div class="jchips-track">
+          <span class="jornada-pill" aria-hidden="true"></span>
+          ${jornadas.map(j => `<button type="button" data-jornada="${j}" class="${j === proxima ? 'is-next' : ''}"
+            aria-pressed="${j === jornada}" aria-label="Jornada ${j}${j === proxima ? ', próxima' : ''}">J${j}</button>`).join('')}
+        </div>
       </div>
       <button type="button" class="arrow" data-jornada-step="1" ${idx >= jornadas.length - 1 ? 'disabled' : ''}
               aria-label="Jornada siguiente">
@@ -1294,10 +1283,22 @@ function renderError() {
 
 const PAGE_TITLES = { partidos: 'Partidos', clasificacion: 'Clasificación',
   equipo: 'Equipo', sanciones: 'Sanciones', ajustes: 'Ajustes' };
+const visitedRoutes = new Set();
+let pageEnterTimer = 0;
 function render(preserveScroll = false) {
   if (!state.data) return;
   const snapBefore = captureSnapState();
   document.body.className = 'route-' + state.route;
+  // Animación de carga solo la primera vez que se llega a cada
+  // pantalla: ni al volver a ella ni entre pestañas/vistas/jornadas
+  // (esos cambios ni siquiera re-renderizan).
+  if (!visitedRoutes.has(state.route)) {
+    visitedRoutes.add(state.route);
+    document.body.classList.add('page-enter');
+    clearTimeout(pageEnterTimer);
+    pageEnterTimer = setTimeout(() =>
+      document.body.classList.remove('page-enter'), 900);
+  }
   document.getElementById('page-title').textContent =
     PAGE_TITLES[state.route] || 'Clasificación';
   saveVistas();
@@ -1376,18 +1377,18 @@ const SNAP_VIEWS = { equipo: ['partidos', 'stats'], clasif: ['simple', 'avanzada
 // selector: al pasarse, se aplasta contra ella y rebota el interior.
 function pillEdges(s, n, slotW, gap = 2, pad = 3) {
   const frac = s - Math.floor(s);
-  const stretch = 0.10 * slotW * Math.sin(Math.PI * frac);
+  const stretch = 0.07 * slotW * Math.sin(Math.PI * frac);
   let width = slotW + stretch;
   let left = pad + s * (slotW + gap) - stretch / 2;
   let right = left + width;
   const minLeft = pad;
   const maxRight = pad + (n - 1) * (slotW + gap) + slotW;
   if (left < minLeft) {
-    width = Math.max(slotW * 0.72, width - (minLeft - left) * 1.6);
+    width = Math.max(slotW * 0.78, width - (minLeft - left) * 1.15);
     left = minLeft;
     right = left + width;
   } else if (right > maxRight) {
-    width = Math.max(slotW * 0.72, width - (right - maxRight) * 1.6);
+    width = Math.max(slotW * 0.78, width - (right - maxRight) * 1.15);
     right = maxRight;
     left = right - width;
   }
@@ -1449,6 +1450,7 @@ function landingPanelScroll(ctx, i) {
 }
 
 function setPill(ctx, s) {
+  if (ctx.kind === 'jornada') { setJornadaPill(ctx, s); return; }
   const pill = document.querySelector('.view-switch .view-pill');
   if (!pill) return;
   const n = SNAP_VIEWS[ctx.kind].length;
@@ -1456,6 +1458,42 @@ function setPill(ctx, s) {
   if (!slotW) return;
   const edges = pillEdges(s, n, slotW);
   pill.style.transform = `translateX(${edges.left - 3}px) scaleX(${edges.width / slotW})`;
+}
+// Misma pastilla en jornadas: interpola entre chips siguiendo la
+// posición continua del pager, se estira un poco a mitad de camino y
+// en los extremos se aplasta contra su pared (rebota el interior).
+// La tira acompaña solo cuando la pastilla va a salirse de la vista.
+function setJornadaPill(ctx, s) {
+  const box = $app.querySelector('.jchips');
+  const pill = box && box.querySelector('.jornada-pill');
+  const chips = box ? [...box.querySelectorAll('[data-jornada]')] : [];
+  if (!pill || !chips.length) return;
+  const n = chips.length;
+  const i = Math.max(0, Math.min(n - 1, Math.floor(s)));
+  const j = Math.min(n - 1, i + 1);
+  const frac = Math.max(0, Math.min(1, s - i));
+  const a = chips[i], b = chips[j];
+  let left = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * frac;
+  let width = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * frac;
+  const stretch = 0.07 * width * Math.sin(Math.PI * (s - Math.floor(s)));
+  left -= stretch / 2; width += stretch;
+  const minLeft = chips[0].offsetLeft;
+  const maxRight = chips[n - 1].offsetLeft + chips[n - 1].offsetWidth;
+  if (left < minLeft) {
+    width = Math.max(a.offsetWidth * 0.78, width - (minLeft - left) * 1.15);
+    left = minLeft;
+  } else if (left + width > maxRight) {
+    width = Math.max(a.offsetWidth * 0.78, width - (left + width - maxRight) * 1.15);
+    left = maxRight - width;
+  }
+  pill.style.width = width + 'px';
+  pill.style.transform = `translateX(${left}px)`;
+  const margen = 26;
+  if (left - box.scrollLeft < margen)
+    box.scrollLeft = Math.max(0, left - margen);
+  else if (left + width - box.scrollLeft > box.clientWidth - margen)
+    box.scrollLeft = Math.min(box.scrollWidth - box.clientWidth,
+      left + width - box.clientWidth + margen);
 }
 
 function snapPositions(panels) {
@@ -1492,17 +1530,15 @@ function syncSnap(ctx, force = false) {
       if (state.jornadaByGroup[group.id] !== target) updateJornadaChrome(target);
     }
   }
-  if ((ctx.kind === 'equipo' || ctx.kind === 'clasif') && !ctx.bounceRaf && !ctx.overscroll) {
-    setPill(ctx, s);
-  }
+  if (!ctx.bounceRaf && !ctx.overscroll) setPill(ctx, s);
 }
 
 function bouncePill(ctx, dir, speed) {
   if (reducedMotion() || !dir) return;
   cancelAnimationFrame(ctx.bounceRaf);
-  const amp = Math.max(0.04, Math.min(0.15, 0.04 + Math.abs(speed) * 0.06));
+  const amp = Math.max(0.025, Math.min(0.09, 0.025 + Math.abs(speed) * 0.035));
   const t0 = performance.now();
-  const dur = 380;
+  const dur = 320;
   const frame = now => {
     const u = Math.min(1, (now - t0) / dur);
     // Muelle amortiguado: se pasa, vuelve y se asienta exacto en el hueco.
@@ -1520,8 +1556,7 @@ function onSnapSettle(ctx) {
   syncSnap(ctx, true);
   ctx.settledAt = now;
   ctx.settledIndex = ctx.index;
-  if ((ctx.kind === 'equipo' || ctx.kind === 'clasif') &&
-      (ctx.programmatic || ctx.index !== ctx.startIndex)) {
+  if (ctx.programmatic || ctx.index !== ctx.startIndex) {
     bouncePill(ctx, ctx.travelDir || Math.sign(ctx.index - ctx.startIndex), ctx.speed);
   }
   ctx.startIndex = ctx.index;
@@ -1549,7 +1584,7 @@ function initSnapPager(preserve) {
       : panels[0].offsetWidth + 20,
     index: snapIndex(kind), startIndex: snapIndex(kind),
     lastLeft: 0, lastT: performance.now(), speed: 0,
-    bounceRaf: 0, overscroll: false, touch: null, tableTouch: null,
+    bounceRaf: 0, animRaf: 0, overscroll: false, touch: null, tableTouch: null,
     programmatic: false, travelDir: 0, settleTimer: 0, settledAt: 0, settledIndex: -1,
     syncQueued: false,
   };
@@ -1589,6 +1624,8 @@ function initSnapPager(preserve) {
     if (event.touches.length !== 1) return;
     cancelAnimationFrame(ctx.bounceRaf);
     ctx.bounceRaf = 0;
+    cancelAnimationFrame(ctx.animRaf);
+    ctx.animRaf = 0;
     const t = event.touches[0];
     ctx.touch = {
       x: t.clientX, y: t.clientY, startLeft: pager.scrollLeft,
@@ -1604,7 +1641,7 @@ function initSnapPager(preserve) {
     const t = event.touches[0];
     ctx.touch.samples.push({ x: t.clientX, t: performance.now() });
     ctx.touch.samples = ctx.touch.samples.filter(sm => performance.now() - sm.t < 120);
-    if (ctx.touch.fromTable || kind === 'jornada') return;
+    if (ctx.touch.fromTable) return;
     // Arrastrar más allá del extremo: el snap no deja pasar el scroll,
     // así que la pastilla se aplasta contra su pared con resistencia.
     const dx = t.clientX - ctx.touch.x;
@@ -1710,7 +1747,26 @@ function goSnapIndex(index) {
   ctx.startIndex = ctx.index;
   ctx.travelDir = Math.sign(target - ctx.index);
   ctx.programmatic = true;
-  pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
+  if (ctx.kind === 'jornada' && !reducedMotion()) {
+    // Jornadas se toca más y más rápido: viaje corto y directo, la
+    // pastilla sigue el scroll real igual que en el swipe.
+    cancelAnimationFrame(ctx.animRaf);
+    const from = pager.scrollLeft;
+    const to = ctx.positions[target];
+    const dist = Math.abs(target - ctx.index);
+    const dur = Math.min(420, 210 + dist * 30);
+    const t0 = performance.now();
+    pager.style.scrollSnapType = 'none';
+    const step = now => {
+      const u = Math.min(1, (now - t0) / dur);
+      pager.scrollLeft = from + (to - from) * (1 - Math.pow(1 - u, 3));
+      if (u < 1) ctx.animRaf = requestAnimationFrame(step);
+      else { ctx.animRaf = 0; pager.style.scrollSnapType = ''; onSnapSettle(ctx); }
+    };
+    ctx.animRaf = requestAnimationFrame(step);
+  } else {
+    pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
   if (target === ctx.index && Math.abs(pager.scrollLeft - ctx.positions[target]) < 1) {
     ctx.programmatic = false;
   }
@@ -2121,6 +2177,4 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 
-document.body.classList.add('first-load');
-setTimeout(() => document.body.classList.remove('first-load'), 1200);
 loadData();

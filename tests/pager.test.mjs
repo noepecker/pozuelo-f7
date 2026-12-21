@@ -91,3 +91,27 @@ test('service worker: con red, siempre la última versión', () => {
   assert.match(sw, /Shell: network-first/);
   assert.doesNotMatch(sw, /return cached \|\| network;\n    \}\)\n  \);\n\}\);/);
 });
+
+test('jornadas: pastilla detrás de los chips, mismo sistema que vistas', () => {
+  const css = leer('styles.css');
+  assert.match(app, /class="jornada-pill"/);
+  assert.match(css, /\.jornada-pill \{[^}]*position: absolute;/);
+  assert.match(css, /\.jchips button\[aria-pressed="true"\] \{ background: transparent;/);
+  // Viaje de tap más rápido en jornadas que el smooth de vistas.
+  assert.match(app, /Math\.min\(420, 210 \+ dist \* 30\)/);
+});
+
+test('tirar para actualizar: el panel encadena el overscroll vertical', () => {
+  const css = leer('styles.css');
+  const ultimo = css.slice(css.lastIndexOf('Tirar para actualizar'));
+  assert.match(ultimo, /\.view-panel \{ overscroll-behavior-y: auto;/);
+  assert.match(ultimo, /overscroll-behavior-y: auto;/);
+  assert.doesNotMatch(ultimo, /overscroll-behavior-y: contain/);
+});
+
+test('entrada solo la primera vez que se llega a cada pantalla', () => {
+  assert.match(app, /visitedRoutes/);
+  assert.doesNotMatch(app, /first-load/);
+  const css = leer('styles.css');
+  assert.match(css, /body:not\(\.page-enter\) main > \*/);
+});

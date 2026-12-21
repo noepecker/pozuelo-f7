@@ -1472,9 +1472,9 @@ body.switching-view main > *, body.switching-view .trow,
 body.switching-view .match, body.switching-view .sancion { animation: none !important; }
 
 /* Entrada escalonada solo en la primera carga, nunca entre pestañas */
-body:not(.first-load) main > *, body:not(.first-load) .trow,
-body:not(.first-load) .match, body:not(.first-load) .sancion,
-body:not(.first-load) .top { animation: none !important; }
+body:not(.page-enter) main > *, body:not(.page-enter) .trow,
+body:not(.page-enter) .match, body:not(.page-enter) .sancion,
+body:not(.page-enter) .top { animation: none !important; }
 body.route-clasificacion .table-wide.avanzada { touch-action: pan-y; }
 .table-wide.avanzada { max-height: calc(100dvh - 330px); }
 .view-ghost {
@@ -1602,3 +1602,48 @@ body.route-clasificacion .table-wide.avanzada {
 /* Evolución va inset 8px dentro de su panel; se compensa el hueco
    para que entre contenidos haya 20px como en el resto de vistas. */
 body.route-clasificacion .view-panel[data-view="evolucion"] { margin-left: -8px; }
+
+/* ---------- Jornadas: mismo selector de pastilla que las vistas ----------
+   La pastilla verde va detrás de los chips y la mueve el scroll real
+   del pager; los chips son transparentes y solo cambia su texto. */
+.jchips { padding: 0; }
+.jchips-track {
+  position: relative; display: flex; gap: 6px; width: max-content;
+  padding: 2px;
+}
+.jornada-pill {
+  position: absolute; top: 2px; bottom: 2px; left: 0; width: 44px;
+  background: var(--accent); border-radius: 999px;
+  pointer-events: none; will-change: transform, width;
+}
+.jchips button {
+  position: relative; z-index: 1;
+  background: transparent; transition: color .18s ease;
+}
+.jchips button[aria-pressed="true"] { background: transparent; color: #fff; }
+.jchips button.is-next { background: var(--accent-tint); }
+.jchips button.is-next[aria-pressed="true"] { background: transparent; }
+
+/* ---------- Tirar para actualizar también en Equipo/Clasificación ----
+   El panel encadena su overscroll vertical a la raíz (antes lo
+   contenía y el gesto moría dentro del panel); en horizontal sigue
+   mandando el pager. La tabla encadena en vertical igual. */
+html, body { overscroll-behavior-y: auto; }
+body.route-equipo .app, body.route-clasificacion .app { overflow: visible; }
+.view-panel { overscroll-behavior-y: auto; overscroll-behavior-x: auto; }
+body.route-clasificacion .table-wide.avanzada {
+  overscroll-behavior-x: contain; overscroll-behavior-y: auto;
+}
+
+/* ---------- Entrada solo la primera vez que se llega a la pantalla -- */
+body.page-enter .jornada-panel .match, body.page-enter .team-match {
+  animation: entra .5s cubic-bezier(.22,.8,.3,1) both;
+}
+body.page-enter .jornada-panel .match:nth-child(2), body.page-enter .team-match:nth-child(2) { animation-delay: .05s; }
+body.page-enter .jornada-panel .match:nth-child(3), body.page-enter .team-match:nth-child(3) { animation-delay: .10s; }
+body.page-enter .jornada-panel .match:nth-child(4), body.page-enter .team-match:nth-child(4) { animation-delay: .15s; }
+body.page-enter .jornada-panel .match:nth-child(5), body.page-enter .team-match:nth-child(5) { animation-delay: .20s; }
+body.page-enter .jornada-panel .match:nth-child(n+6), body.page-enter .team-match:nth-child(n+6) { animation-delay: .25s; }
+@media (prefers-reduced-motion: reduce) {
+  body.page-enter .jornada-panel .match, body.page-enter .team-match { animation: none; }
+}

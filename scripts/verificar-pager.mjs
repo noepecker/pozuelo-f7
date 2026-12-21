@@ -198,7 +198,7 @@ for (const [nombre, vista, x0, xmid, x1] of [
 for (const [nombre, vista, x0, xmid, x1, y] of [
   ['simple-a-avanzada', 'simple', 340, 200, 40, 520],
   ['avanzada-a-simple', 'avanzada', 200, 300, 390, 35],
-  ['avanzada-a-evolucion', 'avanzada', 200, 110, 30, 35],
+  ['avanzada-a-evolucion', 'avanzada', 340, 200, 20, 35],
   ['evolucion-a-avanzada', 'evolucion', 60, 200, 370, 520]]) {
   const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
     vistas: { clasifView: vista, groupId: '2' } });
@@ -478,6 +478,154 @@ for (const espera of [0, 3000]) {
   check('pastilla aterriza exacta en su hueco',
     cerca(estado.pill.left, estado.btn.left, 1) && cerca(estado.pill.width, estado.btn.width, 1),
     JSON.stringify(estado));
+  await ctx.close();
+}
+
+
+
+/* Jornadas: pastilla detrás siguiendo swipe y tap, viaje rápido */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'partidos', vistas: { groupId: '2' } });
+  await foto(page, 'jornadas-salida');
+  const pillInfo = () => page.evaluate(() => {
+    const pill = document.querySelector('.jornada-pill');
+    const chips = [...document.querySelectorAll('[data-jornada]')];
+    const pr = pill.getBoundingClientRect();
+    const activo = chips.find(c => c.getAttribute('aria-pressed') === 'true');
+    const ar = activo.getBoundingClientRect();
+    return { pill: { left: +pr.left.toFixed(2), right: +pr.right.toFixed(2), width: +pr.width.toFixed(2) },
+      activo: activo.dataset.jornada,
+      activoRect: { left: +ar.left.toFixed(2), right: +ar.right.toFixed(2), width: +ar.width.toFixed(2) },
+      pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft,
+      chip: document.querySelector('.jchip-jornada')?.textContent };
+  });
+  const salida = await pillInfo();
+  check('pastilla jornada exacta en salida',
+    cerca(salida.pill.left, salida.activoRect.left, 1) && cerca(salida.pill.width, salida.activoRect.width, 1),
+    JSON.stringify(salida));
+  let mitad;
+  await dragConMitad(cdp, page, 340, 520, 200, 40, async () => {
+    mitad = await pillInfo();
+    await foto(page, 'jornadas-mitad');
+  });
+  // A mitad de swipe la pastilla va entre los dos chips, no saltada.
+  check('pastilla jornada a mitad entre chips',
+    mitad.pill.left > salida.pill.left + 5 && mitad.pill.width >= salida.pill.width - 1,
+    JSON.stringify({ salida: salida.pill, mitad: mitad.pill }));
+  await page.waitForTimeout(900);
+  const aterrizado = await pillInfo();
+  await foto(page, 'jornadas-aterrizado');
+  check('pastilla jornada aterriza exacta tras swipe',
+    cerca(aterrizado.pill.left, aterrizado.activoRect.left, 1) &&
+    cerca(aterrizado.pill.width, aterrizado.activoRect.width, 1) &&
+    aterrizado.activo !== salida.activo, JSON.stringify(aterrizado));
+  // Tap en chip vecino: viaje rápido (<400ms hasta asentarse)
+  const vecino = await page.evaluate(() => {
+    const chips = [...document.querySelectorAll('[data-jornada]')];
+    const i = chips.findIndex(c => c.getAttribute('aria-pressed') === 'true');
+    const r = chips[i + 1].getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2, chips[i + 1].dataset.jornada];
+  });
+  const t0 = Date.now();
+  await tap(cdp, page, vecino[0], vecino[1]);
+  await page.waitForFunction(j =>
+    document.querySelector(`[data-jornada="${j}"]`)?.getAttribute('aria-pressed') === 'true' &&
+    Math.abs(document.querySelector('[data-snap-pager]').scrollLeft % 392) < 2, vecino[2]);
+  const tapMs = Date.now() - t0;
+  await page.waitForTimeout(500);
+  const trasTap = await pillInfo();
+  await foto(page, 'jornadas-tap-aterrizado');
+  check('tap jornada rápido y pastilla exacta', tapMs < 450 &&
+    cerca(trasTap.pill.left, trasTap.activoRect.left, 1), `tapMs=${tapMs} ${JSON.stringify(trasTap)}`);
+  medidas['jornadas-pastilla'] = { salida, mitad, aterrizado, tapMs, trasTap };
+  await ctx.close();
+}
+
+/* Tirar para actualizar: overscroll encadenado en Clasificación y Equipo */
+for (const [hash, vistas, panelSel] of [
+  ['clasificacion', { clasifView: 'simple', groupId: '2' }, '[data-view="simple"]'],
+  ['equipo', { teamView: 'partidos', groupId: '2' }, '[data-view="partidos"]']]) {
+  const { ctx, page, cdp } = await newPage({ hash, vistas });
+  const estilo = await page.evaluate(sel => {
+    const panel = document.querySelector(sel);
+    panel.scrollTop = 0;
+    const cs = getComputedStyle(panel);
+    return { panelY: cs.overscrollBehaviorY, panelX: cs.overscrollBehaviorX,
+      bodyY: getComputedStyle(document.body).overscrollBehaviorY,
+      htmlY: getComputedStyle(document.documentElement).overscrollBehaviorY,
+      appOverflow: getComputedStyle(document.querySelector('.app')).overflow,
+      pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft };
+  }, panelSel);
+  check(`overscroll encadenado ${hash}`,
+    estilo.panelY === 'auto' && estilo.bodyY === 'auto' && estilo.htmlY === 'auto',
+    JSON.stringify(estilo));
+  // Arrastre hacia abajo desde arriba del todo: no rompe el pager ni
+  // deja el panel desplazado (el reload nativo no se emula en CDP).
+  await drag(cdp, page, 200, 300, 200, 620, { steps: 14, stepMs: 16, holdMs: 60 });
+  await page.waitForTimeout(700);
+  const tras = await page.evaluate(sel => ({
+    panelTop: document.querySelector(sel).scrollTop,
+    pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft,
+    scrollY, hash: location.hash }), panelSel);
+  check(`pull-down no rompe ${hash}`,
+    tras.pagerLeft === estilo.pagerLeft && tras.hash === '#' + hash, JSON.stringify(tras));
+  medidas[`pull-refresh-${hash}`] = { estilo, tras };
+  await ctx.close();
+}
+
+/* Animación de entrada: primera llegada sí, entre pestañas y al volver no */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'simple', groupId: '2' } });
+  // newPage espera 650ms: la entrada (900ms) aún debe estar activa o
+  // haber corrido; se comprueba en una llegada nueva a Partidos.
+  await page.evaluate(() => { location.hash = '#partidos'; });
+  await page.waitForTimeout(120);
+  const llegada = await page.evaluate(() => ({
+    clase: document.body.className,
+    animMatch: getComputedStyle(document.querySelector('.jornada-panel .match')).animationName,
+    animPager: getComputedStyle(document.querySelector('[data-snap-pager]')).animationName }));
+  await foto(page, 'entrada-partidos-primera-vez');
+  check('entrada al llegar a Partidos por primera vez',
+    llegada.clase.includes('page-enter') && llegada.animMatch === 'entra', JSON.stringify(llegada));
+  await page.waitForTimeout(1100);
+  // Swipe de jornada: sin animación de carga
+  await drag(cdp, page, 340, 520, 80, 520, { steps: 10, stepMs: 12 });
+  await page.waitForTimeout(900);
+  const trasJornada = await page.evaluate(() => ({
+    clase: document.body.className,
+    animMatch: getComputedStyle(document.querySelector('.jornada-panel .match')).animationName }));
+  check('sin entrada al cambiar de jornada',
+    !trasJornada.clase.includes('page-enter') && trasJornada.animMatch === 'none',
+    JSON.stringify(trasJornada));
+  // Volver a Clasificación (ya visitada): sin entrada
+  await page.evaluate(() => { location.hash = '#clasificacion'; });
+  await page.waitForTimeout(150);
+  const vuelta = await page.evaluate(() => ({
+    clase: document.body.className,
+    animTabla: getComputedStyle(document.querySelector('[data-view="simple"] .table')).animationName,
+    animFila: getComputedStyle(document.querySelector('[data-view="simple"] .trow:not(.thead)')).animationName }));
+  check('sin entrada al volver a Clasificación',
+    !vuelta.clase.includes('page-enter') && vuelta.animFila === 'none', JSON.stringify(vuelta));
+  // Equipo primera vez: con entrada; swipe a stats: sin ella
+  await page.evaluate(() => { location.hash = '#equipo'; });
+  await page.waitForTimeout(120);
+  const equipo = await page.evaluate(() => ({
+    clase: document.body.className,
+    animMatch: getComputedStyle(document.querySelector('[data-view="partidos"] .match')).animationName }));
+  await foto(page, 'entrada-equipo-primera-vez');
+  check('entrada al llegar a Equipo por primera vez',
+    equipo.clase.includes('page-enter') && equipo.animMatch === 'entra', JSON.stringify(equipo));
+  await page.waitForTimeout(1100);
+  await drag(cdp, page, 340, 520, 80, 520, { steps: 10, stepMs: 12 });
+  await page.waitForTimeout(900);
+  const trasStats = await page.evaluate(() => ({
+    clase: document.body.className,
+    animGlance: getComputedStyle(document.querySelector('[data-view="stats"] .glance')).animationName }));
+  check('sin entrada al cambiar a stats',
+    !trasStats.clase.includes('page-enter') && trasStats.animGlance === 'none',
+    JSON.stringify(trasStats));
+  medidas['entrada'] = { llegada, trasJornada, vuelta, equipo, trasStats };
   await ctx.close();
 }
 
