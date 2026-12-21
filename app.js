@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.8.6';
+const VERSION = '1.8.7';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1019,10 +1019,12 @@ function jornadaPanelHTML(group, j) {
     .map(m => matchHTML(group, m, { highlightFav: true })).join('');
 }
 
+let pagerSettleToken = 0;
 // Cambio de jornada sin re-render: la tira se desplaza desde donde está
 // hasta centrar la elegida y el panel entra desde su lado. Vale igual
 // para saltos cortos y largos, y en los extremos se queda al borde.
 function setJornadaInPlace(target, animatePanel = true) {
+  pagerSettleToken++;
   const group = groupById(state.groupId);
   const jornadas = [...new Set(sortedMatches(group).map(m => m.jornada))].sort((a, b) => a - b);
   const from = state.jornadaByGroup[group.id];
@@ -1422,6 +1424,7 @@ function settlePager(dir) {
     else setPagerOffset(els, 0);
     return;
   }
+  const token = ++pagerSettleToken;
   const w = pagerStep(els);
   els.track.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1)';
   els.pager.style.transition = 'height .34s cubic-bezier(.22,1,.36,1)';
@@ -1429,7 +1432,7 @@ function settlePager(dir) {
   setPagerOffset(els, dir === 0 ? 0 : -dir * w);
   let done = false;
   const finish = () => {
-    if (done) return; done = true;
+    if (done || token !== pagerSettleToken) return; done = true;
     els.track.removeEventListener('transitionend', finish);
     if (dir !== 0) setJornadaInPlace(next, false);
   };
@@ -1449,6 +1452,7 @@ document.addEventListener('pointerdown', event => {
   const pager = event.target.closest('[data-swipe-jornada]');
   if (!pager) return;
   const els = pagerEls();
+  pagerSettleToken++; // cancela el asentado anterior si se agarra a mitad
   // Agarrar a mitad de animación: se congela donde va y sigue al dedo.
   const matrix = new DOMMatrixReadOnly(getComputedStyle(els.track).transform);
   const w = pagerStep(els);

@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.7 — 21 de diciembre de 2026
+
+- Swipe de jornadas estable al encadenar gestos: ya no avanza y vuelve atrás ni se acelera.
+
 ## 1.8.6 — 21 de diciembre de 2026
 
 - La tira de jornadas ya no tiembla al cambiar: solo se desplaza si la jornada elegida queda fuera de la vista.
