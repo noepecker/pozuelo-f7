@@ -1445,3 +1445,6 @@ body.route-ajustes .set-row { padding: 10px 16px; }
   background: var(--accent); flex: none;
 }
 .sync-dot.is-stale { background: #D97706; }
+
+/* La entrada escalonada es al llegar a la pantalla, no al cambiar de jornada */
+.pager-panel .match { animation: none; }

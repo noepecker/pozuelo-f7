@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.5 — 21 de diciembre de 2026
+
+- La animación de entrada escalonada ya no se repite al cambiar de jornada, solo al llegar a Partidos.
+
 ## 1.8.4 — 21 de diciembre de 2026
 
 - Al pasar de jornada con swipe o flechas ya no se refresca toda la página, solo cambia el panel.
