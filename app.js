@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.10.2';
+const VERSION = '1.10.3';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1728,6 +1728,12 @@ document.addEventListener('pointerup', event => {
   if (!changed) { clearViewDragOffset(); return; }
   suppressClickUntil = performance.now() + 350;
   saveVistas();
+  const swActive = document.querySelector('.view-switch button[aria-pressed="true"]');
+  if (swActive) {
+    const paso = swActive.offsetWidth + 4;
+    swActive.style.transition = 'transform .38s cubic-bezier(.34,1.56,.64,1)';
+    swActive.style.transform = `translateX(${dir * paso}px) scale(1.06)`;
+  }
   const width = innerWidth;
   const dur = Math.max(160, Math.min(320, 300 - Math.abs(velocity) * 70));
   viewSwipeTargets().forEach(el => {

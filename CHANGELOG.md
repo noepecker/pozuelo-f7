@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.3 — 21 de diciembre de 2026
+
+- La pastilla del selector completa el recorrido hasta el siguiente estado con rebote, sin salto al soltar.
+
 ## 1.10.2 — 21 de diciembre de 2026
 
 - Al empezar el swipe ya no salta el scroll: la vista vecina se prepara sin mover la actual. La pastilla del selector se mueve con el dedo.
