@@ -1437,3 +1437,11 @@ main > *:nth-child(n+5) { animation-delay: .24s; }
 }
 body.route-ajustes .section-title { margin-top: 13px; }
 body.route-ajustes .set-row { padding: 10px 16px; }
+
+/* Sync con punto de estado */
+.top .updated { display: flex; align-items: center; gap: 6px; }
+.sync-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); flex: none;
+}
+.sync-dot.is-stale { background: #D97706; }

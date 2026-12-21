@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.8.3 — 21 de diciembre de 2026
+
+- La cabecera enseña «Sync» con punto de estado en vez de la fecha en frase. Ámbar si los datos llevan más de una semana sin actualizarse.
+
 ## 1.8.2 — 20 de diciembre de 2026
 
 - Icono de la app con el F7 suave, igual que en la cabecera.

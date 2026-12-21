@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.8.2';
+const VERSION = '1.8.3';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1844,7 +1844,10 @@ async function loadData() {
     if (!state.data.groups.some(g => g.id === state.groupId)) {
       state.groupId = state.data.groups[0].id;
     }
-    $updated.textContent = `Actualizado el ${prettyDateLong(state.data.updatedAt)}`;
+    const syncAge = Date.now() - new Date(state.data.updatedAt).getTime();
+    const syncStale = syncAge > 7 * 24 * 60 * 60 * 1000;
+    $updated.innerHTML = `<span class="sync-dot${syncStale ? ' is-stale' : ''}"></span>` +
+      `Sync · ${prettyDateTime(state.data.updatedAt).replace(/^\w+ /, '')}`;
     $source.textContent = state.data.source
       ? `Ayto. Pozuelo · ${state.data.season || ''}`
       : '';
