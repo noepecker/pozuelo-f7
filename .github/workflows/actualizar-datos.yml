@@ -5,8 +5,8 @@ name: Actualizar datos
 # Horas en UTC (09:00 y 15:00 en Madrid en invierno, una hora más en verano).
 on:
   schedule:
-    - cron: '0 8 * * 1'
-    - cron: '0 14 * * 4'
+    - cron: '17 8 * * 1'
+    - cron: '17 14 * * 4'
   workflow_dispatch:
   push:
     branches: [main]
