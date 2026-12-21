@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.11.2 — 21 de diciembre de 2026
+
+- Fuera toda supresión de clics tras el swipe.
+
 ## 1.11.1 — 21 de diciembre de 2026
 
 - Toque tras swipe siempre funciona, tocar una pestaña mueve contenido y pastilla con fluidez, y la tabla avanzada responde al arrastre lateral.

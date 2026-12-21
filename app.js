@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.11.1';
+const VERSION = '1.11.2';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1795,7 +1795,6 @@ document.addEventListener('pointercancel', () => {
 });
 
 document.addEventListener('click', event => {
-  if (performance.now() < suppressClickUntil && !event.target.closest('.nav') && event.target.closest('[data-swipe-jornada], main')) return;
   if (event.target.closest('[data-division-picker]')) {
     const list = document.getElementById('division-list');
     list.innerHTML = state.data.groups.map(g => `
