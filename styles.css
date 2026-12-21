@@ -1470,3 +1470,10 @@ body.route-equipo main, body.route-clasificacion main { touch-action: pan-y; }
 body.route-clasificacion .table-wide.avanzada { touch-action: pan-x pan-y; }
 body.switching-view main > *, body.switching-view .trow,
 body.switching-view .match, body.switching-view .sancion { animation: none !important; }
+
+/* Entrada escalonada solo en la primera carga, nunca entre pestañas */
+body:not(.first-load) main > *, body:not(.first-load) .trow,
+body:not(.first-load) .match, body:not(.first-load) .sancion,
+body:not(.first-load) .top { animation: none !important; }
+body.route-clasificacion .table-wide.avanzada { touch-action: pan-y; }
+.table-wide.avanzada { max-height: calc(100dvh - 330px); }

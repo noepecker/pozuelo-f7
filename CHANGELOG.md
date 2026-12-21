@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.3 — 21 de diciembre de 2026
+
+- Sin animación de carga entre pestañas, solo en la primera carga. Al cambiar de vista se entra arriba del todo. En la tabla avanzada el swipe funciona desde cualquier sitio: primero desplaza la tabla y al llegar al límite cambia de vista. Tabla avanzada sin doble scroll de página.
+
 ## 1.9.2 — 21 de diciembre de 2026
 
 - Swipe entre vistas suave, siguiendo al dedo y sin recargar la cabecera. En la tabla avanzada, al llegar al límite del scroll seguir arrastrando cambia de vista. Fuera el aviso de sancionado del calendario de Equipo.

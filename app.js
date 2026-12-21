@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.9.2';
+const VERSION = '1.9.3';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1591,12 +1591,10 @@ document.addEventListener('pointermove', event => {
   if (viewDrag.table) {
     const t = viewDrag.table;
     const max = t.scrollWidth - t.clientWidth;
-    const atRight = t.scrollLeft >= max - 2;
-    const atLeft = t.scrollLeft <= 2;
-    // Dentro de la tabla manda su scroll hasta tocar el límite.
-    if (!((dx < 0 && atRight) || (dx > 0 && atLeft))) return;
-    if (!viewDrag.limitX) viewDrag.limitX = event.clientX;
-    const over = event.clientX - viewDrag.limitX;
+    const wanted = viewDrag.tableScroll0 - dx;
+    const clamped = Math.max(0, Math.min(max, wanted));
+    t.scrollLeft = clamped;
+    const over = clamped - wanted; // arrastre más allá del límite
     viewDrag.dx = over;
     setViewDragOffset(over * .85);
     return;
@@ -1624,11 +1622,10 @@ document.addEventListener('pointerup', event => {
   if (!changed) { clearViewDragOffset(); return; }
   suppressClickUntil = performance.now() + 350;
   saveVistas();
-  const y = window.scrollY;
   document.body.classList.add('switching-view');
   render(true);
   setTimeout(() => document.body.classList.remove('switching-view'), 80);
-  window.scrollTo(0, y);
+  window.scrollTo(0, 0);
   // La vista nueva entra desde el lado contrario, sin animación de carga.
   viewSwipeTargets().forEach(el => {
     el.style.transition = 'none';
@@ -1636,7 +1633,7 @@ document.addEventListener('pointerup', event => {
     el.style.opacity = '.35';
   });
   requestAnimationFrame(() => requestAnimationFrame(() => clearViewDragOffset()));
-  if (state.route === 'equipo' && window.scrollY < 70) window.scrollTo(0, 70);
+  if (state.route === 'equipo') window.scrollTo(0, 70);
 });
 document.addEventListener('pointercancel', () => {
   if (viewDrag) clearViewDragOffset();
@@ -2024,4 +2021,6 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 
+document.body.classList.add('first-load');
+setTimeout(() => document.body.classList.remove('first-load'), 1200);
 loadData();
