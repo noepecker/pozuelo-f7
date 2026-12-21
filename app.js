@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -1080,7 +1080,6 @@ function renderPartidos() {
 
   $app.innerHTML = `
     ${segHTML(group.id, `<span class="jchip jchip-jornada ${esProxima ? 'is-next' : ''}">Jornada ${jornada}${dates.length === 1 ? ' · ' + esc(prettyDate(dates[0])) : ''}${esProxima ? ' · Próxima' : ''}</span>`)}
-    ${aplazadosHTML(group)}
     <div class="jornada-bar">
       <button type="button" class="arrow" data-jornada-step="-1" ${idx <= 0 ? 'disabled' : ''}
               aria-label="Jornada anterior">
@@ -1098,6 +1097,7 @@ function renderPartidos() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
+    ${aplazadosHTML(group)}
     <div class="snap-pager jornada-pager" data-snap-pager="jornada" aria-label="Jornadas">
       ${jornadas.map(j => `<section class="snap-panel jornada-panel matches" data-jornada-panel="${j}" aria-label="Jornada ${j}">${panelHTML(j)}</section>`).join('')}
     </div>
@@ -1508,10 +1508,12 @@ function setJornadaPill(ctx, s) {
     width = Math.max(a.offsetWidth * 0.78, width - (left + width - maxRight) * 1.15);
     left = maxRight - width;
   }
-  // Solo transform, como la pastilla de vistas: nada de mutar el
-  // ancho en cada fotograma (eso repinta y en el Pixel se nota).
-  const baseW = ctx.jornadaPillBaseW || pill.offsetWidth || width;
-  pill.style.transform = `translateX(${left}px) scaleX(${width / baseW})`;
+  // Ancho real, sin scaleX: escalar una pastilla de radio completo
+  // aplana los extremos en óvalo (en chips de dos dígitos el scale
+  // era 1.23 permanente y se veía aplanada). Es un elemento diminuto;
+  // mutar su ancho no repinta la página.
+  pill.style.width = width + 'px';
+  pill.style.transform = `translateX(${left}px)`;
   colorProgresivo(chips, s, COLOR_CHIP_ACTIVO,
     chip => chip.classList.contains('is-next') ? COLOR_VISTA_ACTIVA : COLOR_INACTIVO);
   // La tira no se mueve durante el gesto: la pastilla viaja sobre
@@ -1627,10 +1629,6 @@ function initSnapPager(preserve) {
     ctx.chipsBox = $app.querySelector('.jchips');
     ctx.jornadaPill = ctx.chipsBox?.querySelector('.jornada-pill');
     ctx.chips = ctx.chipsBox ? [...ctx.chipsBox.querySelectorAll('[data-jornada]')] : [];
-    if (ctx.jornadaPill && ctx.chips[ctx.index]) {
-      ctx.jornadaPillBaseW = ctx.chips[ctx.index].offsetWidth;
-      ctx.jornadaPill.style.width = ctx.jornadaPillBaseW + 'px';
-    }
   }
   panels.forEach((panel, i) => {
     if (preserve && preserve.panelScrolls[i] != null) panel.scrollTop = preserve.panelScrolls[i];

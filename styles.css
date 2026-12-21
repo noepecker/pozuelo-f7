@@ -1652,3 +1652,73 @@ body.page-enter .jornada-panel .match:nth-child(n+6), body.page-enter .team-matc
    continua de la pastilla; sin transición CSS que lo retrase. */
 .view-switch button { transition: none; }
 .jchips button { transition: transform .15s; }
+
+/* ---------- Cabecera fija en todas las páginas + hueco tapado ----------
+   Sticky no crea un scroller nuevo: el documento sigue siendo el que
+   scrollea y el overscroll vertical encadena a la raíz, así que el
+   pull-to-refresh nativo de Android sigue disponible en todas.
+   En Equipo/Clasificación la cabecera ya era fija (relative sobre el
+   pager absoluto); aquí se igualan Partidos, Sanciones y Ajustes. */
+.top {
+  position: sticky; top: 0; z-index: 25;
+  background: var(--bg);
+  margin: calc(-22px - env(safe-area-inset-top)) -20px 0;
+  padding: calc(22px + env(safe-area-inset-top)) 20px 10px;
+}
+body.route-equipo .top, body.route-clasificacion .top {
+  position: relative; z-index: 6;
+}
+/* Clasificación: sin margen transparente entre cabecera y selectores;
+   fondo sólido continuo y el contenido pasa por debajo sin colarse. */
+body.route-clasificacion .top { padding-bottom: 0; }
+body.route-clasificacion .division-row {
+  margin-top: 0; padding-top: 14px; padding-bottom: 0;
+  background: var(--bg);
+}
+/* Equipo: mismo fondo continuo cabecera + bloque del equipo. */
+body.route-equipo .top { padding-bottom: 0; }
+body.route-equipo .team-sticky {
+  background: var(--bg);
+  margin-inline: -20px; padding-inline: 20px; padding-top: 14px;
+}
+
+/* ---------- Todo el chrome fijo, scroll solo en el contenido ----------
+   Partidos/Sanciones/Ajustes: pila sticky cabecera + selectores con
+   fondo sólido continuo; el documento scrollea por debajo y el
+   overscroll encadena a la raíz (pull-to-refresh nativo intacto).
+   Clasificación/Equipo ya tenían todo fijo sobre el pager. */
+body.route-partidos .top, body.route-sanciones .top, body.route-ajustes .top {
+  padding-bottom: 0;
+}
+body.route-partidos .division-row, body.route-sanciones .division-row {
+  position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 24;
+  background: var(--bg);
+  margin: 0 -20px; padding: 14px 20px 0;
+}
+body.route-partidos .jornada-bar {
+  position: sticky; top: calc(124px + env(safe-area-inset-top)); z-index: 23;
+  background: var(--bg);
+  margin: 0 -20px; padding: 16px 20px 0;
+}
+/* Alto de cabecera uniforme: la pila sticky cuadra a cualquier ancho */
+body.route-partidos .top, body.route-sanciones .top, body.route-ajustes .top {
+  height: calc(68.375px + env(safe-area-inset-top));
+}
+
+/* ---------- Respiro bajo el chrome fijo ----------
+   18px sólidos bajo el último control en todas las páginas: el
+   contenido no queda pegado y al scrollear pasa por debajo de esa
+   franja con fondo, sin colarse entre cabecera y selectores. */
+:root { --chrome-respiro: 18px; }
+body.route-partidos .jornada-bar { padding-bottom: var(--chrome-respiro); }
+body.route-partidos .jornada-pager { margin-top: 0; }
+body.route-partidos .aplazados { margin-top: 0; margin-bottom: 12px; }
+body.route-clasificacion .division-row { padding-bottom: var(--chrome-respiro); }
+body.route-clasificacion .view-panel .table-wide,
+body.route-clasificacion .view-panel .evo { margin-top: 0; }
+/* Equipo: el título de stats trae 4px propios; 24 de franja = 18 de respiro */
+body.route-equipo .team-sticky { padding-bottom: calc(var(--chrome-respiro) + 6px); }
+body.route-sanciones .division-row { padding-bottom: var(--chrome-respiro); }
+body.route-sanciones .sanciones > .section-title:first-child { margin-top: 0; }
+body.route-ajustes .top { padding-bottom: var(--chrome-respiro); height: auto; }
+body.route-ajustes main > .section-title:first-child { margin-top: 0; }

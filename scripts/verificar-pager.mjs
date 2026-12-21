@@ -48,7 +48,7 @@ async function newPage({ width = 412, height = 915, hash = 'clasificacion', vist
   page.on('pageerror', e => fallos.push('pageerror: ' + e.message));
   await page.goto(`${BASE}/#${hash}`, { waitUntil: 'load' });
   await page.waitForFunction(() =>
-    document.querySelector('[data-snap-pager], main .table, main .matches'));
+    document.querySelector('[data-snap-pager], main .table, main .matches, main .set-card, main .sancion, main .empty'));
   await page.waitForTimeout(650);
   const cdp = await ctx.newCDPSession(page);
   return { ctx, page, cdp };
@@ -187,9 +187,9 @@ for (const [nombre, vista, x0, xmid, x1] of [
     check('ancla calendario a 250', cerca(aterrizado.anchor.top, 250), `top=${aterrizado.anchor.top}`);
     check('calendario ancho 372', cerca(aterrizado.cal.width, 372), `w=${aterrizado.cal.width}`);
   } else {
-    check('stats arriba del todo', cerca(aterrizado.sanciones.top, 180.38, 2),
+    check('stats arriba del todo', cerca(aterrizado.sanciones.top, 194, 2),
       `top=${aterrizado.sanciones.top}`);
-    check('glance a su altura', cerca(aterrizado.stats.top, 339.64, 2), `top=${aterrizado.stats.top}`);
+    check('glance a su altura', cerca(aterrizado.stats.top, 353.27, 2), `top=${aterrizado.stats.top}`);
   }
   await ctx.close();
 }
@@ -225,7 +225,7 @@ for (const [nombre, vista, x0, xmid, x1, y] of [
     'avanzada-a-evolucion': 'evo', 'evolucion-a-avanzada': 'avanzada' }[nombre];
   const el = aterrizado[destino];
   check(`aterrizaje clasif ${nombre}`, cerca(el.left, destino === 'evo' ? 20 : 12) &&
-    cerca(el.top, destino === 'evo' ? 134.38 : 136.38, 2) &&
+    cerca(el.top, 142.38, 2) &&
     cerca(el.width, destino === 'evo' ? 372 : 388), JSON.stringify(el));
   await ctx.close();
 }
@@ -493,7 +493,7 @@ for (const espera of [0, 3000]) {
     const pr = pill.getBoundingClientRect();
     const activo = chips.find(c => c.getAttribute('aria-pressed') === 'true');
     const ar = activo.getBoundingClientRect();
-    return { pill: { left: +pr.left.toFixed(2), right: +pr.right.toFixed(2), width: +pr.width.toFixed(2) },
+    return { pill: { left: +pr.left.toFixed(2), right: +pr.right.toFixed(2), width: +pr.width.toFixed(2), transform: pill.style.transform },
       activo: activo.dataset.jornada,
       activoRect: { left: +ar.left.toFixed(2), right: +ar.right.toFixed(2), width: +ar.width.toFixed(2) },
       pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft,
@@ -536,7 +536,10 @@ for (const espera of [0, 3000]) {
   const trasTap = await pillInfo();
   await foto(page, 'jornadas-tap-aterrizado');
   check('tap jornada mismo viaje que vistas y pastilla exacta', tapMs < 900 &&
-    cerca(trasTap.pill.left, trasTap.activoRect.left, 1), `tapMs=${tapMs} ${JSON.stringify(trasTap)}`);
+    cerca(trasTap.pill.left, trasTap.activoRect.left, 1) &&
+    cerca(trasTap.pill.width, trasTap.activoRect.width, 1) &&
+    !trasTap.pill.transform.includes('scaleX'),
+    `tapMs=${tapMs} ${JSON.stringify(trasTap)}`);
   medidas['jornadas-pastilla'] = { salida, mitad, aterrizado, tapMs, trasTap };
   await ctx.close();
 }
@@ -638,7 +641,7 @@ for (const [hash, vistas, panelSel] of [
     const pill = document.querySelector('.jornada-pill').getBoundingClientRect();
     const activo = document.querySelector('[data-jornada][aria-pressed="true"]');
     const ar = activo.getBoundingClientRect();
-    return { activo: activo.dataset.jornada, pagerLeft: pager.scrollLeft,
+    return { activo: activo.dataset.jornada, pagerLeft: pager.scrollLeft, pillTransform: document.querySelector('.jornada-pill').style.transform,
       snap: getComputedStyle(pager).scrollSnapType,
       pill: { left: +pill.left.toFixed(2), width: +pill.width.toFixed(2) },
       chip: { left: +ar.left.toFixed(2), width: +ar.width.toFixed(2) },
@@ -657,7 +660,9 @@ for (const [hash, vistas, panelSel] of [
   const trasFlechas = await estado();
   check('flechas rápidas encadenan 3 jornadas',
     Number(trasFlechas.activo) === Number(salida.activo) + 3 &&
-    cerca(trasFlechas.pill.left, trasFlechas.chip.left, 1),
+    cerca(trasFlechas.pill.left, trasFlechas.chip.left, 1) &&
+    cerca(trasFlechas.pill.width, trasFlechas.chip.width, 1) &&
+    !trasFlechas.pillTransform.includes('scaleX'),
     JSON.stringify({ salida: salida.activo, trasFlechas, ms: Date.now() - t0 }));
   await foto(page, 'jornadas-flechas-encadenadas');
   // Tocar a mitad de un viaje de tap: el snap sigue activo y asienta.
@@ -810,6 +815,115 @@ for (const [hash, vistas, panelSel] of [
       i1 === i0 + 1 && fin[i1] === 'rgb(255, 255, 255)' && (fin[i0] === 'rgb(92, 104, 94)' || fin[i0] === 'rgb(20, 83, 46)'),
       JSON.stringify({ i0, i1, saliente: fin[i0], entrante: fin[i1] }));
     medidas['color-jornadas'] = { i0, i1, mitad: [mitad[i0], mitad[i0 + 1]], fin: [fin[i0], fin[i1]] };
+    await ctx.close();
+  }
+}
+
+
+/* Cabecera fija en todas + hueco tapado en Clasificación/Equipo */
+for (const width of [412, 360]) {
+  for (const hash of ['partidos', 'sanciones', 'ajustes']) {
+    const { ctx, page, cdp } = await newPage({ width, hash, vistas: { groupId: '2' } });
+    await drag(cdp, page, width / 2, 700, width / 2, 250, { steps: 14 });
+    await page.waitForTimeout(700);
+    const m = await page.evaluate(() => {
+      const top = document.querySelector('.top');
+      const r = top.getBoundingClientRect();
+      return { pos: getComputedStyle(top).position, top: r.top, bottom: r.bottom,
+        bg: getComputedStyle(top).backgroundColor, scrollY,
+        htmlY: getComputedStyle(document.documentElement).overscrollBehaviorY,
+        bodyY: getComputedStyle(document.body).overscrollBehaviorY };
+    });
+    check(`cabecera fija ${hash} ${width}`, m.pos === 'sticky' && cerca(m.top, 0) && m.scrollY > 0,
+      JSON.stringify(m));
+    check(`overscroll raiz ${hash} ${width}`, m.htmlY === 'auto' && m.bodyY === 'auto', JSON.stringify(m));
+    medidas[`cabecera-${hash}-${width}`] = m;
+    if (width === 412 && hash === 'partidos') await foto(page, 'cabecera-fija-partidos-scroll');
+    if (width === 412 && hash === 'sanciones') await foto(page, 'cabecera-fija-sanciones-scroll');
+    await ctx.close();
+  }
+  for (const [hash, chromeSel] of [['clasificacion', '.division-row'], ['equipo', '.team-sticky']]) {
+    const { ctx, page, cdp } = await newPage({ width, hash,
+      vistas: { groupId: '2', teamView: 'partidos', clasifView: 'simple' } });
+    // Scroll vertical real dentro del panel activo
+    await drag(cdp, page, width / 2, 700, width / 2, 300, { steps: 14 });
+    await page.waitForTimeout(700);
+    const m = await page.evaluate(sel => {
+      const top = document.querySelector('.top').getBoundingClientRect();
+      const chrome = document.querySelector(sel);
+      const cr = chrome.getBoundingClientRect();
+      const midY = (top.bottom + cr.top) / 2;
+      const enHueco = document.elementFromPoint(innerWidth / 2, Math.max(1, midY));
+      return { topBottom: top.bottom, chromeTop: cr.top, chromeBottom: cr.bottom,
+        hueco: cr.top - top.bottom,
+        topBg: getComputedStyle(document.querySelector('.top')).backgroundColor,
+        chromeBg: getComputedStyle(chrome).backgroundColor,
+        enHueco: enHueco ? enHueco.className : null,
+        panelScroll: document.querySelector('.view-panel')?.scrollTop };
+    }, chromeSel);
+    check(`sin hueco ${hash} ${width}`, cerca(m.hueco, 0) && m.topBg === m.chromeBg && m.topBg !== 'rgba(0, 0, 0, 0)',
+      JSON.stringify(m));
+    medidas[`hueco-${hash}-${width}`] = m;
+    if (width === 412) await foto(page, `hueco-${hash}-scroll`);
+    await ctx.close();
+  }
+}
+
+
+/* Todo el chrome fijo: selectores quietos, solo scrollea el contenido */
+for (const width of [412, 360]) {
+  const casos = [
+    ['partidos', ['.top', '.division-row', '.jornada-bar'], '.jornada-panel .match', '.jornada-panel .match'],
+    ['sanciones', ['.top', '.division-row'], '.sanciones .section-title', '.sanciones .section-title'],
+    ['ajustes', ['.top'], 'main .section-title', 'main .section-title'],
+    ['clasificacion', ['.top', '.division-row'], '.view-panel .trow', '.view-panel .table-wide'],
+    ['equipo', ['.top', '.team-sticky'], '.view-panel .team-match', '.team-sanciones .section-title'],
+  ];
+  for (const [hash, chromeSels, contentSel, respiroSel] of casos) {
+    const { ctx, page, cdp } = await newPage({ width, hash,
+      vistas: { groupId: '2', teamView: 'partidos', clasifView: 'simple' } });
+    const medir = () => page.evaluate(([chromeSels, contentSel]) => {
+      const r = sel => { const el = document.querySelector(sel);
+        if (!el) return null; const b = el.getBoundingClientRect();
+        return { top: b.top, bottom: b.bottom, left: b.left, width: b.width,
+          bg: getComputedStyle(el).backgroundColor }; };
+      return { scrollY, docH: document.documentElement.scrollHeight, innerH: innerHeight, chrome: chromeSels.map(r), content: r(contentSel),
+        htmlY: getComputedStyle(document.documentElement).overscrollBehaviorY,
+        bodyY: getComputedStyle(document.body).overscrollBehaviorY };
+    }, [chromeSels, contentSel]);
+    const antes = await medir();
+    // Respiro: 18px sólidos entre el último control y el contenido.
+    const respiro = await page.evaluate(sel => {
+      const el = document.querySelector(sel);
+      return el ? el.getBoundingClientRect().top : null;
+    }, respiroSel);
+    const controlBottom = hash === 'partidos' ? 178.38 : hash === 'equipo' ? (width === 412 ? 176.38 : 174)
+      : hash === 'ajustes' ? (width === 412 ? 68.38 : 66) : hash === 'sanciones' ? 124.38 : (width === 412 ? 124.38 : 122);
+    check(`respiro 18 ${hash} ${width}`, respiro !== null && cerca(respiro - controlBottom, 18, 2),
+      `respiro=${respiro - controlBottom}`);
+    if (width === 412) await foto(page, `respiro-${hash}`);
+    await drag(cdp, page, width / 2, 720, width / 2, 280, { steps: 14 });
+    await page.waitForTimeout(700);
+    const despues = await medir();
+    const chromeQuieto = antes.chrome.every((c, i) =>
+      c && despues.chrome[i] && cerca(c.top, despues.chrome[i].top) &&
+      cerca(c.bottom, despues.chrome[i].bottom) && cerca(c.left, despues.chrome[i].left));
+    const sinHuecos = despues.chrome.every((c, i) => i === 0 ||
+      cerca(c.top, despues.chrome[i - 1].bottom, 2));
+    // Ajustes casi cabe entero a 915px: si la página no da para más
+    // scroll, vale con que el contenido se mueva lo que scrollea.
+    const contenidoMovido = antes.content && despues.content &&
+      (despues.content.top < antes.content.top - 50 ||
+       (despues.docH <= despues.innerH + 40 &&
+        despues.content.top <= antes.content.top));
+    check(`chrome fijo ${hash} ${width}`, chromeQuieto && sinHuecos,
+      JSON.stringify({ antes: antes.chrome, despues: despues.chrome }));
+    check(`solo scrollea contenido ${hash} ${width}`, contenidoMovido,
+      JSON.stringify({ antes: antes.content, despues: despues.content, scrollY: despues.scrollY }));
+    check(`pull-refresh encadenado ${hash} ${width}`,
+      despues.htmlY === 'auto' && despues.bodyY === 'auto', JSON.stringify(despues));
+    medidas[`chrome-fijo-${hash}-${width}`] = { antes, despues };
+    if (width === 412) await foto(page, `chrome-fijo-${hash}-scroll`);
     await ctx.close();
   }
 }

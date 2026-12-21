@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.18.0 — 21 de diciembre de 2026
+
+- Todo el chrome fijo en todas las páginas: cabecera y selectores quietos, el scroll solo mueve el contenido (tarjetas en Partidos, lista en Sanciones), con tirar para actualizar en todas. En Clasificación y Equipo ya no se cuela el contenido entre la cabecera y los selectores al hacer scroll. La pastilla de jornada ya no se aplana en chips de dos dígitos. Respiro de 18px bajo el chrome fijo en todas las páginas, para que el contenido no quede pegado a la cabecera.
+
 ## 1.17.0 — 21 de diciembre de 2026
 
 - Color de texto e icono progresivo en los selectores de pestañas y en los chips de jornada: interpola con la posición de la pastilla, sin salto al cambiar de estado.

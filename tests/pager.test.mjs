@@ -132,3 +132,29 @@ test('color progresivo en pestañas y jornadas, sin transición CSS', () => {
   assert.match(ultimo, /\.view-switch button \{ transition: none; \}/);
   assert.match(ultimo, /\.jchips button \{ transition: transform \.15s; \}/);
 });
+
+test('cabecera fija en todas y sin hueco en clasificación/equipo', () => {
+  const css = leer('styles.css');
+  const ultimo = css.slice(css.lastIndexOf('Cabecera fija en todas'));
+  assert.match(ultimo, /\.top \{\n  position: sticky; top: 0;/);
+  assert.match(ultimo, /body\.route-clasificacion \.division-row \{\n  margin-top: 0;/);
+  assert.match(ultimo, /body\.route-equipo \.team-sticky \{/);
+  assert.doesNotMatch(ultimo, /overscroll-behavior-y: (contain|none)/);
+});
+
+test('todo el chrome fijo: selectores sticky en partidos y sanciones', () => {
+  const css = leer('styles.css');
+  const ultimo = css.slice(css.lastIndexOf('Todo el chrome fijo'));
+  assert.match(ultimo, /body\.route-partidos \.division-row, body\.route-sanciones \.division-row \{\n  position: sticky;/);
+  assert.match(ultimo, /body\.route-partidos \.jornada-bar \{\n  position: sticky;/);
+  assert.doesNotMatch(ultimo, /overscroll-behavior-y: (contain|none)/);
+  // Aplazados va en el contenido que scrollea, bajo la tira fija
+  assert.ok(app.indexOf('class="jornada-bar"') < app.indexOf('${aplazadosHTML(group)}'));
+});
+
+test('pastilla de jornada sin scaleX: no se aplana en chips de dos dígitos', () => {
+  assert.doesNotMatch(app, /jornadaPillBaseW/);
+  const bloque = app.slice(app.indexOf('function setJornadaPill'), app.indexOf('function centrarTiraJornadas'));
+  assert.match(bloque, /pill\.style\.width = width \+ 'px';/);
+  assert.doesNotMatch(bloque, /scaleX\(/);
+});
