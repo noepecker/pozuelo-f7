@@ -576,6 +576,52 @@ for (const [hash, vistas, panelSel] of [
   await ctx.close();
 }
 
+/* Pull-to-refresh en Clasificación avanzada: desde fuera de la tabla y
+   desde dentro con la tabla arriba del todo, la cadena de overscroll
+   vertical llega entera a la raíz sin romper scrolls de la tabla. */
+{
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'avanzada', groupId: '2' } });
+  const cadena = await page.evaluate(() => {
+    const out = []; let el = document.querySelector('.table.avanzada');
+    while (el) { out.push(getComputedStyle(el).overscrollBehaviorY); el = el.parentElement; }
+    const t = document.querySelector('.table.avanzada').getBoundingClientRect();
+    return { cadena: out, tableBottom: t.bottom,
+      panelTop: document.querySelector('[data-view="avanzada"]').scrollTop,
+      tableTop: document.querySelector('.table.avanzada').scrollTop };
+  });
+  check('avanzada cadena overscroll a la raiz',
+    cadena.cadena.every(v => v === 'auto') && cadena.panelTop === 0 && cadena.tableTop === 0,
+    JSON.stringify(cadena));
+  const estado = () => page.evaluate(() => ({
+    hash: location.hash, scrollY,
+    panelTop: document.querySelector('[data-view="avanzada"]').scrollTop,
+    tableTop: document.querySelector('.table.avanzada').scrollTop,
+    tableLeft: document.querySelector('.table.avanzada').scrollLeft,
+    pagerLeft: document.querySelector('[data-snap-pager]').scrollLeft }));
+  const antes = await estado();
+  await drag(cdp, page, 200, 300, 200, 620, { steps: 14, stepMs: 16, holdMs: 60 });
+  await page.waitForTimeout(700);
+  const desdeDentro = await estado();
+  check('avanzada pull desde tabla arriba no rompe',
+    desdeDentro.pagerLeft === antes.pagerLeft && desdeDentro.tableTop === 0 &&
+    desdeDentro.hash === '#clasificacion', JSON.stringify(desdeDentro));
+  await drag(cdp, page, 200, 800, 200, 860, { steps: 10, stepMs: 16, holdMs: 60 });
+  await page.waitForTimeout(700);
+  const desdeFuera = await estado();
+  check('avanzada pull desde fuera de la tabla no rompe',
+    desdeFuera.pagerLeft === antes.pagerLeft && desdeFuera.hash === '#clasificacion',
+    JSON.stringify(desdeFuera));
+  await drag(cdp, page, 200, 500, 200, 200, { steps: 14, stepMs: 16 });
+  await page.waitForTimeout(700);
+  const scrollTabla = await estado();
+  check('avanzada scroll vertical de tabla intacto',
+    scrollTabla.tableTop > 100 && scrollTabla.pagerLeft === antes.pagerLeft,
+    JSON.stringify(scrollTabla));
+  medidas['pull-refresh-avanzada'] = { cadena, antes, desdeDentro, desdeFuera, scrollTabla };
+  await ctx.close();
+}
+
 /* Animación de entrada: cada cambio de página del navbar sí, entre pestañas no */
 {
   const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',

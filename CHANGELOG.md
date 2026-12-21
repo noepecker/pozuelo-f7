@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.18.1 — 21 de diciembre de 2026
+
+- Pull-to-refresh en Clasificación y Equipo: ningún ancestro del panel contiene el overscroll vertical.
+
 ## 1.18.0 — 21 de diciembre de 2026
 
 - Todo el chrome fijo en todas las páginas: cabecera y selectores quietos, el scroll solo mueve el contenido (tarjetas en Partidos, lista en Sanciones), con tirar para actualizar en todas. En Clasificación y Equipo ya no se cuela el contenido entre la cabecera y los selectores al hacer scroll. La pastilla de jornada ya no se aplana en chips de dos dígitos. Respiro de 18px bajo el chrome fijo en todas las páginas, para que el contenido no quede pegado a la cabecera.

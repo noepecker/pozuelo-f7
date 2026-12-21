@@ -1722,3 +1722,13 @@ body.route-sanciones .division-row { padding-bottom: var(--chrome-respiro); }
 body.route-sanciones .sanciones > .section-title:first-child { margin-top: 0; }
 body.route-ajustes .top { padding-bottom: var(--chrome-respiro); height: auto; }
 body.route-ajustes main > .section-title:first-child { margin-top: 0; }
+
+/* Pull-to-refresh en Clasificación/Equipo: ningún ancestro del panel
+   contiene el overscroll vertical. El pager (overflow-y hidden) era el
+   eslabón que cortaba la cadena antes de llegar a la raíz. */
+.snap-pager, .view-pager, main, .app {
+  overscroll-behavior-y: auto;
+}
+body.route-clasificacion, body.route-equipo {
+  overscroll-behavior-y: auto;
+}
