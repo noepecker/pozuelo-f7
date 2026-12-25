@@ -197,11 +197,17 @@ for (const [nombre, vista, x0, xmid, x1] of [
 /* Clasificación: mitad (hueco 20 igual que Equipo) y aterrizaje */
 for (const [nombre, vista, x0, xmid, x1, y] of [
   ['simple-a-avanzada', 'simple', 340, 200, 40, 520],
-  ['avanzada-a-simple', 'avanzada', 200, 300, 390, 35],
-  ['avanzada-a-evolucion', 'avanzada', 340, 200, 20, 35],
+  ['avanzada-a-simple', 'avanzada', 200, 300, 390, 420],
+  ['avanzada-a-evolucion', 'avanzada', 340, 200, 20, 420],
   ['evolucion-a-avanzada', 'evolucion', 60, 200, 370, 520]]) {
   const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
     vistas: { clasifView: vista, groupId: '2' } });
+  // A evolución se sale con la tabla ya en su límite derecho, como
+  // tras explorarla; a simple, con la tabla en su límite izquierdo.
+  if (nombre === 'avanzada-a-evolucion') {
+    await page.evaluate(() => { const t = document.querySelector('.table.avanzada'); t.scrollLeft = 9999; });
+    await page.waitForTimeout(80);
+  }
   await foto(page, `pager-clasif-${nombre}-salida`);
   let mitad;
   await dragConMitad(cdp, page, x0, y, xmid, x1, async () => {
@@ -230,7 +236,7 @@ for (const [nombre, vista, x0, xmid, x1, y] of [
   await ctx.close();
 }
 
-/* Avanzada: scroll lateral nativo y paso al pager solo tras el límite */
+/* Avanzada: scroll lateral nativo; en el límite, encadenado al pager */
 {
   const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
     vistas: { clasifView: 'avanzada', groupId: '2' } });
@@ -247,19 +253,89 @@ for (const [nombre, vista, x0, xmid, x1, y] of [
   const corto = await rects(page, { pager: '[data-snap-pager]' });
   await touch(cdp, 'touchEnd', []); await page.waitForTimeout(800);
   const cortoFin = await rects(page, { table: '.table.avanzada' });
-  check('exceso corto con resistencia y vuelta',
-    corto.pager.scrollLeft > 408 && corto.pager.scrollLeft < 408 + 40 &&
+  // Corto en el límite: el pager sigue al dedo 1:1 (80px de dedo,
+  // ~65 de pager tras el slop) y al soltar el snap lo devuelve.
+  check('exceso corto 1:1 y vuelta por snap',
+    corto.pager.scrollLeft > 408 + 50 && corto.pager.scrollLeft < 408 + 80 &&
     cortoFin.pressed[1] === 'true',
     JSON.stringify({ pager: corto.pager.scrollLeft, pressed: cortoFin.pressed }));
-  await drag(cdp, page, 360, 420, 160, 420, { steps: 16, holdMs: 80, release: false });
+  // Largo: pasa de medio panel, el snap aterriza en evolución.
+  await drag(cdp, page, 360, 420, 100, 420, { steps: 16, holdMs: 80, release: false });
   const largo = await rects(page, { pager: '[data-snap-pager]' });
   await touch(cdp, 'touchEnd', []); await page.waitForTimeout(900);
   const largoFin = await rects(page, { evo: '[data-view="evolucion"] .evo' });
   check('exceso largo cambia a evolución',
-    largo.pager.scrollLeft > 408 + 50 && largoFin.pressed[2] === 'true',
+    largo.pager.scrollLeft > 408 + 200 && largoFin.pressed[2] === 'true',
     JSON.stringify({ pager: largo.pager.scrollLeft, pressed: largoFin.pressed }));
   medidas['avanzada-scroll'] = { sMid, s1, corto, cortoFin, largo, largoFin };
   await ctx.close();
+}
+
+/* Salir de la avanzada = Equipo: mismo dedo, mismo viaje del pager.
+   Regresión 25 dic 2026: con el handoff manual (margen+resistencia)
+   200px de dedo movían el pager 77px y al soltar el resto iba de
+   golpe; entrar y Equipo viajaban 185px. */
+{
+  const viajes = {};
+  for (const [nombre, hash, vistas, setup, x0, y, dx] of [
+    ['equipo-stats-a-cal', 'equipo', { teamView: 'stats', groupId: '2' }, null, 80, 520, 200],
+    ['entrar-simple-a-avanzada', 'clasificacion', { clasifView: 'simple', groupId: '2' }, null, 330, 420, -200],
+    ['salir-avanzada-a-simple', 'clasificacion', { clasifView: 'avanzada', groupId: '2' }, null, 80, 420, 200],
+    ['salir-avanzada-a-evo', 'clasificacion', { clasifView: 'avanzada', groupId: '2' },
+      () => { document.querySelector('.table.avanzada').scrollLeft = 9999; }, 330, 420, -200]]) {
+    const { ctx, page, cdp } = await newPage({ hash, vistas });
+    if (setup) { await page.evaluate(setup); await page.waitForTimeout(80); }
+    const ini = (await rects(page, { pager: '[data-snap-pager]' })).pager.scrollLeft;
+    await drag(cdp, page, x0, y, x0 + dx, y, { steps: 20, stepMs: 16, holdMs: 120, release: false });
+    const alSoltar = (await rects(page, { pager: '[data-snap-pager]' })).pager.scrollLeft;
+    await touch(cdp, 'touchEnd', []); await page.waitForTimeout(900);
+    const fin = await rects(page, { pager: '[data-snap-pager]', nav: '.nav' });
+    viajes[nombre] = { ini, alSoltar, viaje: Math.abs(alSoltar - ini), fin: fin.pager.scrollLeft };
+    check(`viaje 1:1 ${nombre}`, viajes[nombre].viaje > 165 && viajes[nombre].viaje < 200,
+      JSON.stringify(viajes[nombre]));
+    await ctx.close();
+  }
+  check('salir de la avanzada viaja como Equipo',
+    Math.abs(viajes['salir-avanzada-a-simple'].viaje - viajes['equipo-stats-a-cal'].viaje) <= 15 &&
+    Math.abs(viajes['salir-avanzada-a-evo'].viaje - viajes['equipo-stats-a-cal'].viaje) <= 15,
+    JSON.stringify(viajes));
+  medidas['salida-avanzada-vs-equipo'] = viajes;
+
+  // Flick saliendo a simple: inercia suave, sin teletransporte, y el
+  // primer toque tras el swipe responde (navbar).
+  const { ctx, page, cdp } = await newPage({ hash: 'clasificacion',
+    vistas: { clasifView: 'avanzada', groupId: '2' } });
+  await foto(page, 'pager-clasif-salida-flick-salida');
+  await startRec(page);
+  await drag(cdp, page, 60, 420, 240, 420, { steps: 7, stepMs: 11 });
+  await page.waitForTimeout(900);
+  const rec = await stopRec(page);
+  const fin = await rects(page, { pager: '[data-snap-pager]', nav: '.nav' });
+  await foto(page, 'pager-clasif-salida-flick-aterrizado');
+  let saltoMax = 0;
+  for (let i = 1; i < rec.pagerLefts.length; i++)
+    saltoMax = Math.max(saltoMax, Math.abs(rec.pagerLefts[i] - rec.pagerLefts[i - 1]));
+  check('flick salida avanzada aterriza en simple sin teletransporte',
+    fin.pager.scrollLeft === 0 && fin.pressed[0] === 'true' && saltoMax < 90,
+    JSON.stringify({ fin: fin.pager.scrollLeft, pressed: fin.pressed, saltoMax }));
+  check('navbar quieto en la salida', rec.navTops.length === 1, `navTop=${rec.navTops}`);
+  await tap(cdp, page, 60, 865); await page.waitForTimeout(700);
+  const trasToque = await rects(page, { nav: '.nav' });
+  check('primer toque tras salir de la avanzada', trasToque.hash === '#partidos', trasToque.hash);
+  medidas['salida-avanzada-flick'] = { saltoMax, fin, trasToque };
+  await ctx.close();
+
+  // Explorar la tabla hasta su límite no cambia de vista en ese gesto,
+  // ni con inercia: el siguiente swipe ya sale.
+  const e = await newPage({ hash: 'clasificacion', vistas: { clasifView: 'avanzada', groupId: '2' } });
+  await drag(e.cdp, e.page, 360, 420, 60, 420, { steps: 8, stepMs: 11 });
+  await e.page.waitForTimeout(900);
+  const explorada = await rects(e.page, { table: '.table.avanzada', pager: '[data-snap-pager]' });
+  check('explorar la tabla con inercia no cambia de vista',
+    explorada.pager.scrollLeft === 408 && explorada.table.scroll.left === explorada.table.scroll.max &&
+    explorada.pressed[1] === 'true', JSON.stringify(explorada));
+  medidas['avanzada-explorar-inercia'] = explorada;
+  await e.ctx.close();
 }
 
 /* Toque en pestaña: contenido y pastilla se mueven juntos, sin pasar la pared */

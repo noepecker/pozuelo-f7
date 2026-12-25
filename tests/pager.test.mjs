@@ -9,8 +9,8 @@ const leer = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 // en un navegador real (CI lo corre tras instalar Chromium).
 const app = leer('app.js');
 const mathSrc = app.match(/\/\* pager-math:start \*\/([\s\S]*?)\/\* pager-math:end \*\//)[1];
-const { pillEdges, tableExcess, resistedExcess } =
-  new Function(mathSrc + '; return { pillEdges, tableExcess, resistedExcess };')();
+const { pillEdges } =
+  new Function(mathSrc + '; return { pillEdges };')();
 
 test('pastilla: exacta en cada hueco, sin salto al aterrizar', () => {
   for (const [n, slotW] of [[2, 43], [3, 39]]) {
@@ -53,15 +53,23 @@ test('pastilla: bordes continuos en todo el recorrido', () => {
   }
 });
 
-test('tabla avanzada: exceso solo más allá del límite, con margen', () => {
-  assert.equal(tableExcess(0, -100, 214), 0);      // dentro de la tabla
-  assert.equal(tableExcess(214, -80, 214), 80);    // pasado el derecho
-  assert.equal(tableExcess(0, 80, 214), -80);      // pasado el izquierdo
-  assert.equal(tableExcess(100, 150, 214), -50);
-  assert.equal(resistedExcess(28), 0);             // margen muerto
-  assert.equal(resistedExcess(-28), 0);
-  assert.ok(Math.abs(resistedExcess(80) - 23.4) < 1e-9);   // resistencia .45
-  assert.ok(Math.abs(resistedExcess(-200) + 77.4) < 1e-9);
+test('salir de la avanzada: encadenado nativo, sin handoff manual', () => {
+  // Causa raíz del 25 dic 2026: la tabla contenía su overscroll y el
+  // JS movía el pager con margen 28 y resistencia 0,45; con 200px de
+  // dedo el pager viajaba 77 y al soltar un scrollTo hacía el resto
+  // de golpe, mientras entrar y Equipo iban 1:1 (185px). La salida
+  // tiene que ser el mismo componente: encadenado nativo de la tabla
+  // al pager, sin handlers que muevan el pager a mano.
+  assert.doesNotMatch(app, /tableExcess|resistedExcess|tableTouch|fromTable/);
+  assert.doesNotMatch(app, /table\.addEventListener\('touch/);
+  const css = leer('styles.css');
+  const bloque = css.slice(css.lastIndexOf('Tabla avanzada: scroll nativo'));
+  const reglas = bloque.match(/body\.route-clasificacion \.table-wide\.avanzada \{[^}]*\}/g);
+  assert.ok(reglas.length >= 2);
+  for (const regla of reglas) {
+    assert.match(regla, /overscroll-behavior-x: auto;/);
+    assert.doesNotMatch(regla, /overscroll-behavior(-x)?: contain/);
+  }
 });
 
 test('pager nativo: scroll-snap y paneles reales, sin ghost ni drag manual', () => {

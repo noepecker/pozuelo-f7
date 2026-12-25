@@ -1592,10 +1592,14 @@ body.route-clasificacion .view-panel .evo { margin-inline: 8px; }
 }
 .view-switch button { transition: color .2s ease; }
 
-/* Tabla avanzada: scroll nativo en los dos ejes, sin encadenar al
-   pager por su cuenta (el paso al límite lo regula el JS con margen). */
+/* Tabla avanzada: scroll nativo en los dos ejes y encadenado
+   horizontal al pager: en su límite el gesto sale a la vista vecina
+   1:1, como en Equipo. Contenerlo y mover el pager a mano con
+   margen y resistencia hacía la salida lenta al arrastrar y brusca
+   al soltar. */
 body.route-clasificacion .table-wide.avanzada {
-  touch-action: pan-x pan-y; overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: auto; overscroll-behavior-y: auto;
 }
 .evo-chips { overscroll-behavior-x: contain; }
 .nav { z-index: 30; }
@@ -1632,7 +1636,7 @@ html, body { overscroll-behavior-y: auto; }
 body.route-equipo .app, body.route-clasificacion .app { overflow: visible; }
 .view-panel { overscroll-behavior-y: auto; overscroll-behavior-x: auto; }
 body.route-clasificacion .table-wide.avanzada {
-  overscroll-behavior-x: contain; overscroll-behavior-y: auto;
+  overscroll-behavior-x: auto; overscroll-behavior-y: auto;
 }
 
 /* ---------- Entrada al cambiar de página del navbar, nunca entre pestañas -- */

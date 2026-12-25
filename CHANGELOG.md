@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.18.4 — 25 de diciembre de 2026
+
+- Salir de la tabla avanzada a simple o evolución va igual que en Equipo: el encadenado nativo pasa el gesto de la tabla al pager 1:1 con su inercia. Antes el pager se movía a mano con margen y resistencia (200px de dedo, 77 de pager) y al soltar el resto del viaje iba de golpe.
+
+## 1.18.3 — 23 de diciembre de 2026
+
+- Acta nº 8 del Juez Único: advertencia y expulsión en ADA Cocodrilos (J7) y dos suspensiones en Sorolla Betas del partido reprogramado de la J2. Las sanciones con fecha de acta cuentan los partidos que quedan desde esa fecha, no desde su jornada, para que un reprogramado no nazca «cumplida».
+
 ## 1.18.2 — 21 de diciembre de 2026
 
 - Iconos y pantalla de carga con el escudo F7 suave en todos los tamaños, con URL versionada para que Android refresque el splash.

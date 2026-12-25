@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-16",
+ "updatedAt": "2026-12-23",
  "actasHastaJornada": 7,
+ "ultimaActa": 8,
  "sanciones": [
   {
    "group": "2",
@@ -468,6 +469,63 @@
     "24.3.d",
     "21",
     "5.9"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "ADA COCODRILOS",
+   "person": null,
+   "tipo": "Advertencia de expulsión",
+   "jornada": 7,
+   "fecha": "2026-12-22",
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "24.3.a"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "ADA COCODRILOS",
+   "person": "Eduardo S. M.",
+   "tipo": "Expulsión de la competición",
+   "jornada": 7,
+   "fecha": "2026-12-22",
+   "partidos": null,
+   "puntos": 0,
+   "articulos": [
+    "23.3.a"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "SOROLLA BETAS",
+   "person": "Juan D. V. S.",
+   "tipo": "Suspensión temporal",
+   "jornada": 2,
+   "fecha": "2026-12-22",
+   "partidos": 2,
+   "puntos": 0,
+   "articulos": [
+    "23.1.a",
+    "23.1.e",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "group": "1",
+   "team": "SOROLLA BETAS",
+   "person": "Alejandro D. L. P. Z.",
+   "tipo": "Suspensión temporal",
+   "jornada": 2,
+   "fecha": "2026-12-22",
+   "partidos": 4,
+   "puntos": 0,
+   "articulos": [
+    "23.2.a",
+    "19",
+    "20"
    ]
   }
  ],

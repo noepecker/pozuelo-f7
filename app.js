@@ -5,7 +5,7 @@
    #clasificacion (inicial) · #partidos · #equipo
    Favorito en localStorage: { groupId, team } con el nombre tal cual viene en data.json. */
 
-const VERSION = '1.18.2';
+const VERSION = '1.18.4';
 const FAV_KEY = 'pozuelo-f7-favorito';
 const DEFAULT_FAV = { groupId: '2', team: 'ACHUCHALE' };
 const ACRONYMS = new Set(['FC', 'SD', 'SS', 'PZAC', 'VC', 'II', 'F7', 'F7A', 'F7B']);
@@ -847,8 +847,12 @@ function groupEvolutionHTML(group) {
 
 function sancionQuedan(group, s) {
   if (s.partidos == null) return null;
+  // Con fecha de acta se cuenta desde ella: un partido reprogramado de una
+  // jornada vieja puede sancionarse meses después, y los partidos jugados
+  // entre medias no cumplen la sanción.
   const jugados = (group.matches || []).filter(m =>
-    m.jornada > s.jornada && m.homeGoals != null &&
+    (s.fecha ? m.date > s.fecha : m.jornada > s.jornada) &&
+    m.homeGoals != null &&
     (m.home === s.team || m.away === s.team)).length;
   return Math.max(0, s.partidos - jugados);
 }
@@ -890,7 +894,8 @@ function sancionesHTML(group) {
   const data = state.sanciones;
   if (!data) return '<div class="empty">Cargando sanciones…</div>';
   const list = data.sanciones.filter(s => s.group === group.id)
-    .sort((a, b) => b.jornada - a.jornada);
+    .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') ||
+      b.jornada - a.jornada);
   if (!list.length) return '<div class="empty">Sin sanciones en esta división.</div>';
   const vigentes = list.filter(s => sancionVigente(group, s));
   const resto = list.filter(s => !sancionVigente(group, s));
@@ -1367,9 +1372,12 @@ window.addEventListener('hashchange', routeFromHash);
    snap y la supresión del clic tras arrastrar los pone el navegador,
    no una simulación a mano. Aquí solo se sincroniza el estado (vista,
    jornada, pastilla) con la posición real del scroll, y se resuelven
-   dos bordes que el snap no cubre: el rebote de la pastilla contra su
-   pared y el paso de la tabla avanzada al pager al llegar a su límite
-   con margen y resistencia. */
+   borde que el snap no cubre: el rebote de la pastilla contra su
+   pared. La tabla avanzada encadena su scroll horizontal al pager
+   de forma nativa (overscroll-behavior-x: auto): en su límite, el
+   gesto mueve el pager 1:1 como en Equipo, con su inercia y su snap.
+   Nada de mover el pager a mano con margen y resistencia: el dedo
+   viajaba 200px, el pager 77 y al soltar el resto iba de golpe. */
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SNAP_VIEWS = { equipo: ['partidos', 'stats'], clasif: ['simple', 'avanzada', 'evolucion'] };
 
@@ -1396,20 +1404,6 @@ function pillEdges(s, n, slotW, gap = 2, pad = 3) {
     left = right - width;
   }
   return { left, right, width };
-}
-// Cuánto se ha arrastrado la tabla más allá de su límite (con signo:
-// positivo al pasar el derecho, negativo al pasar el izquierdo).
-function tableExcess(startScroll, dx, max) {
-  const wanted = startScroll - dx;
-  if (wanted < 0) return wanted;
-  if (wanted > max) return wanted - max;
-  return 0;
-}
-// Del exceso al desplazamiento del pager: primero un margen muerto y
-// después resistencia, para no saltar de vista explorando la tabla.
-function resistedExcess(excess, margin = 28, resistance = 0.45) {
-  const abs = Math.abs(excess);
-  return abs <= margin ? 0 : Math.sign(excess) * (abs - margin) * resistance;
 }
 /* pager-math:end */
 
@@ -1620,7 +1614,7 @@ function initSnapPager(preserve) {
       : panels[0].offsetWidth + 20,
     index: snapIndex(kind), startIndex: snapIndex(kind), targetIndex: snapIndex(kind),
     lastLeft: 0, lastT: performance.now(), speed: 0,
-    bounceRaf: 0, overscroll: false, touch: null, tableTouch: null,
+    bounceRaf: 0, overscroll: false, touch: null,
     programmatic: false, travelDir: 0, settleTimer: 0, settledAt: 0, settledIndex: -1,
     syncQueued: false,
   };
@@ -1671,7 +1665,6 @@ function initSnapPager(preserve) {
     const t = event.touches[0];
     ctx.touch = {
       x: t.clientX, y: t.clientY, startLeft: pager.scrollLeft,
-      fromTable: !!event.target.closest('.table.avanzada'),
       samples: [{ x: t.clientX, t: performance.now() }],
     };
     ctx.startIndex = ctx.index;
@@ -1683,7 +1676,6 @@ function initSnapPager(preserve) {
     const t = event.touches[0];
     ctx.touch.samples.push({ x: t.clientX, t: performance.now() });
     ctx.touch.samples = ctx.touch.samples.filter(sm => performance.now() - sm.t < 120);
-    if (ctx.touch.fromTable) return;
     // Arrastrar más allá del extremo: el snap no deja pasar el scroll,
     // así que la pastilla se aplasta contra su pared con resistencia.
     const dx = t.clientX - ctx.touch.x;
@@ -1719,60 +1711,13 @@ function initSnapPager(preserve) {
   pager.addEventListener('touchend', endTouch, { passive: true });
   pager.addEventListener('touchcancel', endTouch, { passive: true });
 
-  // Tabla avanzada: manda su scroll nativo en los dos ejes. Solo al
-  // pasar su límite con margen el gesto empieza a mover el pager, con
-  // resistencia; al soltar, snap a la vista vecina o de vuelta.
-  const table = kind === 'clasif' ? pager.querySelector('.table.avanzada') : null;
-  if (table) {
-    table.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1) return;
-      ctx.tableTouch = {
-        x: event.touches[0].clientX, startScroll: table.scrollLeft,
-        baseLeft: pager.scrollLeft, baseIndex: ctx.index, excess: 0,
-        samples: [{ x: event.touches[0].clientX, t: performance.now() }],
-      };
-    }, { passive: true });
-    table.addEventListener('touchmove', event => {
-      const tt = ctx.tableTouch;
-      if (!tt || event.touches.length !== 1) return;
-      const t = event.touches[0];
-      tt.samples.push({ x: t.clientX, t: performance.now() });
-      tt.samples = tt.samples.filter(sm => performance.now() - sm.t < 120);
-      const max = table.scrollWidth - table.clientWidth;
-      tt.excess = tableExcess(tt.startScroll, t.clientX - tt.x, max);
-      const offset = resistedExcess(tt.excess);
-      if (offset) {
-        // Con snap activo el navegador devuelve el pager a su hueco;
-        // se apaga solo mientras este gesto lo está moviendo.
-        pager.style.scrollSnapType = 'none';
-        pager.scrollLeft = tt.baseLeft + offset;
-      } else if (pager.scrollLeft !== tt.baseLeft) {
-        pager.scrollLeft = tt.baseLeft;
-      }
-    }, { passive: true });
-    const endTableTouch = () => {
-      const tt = ctx.tableTouch;
-      if (!tt) return;
-      ctx.tableTouch = null;
-      pager.style.scrollSnapType = '';
-      if (!resistedExcess(tt.excess)) return;
-      const s = tt.samples;
-      const velocity = s.length > 1
-        ? (s[s.length - 1].x - s[0].x) / Math.max(1, s[s.length - 1].t - s[0].t) : 0;
-      const haciaFuera = -Math.sign(tt.excess) * velocity;
-      const commit = Math.abs(tt.excess) > 110 || (haciaFuera > 0.55 && Math.abs(tt.excess) > 56);
-      const target = commit
-        ? Math.max(0, Math.min(panels.length - 1, tt.baseIndex + Math.sign(tt.excess)))
-        : tt.baseIndex;
-      ctx.startIndex = tt.baseIndex;
-      ctx.travelDir = Math.sign(tt.excess);
-      ctx.programmatic = true;
-      pager.scrollTo({ left: ctx.positions[target], behavior: reducedMotion() ? 'auto' : 'smooth' });
-  if (ctx.kind === 'jornada') centrarTiraJornadas(ctx, target);
-    };
-    table.addEventListener('touchend', endTableTouch, { passive: true });
-    table.addEventListener('touchcancel', endTableTouch, { passive: true });
-  }
+  // Tabla avanzada: sin handlers propios. Su scroll nativo manda en
+  // los dos ejes explorándola; ya en su límite, el encadenado nativo
+  // pasa el gesto al pager en el mismo toque, 1:1 y con la inercia
+  // del dedo, igual que salir de cualquier vista de Equipo. Un
+  // arrastre corto en el límite se ve y el snap lo devuelve; uno
+  // largo o rápido cambia de vista. Explorar la tabla hasta el
+  // límite no cambia de vista en ese mismo gesto.
 }
 
 function goSnapIndex(index) {
